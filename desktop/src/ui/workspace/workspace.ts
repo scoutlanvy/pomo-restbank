@@ -211,20 +211,20 @@ export function createWorkspace({
     const panel = workspace.querySelector<HTMLElement>(".timer-panel")!;
     const phaseKey = status === "alarm" ? "alarm"
       : status === "choice" ? "choice"
-      : onBreak ? "break"
-      : status === "paused" ? "paused"
-      : status === "running" ? "focus"
-      : "idle";
+        : onBreak ? "break"
+          : status === "paused" ? "paused"
+            : status === "running" ? "focus"
+              : "idle";
     panel.dataset.phase = phaseKey;
     panel.dataset.hasBalance = String(state.balance_seconds > 0 && !manual);
     panel.dataset.manualIdle = String(manual && idle);
 
     const phasePillLabel = status === "alarm" ? "COMPLETE"
       : status === "choice" ? "NEXT STEP"
-      : onBreak ? (status === "paused" ? "BREAK PAUSED" : "ON BREAK")
-      : status === "paused" ? "PAUSED"
-      : status === "running" ? (manual ? "MANUAL" : "FOCUSING")
-      : "READY";
+        : onBreak ? (status === "paused" ? "BREAK PAUSED" : "ON BREAK")
+          : status === "paused" ? "PAUSED"
+            : status === "running" ? (manual ? "MANUAL" : "FOCUSING")
+              : "READY";
     setText(workspace.querySelector("#phase-pill span"), phasePillLabel);
 
     const cycleStrip = workspace.querySelector<HTMLElement>("#cycle-strip")!;
@@ -239,23 +239,23 @@ export function createWorkspace({
       cycleStrip.querySelectorAll<HTMLElement>(".cycle-segments i").forEach((seg, index) => {
         seg.className = index < cycleIndex ? "done"
           : index === cycleIndex ? (status === "running" && !onBreak ? "active" : "current")
-          : "";
+            : "";
       });
     }
 
     const title = status === "alarm" ? "Time to take a breath"
       : status === "choice" ? "A focus session, well spent"
-      : onBreak ? "Make room to recharge"
-      : status === "paused" ? "Ready when you are"
-      : "One thing at a time";
+        : onBreak ? "Make room to recharge"
+          : status === "paused" ? "Ready when you are"
+            : "One thing at a time";
     const rewardMin = state.cycle_position === 3 ? 15 : 5;
     const targetMin = Math.round(state.focus_seconds / 60);
     const caption = status === "alarm" ? "Session complete"
       : status === "choice" ? "Choose your next step"
-      : status === "paused" ? "Paused"
-      : onBreak ? "Resting"
-      : manual ? "Manual session"
-      : `${targetMin}:00 target · +${rewardMin}m reward`;
+        : status === "paused" ? "Paused"
+          : onBreak ? "Resting"
+            : manual ? "Manual session"
+              : `${targetMin}:00 target · +${rewardMin}m reward`;
     setText(workspace.querySelector(".section-top .eyebrow"), title);
     setText(workspace.querySelector(".timer-caption"), caption);
     setMarkup(workspace.querySelector(".phase-icon")!, icon(onBreak ? "cup" : "clock"));
@@ -320,7 +320,7 @@ export function createWorkspace({
     const suffix = state.status === "paused" ? " paused" : state.status === "idle" ? " ready" : "";
     const phaseLabel = state.status === "alarm" ? "Complete"
       : state.status === "choice" ? "Choose next"
-      : `${phase}${suffix}`;
+        : `${phase}${suffix}`;
     setText(workspace.querySelector(".compact-phase"), phaseLabel);
     const subject = workspace.querySelector<HTMLElement>(".compact-subject strong")!;
     setText(subject, subjectLabel(state.subject));
@@ -346,5 +346,5 @@ function connectionName(view: View) {
   if (view.backend === "local") return view.initializing ? "Local setup" : "Local · Ready";
   return view.connection === "connected" ? "Connected"
     : view.connection === "connecting" ? "Connecting"
-    : "Disconnected";
+      : "Disconnected";
 }
