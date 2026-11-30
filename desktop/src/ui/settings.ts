@@ -109,6 +109,7 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
     const volumeOutput = preferences.querySelector("#volume-output")!;
     volume.addEventListener("input", () => {
       volumeOutput.textContent = `${volume.value}%`;
+      volume.style.setProperty("--volume-fill", `${Number(volume.value) / 4}%`);
     });
     preferences.querySelector("#cancel-preferences")!.addEventListener("click", dialog.close);
     preferences.addEventListener("submit", async (event) => {
@@ -262,21 +263,28 @@ function applicationSettingsMarkup(view: View) {
           Quit and reopen the app to apply a mode change. Remote timers keep running.
         </p>
         <label>
-          When the window closes
-          <select id="close-behavior">
+          When clicking the window's close button
+          <select id="close-behavior" aria-describedby="close-behavior-hint">
             <option value="tray" ${view.close_behavior !== "quit" ? "selected" : ""}>
               Minimize to tray - timer and alarm stay active
             </option>
-            <option value="quit" ${view.close_behavior === "quit" ? "selected" : ""}>Quit application</option>
+            <option value="quit" ${view.close_behavior === "quit" ? "selected" : ""}>Exit instead of minimizing</option>
           </select>
         </label>
+        <p id="close-behavior-hint" class="hint">Applies after saving, the next time you close the window.</p>
         <div class="dialog-actions">
           <button class="primary" type="submit">Save application settings</button>
         </div>
-        <button class="text-button" type="button" id="quit-application">Quit application</button>
         <p id="application-saved" role="status" class="hint"></p>
         ${backup}
       </form>
+      <div class="application-exit">
+        <div>
+          <h3>Exit now</h3>
+          <p class="hint">Close this app immediately. Unsaved settings won't be applied.</p>
+        </div>
+        <button class="secondary" type="button" id="quit-application">Exit now</button>
+      </div>
     </div>
   `;
 }
@@ -344,7 +352,8 @@ function settingsMarkup(view: View, editable: boolean) {
               <output id="volume-output" for="tick-volume">${volume}%</output>
             </div>
             <input id="tick-volume" type="range" min="0" max="400" step="1"
-                   value="${volume}" aria-describedby="volume-hint">
+                   value="${volume}" style="--volume-fill: ${volume / 4}%"
+                   aria-describedby="volume-hint">
             <p id="volume-hint" class="hint">100% is the default volume. Alarm volume is unchanged.</p>
           </div>
         </fieldset>

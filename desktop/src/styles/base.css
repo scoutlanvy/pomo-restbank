@@ -445,7 +445,7 @@ dialog::backdrop {
   display: flex;
   gap: 4px;
   padding: 4px;
-  margin: 0 0 20px;
+  margin: 0 0 14px;
   border-radius: 10px;
   background: var(--field);
   border: 1px solid var(--line);
@@ -468,28 +468,79 @@ dialog::backdrop {
   box-shadow: 0 1px 4px #0000000d;
 }
 
+dialog:has(.settings-tabs) :is(button, input, select, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+dialog:has(.settings-tabs) input[type="range"] {
+  border-radius: 999px;
+}
+
 dialog:has(.settings-tabs) .dialog-heading {
   position: sticky;
   top: -26px;
   z-index: 2;
   background: var(--panel);
-  padding: 10px 0;
-  margin-bottom: 12px;
+  padding: 6px 0;
+  margin-bottom: 8px;
 }
 
 .settings-panel .settings-section {
   margin-top: 0;
 }
 
+dialog:has(.settings-tabs) #modal-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+dialog:has(.settings-tabs) .settings-panel {
+  grid-area: 3 / 1;
+  min-width: 0;
+}
+
+/* Reserve the taller tab's space so switching tabs keeps the dialog steady. */
+dialog:has(.settings-tabs) .settings-panel[hidden] {
+  display: block !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .settings-panel .hint {
-  margin: 6px 0 14px;
+  margin: 5px 0 10px;
   line-height: 1.5;
+}
+
+.settings-panel .muted {
+  margin: 6px 0 10px;
+}
+
+.settings-panel form label {
+  margin: 10px 0;
+}
+
+.settings-panel .volume-control {
+  padding: 12px 14px;
+  margin: 10px 0;
+}
+
+.settings-panel .volume-heading label {
+  margin: 0;
+}
+
+.settings-panel .volume-control input[type="range"] {
+  margin: 10px 0 8px;
+}
+
+.settings-panel .dialog-actions {
+  margin-top: 16px;
 }
 
 .settings-panel .dialog-actions {
   position: sticky;
   bottom: -26px;
-  padding: 14px 0;
+  padding: 10px 0;
   background: var(--panel);
   border-top: 1px solid var(--line);
   z-index: 1;
@@ -497,7 +548,29 @@ dialog:has(.settings-tabs) .dialog-heading {
 
 .settings-panel #quit-application {
   color: var(--danger);
-  margin-top: 12px;
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
+  flex-shrink: 0;
+}
+
+.application-exit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.application-exit .hint {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 500px) {
+  .application-exit {
+    flex-wrap: wrap;
+  }
 }
 
 .tick-sound-control {
@@ -596,6 +669,52 @@ dialog:has(.settings-tabs) .dialog-heading {
 
 .volume-control input[type="range"] {
   margin: 14px 0 10px;
+  appearance: none;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.volume-control input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--volume-fill),
+    var(--line) var(--volume-fill)
+  );
+}
+
+.volume-control input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.volume-control input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.volume-control input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.volume-control input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .settings-panel .volume-control .hint {
@@ -646,6 +765,68 @@ form select {
   border-radius: 8px;
   color: var(--text);
   background: var(--field);
+}
+
+form select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+form select option {
+  color: var(--text);
+  background: var(--field);
+}
+
+@supports (appearance: base-select) {
+  form select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  form select,
+  form select::picker(select) {
+    appearance: base-select;
+  }
+
+  form select::picker(select) {
+    position-area: none;
+    inset: auto;
+    top: anchor(bottom);
+    left: anchor(left);
+    width: anchor-size(width);
+    max-height: min(240px, 40dvh);
+    overflow-y: auto;
+    position-try-fallbacks: none;
+    margin-top: 6px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+
+  form select option {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: transparent;
+  }
+
+  form select option:checked {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  form select option:hover,
+  form select option:focus {
+    background: var(--surface);
+  }
+
+  form select::picker-icon {
+    color: var(--muted);
+  }
 }
 
 fieldset {
