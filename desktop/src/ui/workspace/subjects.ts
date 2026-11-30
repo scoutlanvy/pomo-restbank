@@ -26,10 +26,11 @@ export function createSubjects(
     trigger.addEventListener("click", () => {
       if (trigger.disabled) return;
       const rect = trigger.getBoundingClientRect();
-      const left = Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8));
+      const width = Math.max(rect.width, 190);
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
       const top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 230));
       popup.style.left = `${left}px`;
-      popup.style.width = `${rect.width}px`;
+      popup.style.width = `${width}px`;
       popup.style.top = `${top}px`;
     });
     popup.addEventListener("toggle", () => {
