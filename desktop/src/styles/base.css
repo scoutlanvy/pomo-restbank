@@ -645,6 +645,51 @@ output {
   margin-bottom: 0;
 }
 
+@media (max-height: 900px) {
+  dialog:has(.settings-tabs) {
+    padding: 20px;
+    max-height: calc(100dvh - 32px);
+  }
+
+  dialog:has(.settings-tabs) .dialog-heading {
+    top: -20px;
+    padding: 4px 0;
+    margin-bottom: 10px;
+  }
+
+  .settings-tabs {
+    margin-bottom: 14px;
+  }
+
+  .settings-panel form label {
+    margin: 10px 0;
+  }
+
+  .settings-panel .muted {
+    margin: 6px 0 10px;
+  }
+
+  .settings-panel .hint {
+    margin: 4px 0 10px;
+  }
+
+  .settings-panel .volume-control {
+    padding: 12px;
+    margin: 10px 0;
+  }
+
+  .settings-panel .volume-control label,
+  .settings-panel .volume-control .hint {
+    margin: 0;
+  }
+
+  .settings-panel .dialog-actions {
+    bottom: -20px;
+    margin-top: 14px;
+    padding: 10px 0;
+  }
+}
+
 /* Motion preferences */
 @keyframes dialog-enter {
   from {
