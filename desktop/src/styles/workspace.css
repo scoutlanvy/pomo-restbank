@@ -410,72 +410,195 @@
   background: var(--surface);
 }
 
-/* Manual duration and contribution */
-.duration-fields {
-  display: flex;
-  width: fit-content;
-  justify-content: center;
-  gap: 4px;
-  align-items: flex-end;
-  margin: 0 auto 15px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+/* Manual duration console and contribution */
+.manual-console {
+  width: 100%;
+  padding: 20px 22px;
+  border-radius: 16px;
   background: var(--field);
-}
-
-.duration-fields label {
+  border: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: center;
+  gap: 16px;
+}
+
+.manual-console-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.manual-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
   font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.manual-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.manual-estimate {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
 }
 
-.duration-fields input {
-  width: 56px;
-  text-align: center;
-  padding: 7px 4px;
-  font-variant-numeric: tabular-nums;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--text);
+.duration-fields {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
 }
 
-.duration-fields input:focus {
+.duration-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+
+.duration-tile input {
+  width: 96px;
+  height: 76px;
+  text-align: center;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: var(--panel);
+  color: var(--text);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.duration-tile input:focus {
+  outline: none;
+  background: var(--accent-soft);
   border-color: var(--accent);
 }
 
 .drag-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--muted);
   cursor: ns-resize;
   user-select: none;
   touch-action: none;
 }
 
+.duration-tile:focus-within .drag-label {
+  color: var(--accent);
+}
+
 .colon {
-  padding-bottom: 8px;
+  font-size: 32px;
+  font-weight: 600;
   color: var(--muted);
+  opacity: 0.55;
+  padding-bottom: 22px;
+}
+
+.manual-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.preset-chip {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.preset-chip:hover:not(:disabled) {
+  border-color: var(--accent-line);
+  color: var(--text);
+}
+
+.preset-chip.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.manual-hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.8;
 }
 
 #manual-contribution {
-  margin: 12px 0;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
   text-align: left;
 }
 
+#manual-contribution .check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.contribution-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.contribution-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
 #manual-contribution .hint {
-  margin-top: 6px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 #manual-counts {
   appearance: none;
-  width: 38px;
+  width: 40px;
   height: 22px;
-  border-radius: 12px;
-  background: var(--muted);
+  border-radius: 999px;
+  background: var(--line);
   position: relative;
   flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s;
 }
 
 #manual-counts::after {
@@ -487,6 +610,7 @@
   background: white;
   top: 3px;
   left: 3px;
+  transition: left 0.15s;
 }
 
 #manual-counts:checked {
@@ -494,7 +618,14 @@
 }
 
 #manual-counts:checked::after {
-  left: 19px;
+  left: 21px;
+}
+
+.bank-manual-note {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 /* Break Bank bar (Concept F) */

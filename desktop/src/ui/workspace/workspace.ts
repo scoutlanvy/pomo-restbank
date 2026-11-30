@@ -217,6 +217,7 @@ export function createWorkspace({
       : "idle";
     panel.dataset.phase = phaseKey;
     panel.dataset.hasBalance = String(state.balance_seconds > 0 && !manual);
+    panel.dataset.manualIdle = String(manual && idle);
 
     const phasePillLabel = status === "alarm" ? "COMPLETE"
       : status === "choice" ? "NEXT STEP"
@@ -274,14 +275,22 @@ export function createWorkspace({
     });
     subjects.render(state);
 
-    workspace.querySelector<HTMLElement>(".duration-fields")!.hidden = !manual;
+    workspace.querySelector<HTMLElement>("#manual-console")!.hidden = !manual || !idle;
     workspace.querySelectorAll<HTMLInputElement>(".duration-fields input").forEach((input) => {
       commands.lockControl(input, editingUnavailable);
+    });
+    workspace.querySelectorAll<HTMLButtonElement>(".manual-presets .preset-chip").forEach((chip) => {
+      commands.lockControl(chip, editingUnavailable);
     });
     workspace.querySelector<HTMLElement>("#manual-contribution")!.hidden = !manual;
     const contribution = workspace.querySelector<HTMLInputElement>("#manual-counts")!;
     contribution.checked = !!counts;
     commands.lockControl(contribution, editingUnavailable);
+
+    const bankSlot = workspace.querySelector<HTMLElement>("#bank-actions-slot")!;
+    const bankManualNote = workspace.querySelector<HTMLElement>("#bank-manual-note")!;
+    bankSlot.hidden = manual;
+    bankManualNote.hidden = !manual;
 
     const primary = workspace.querySelector<HTMLButtonElement>("#primary")!;
     const actionIcon = status === "running" ? "pause" : status === "alarm" ? "clock" : "play";

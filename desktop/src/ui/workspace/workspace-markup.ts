@@ -7,10 +7,10 @@ export function workspaceMarkup(
   const durationFields = ["Hours", "Minutes", "Seconds"]
     .map((name, i) => {
       const value = String(manual[i]).padStart(2, "0");
-      return `<label>
-        <span class="drag-label" data-index="${i}">${name}</span>
+      return `<label class="duration-tile">
         <input id="duration-${i}" aria-label="${name}" inputmode="numeric"
                maxlength="2" value="${value}">
+        <span class="drag-label" data-index="${i}">${name}</span>
       </label>`;
     })
     .join('<span class="colon">:</span>');
@@ -70,13 +70,29 @@ export function workspaceMarkup(
       </div>
       <span class="cycle-bonus"></span>
     </div>
-    <div class="duration-fields" aria-label="Manual duration">${durationFields}</div>
+    <div id="manual-console" class="manual-console" hidden>
+      <div class="manual-console-top">
+        <span class="manual-pill"><i></i>MANUAL · READY</span>
+        <span id="manual-estimate" class="manual-estimate"></span>
+      </div>
+      <div class="duration-fields" aria-label="Manual duration">${durationFields}</div>
+      <div class="manual-presets" role="group" aria-label="Quick duration presets">
+        <button type="button" class="preset-chip" data-preset="900">15m</button>
+        <button type="button" class="preset-chip" data-preset="1800">30m</button>
+        <button type="button" class="preset-chip" data-preset="2700">45m</button>
+        <button type="button" class="preset-chip" data-preset="3600">1h</button>
+        <button type="button" class="preset-chip" data-add="300">+5m</button>
+      </div>
+      <p class="manual-hint">Type, scroll, or drag labels to adjust duration</p>
+    </div>
     <div id="manual-contribution">
       <label class="check-row">
-        <span>Count toward Pomodoro</span>
+        <div class="contribution-copy">
+          <span class="contribution-title">Count toward Pomodoro</span>
+          <p id="manual-contribution-hint" class="hint">Completed or saved Reset time counts toward your focus target.</p>
+        </div>
         <input id="manual-counts" type="checkbox" role="switch" aria-describedby="manual-contribution-hint">
       </label>
-      <p id="manual-contribution-hint" class="hint">Time completed or saved by Reset counts toward your focus target.</p>
     </div>
     <div class="timer-actions">
       <button id="primary" class="primary"></button>
@@ -98,6 +114,7 @@ export function workspaceMarkup(
           <button id="break-choose" class="bank-pill">Custom</button>
         </div>
       </div>
+      <span id="bank-manual-note" class="bank-manual-note" hidden>Available in Pomodoro mode</span>
     </div>
     <div class="compact-footer compact-only">
       <span>Break balance <strong id="compact-balance"></strong></span>

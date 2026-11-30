@@ -56,6 +56,10 @@
   opacity: 0.7;
 }
 
+:root:not([data-layout="compact"]) .timer-panel[data-manual-idle="true"] .timer-face {
+  display: none;
+}
+
 :root:not([data-layout="compact"]) .timer-face {
   width: clamp(210px, calc(100dvh - 480px), 248px);
   height: clamp(210px, calc(100dvh - 480px), 248px);
@@ -131,6 +135,7 @@
 :root[data-layout="compact"] #history-toggle,
 :root[data-layout="compact"] .card-toolbar,
 :root[data-layout="compact"] .bank-bar,
+:root[data-layout="compact"] #manual-console,
 :root[data-layout="compact"] .duration-fields,
 :root[data-layout="compact"] .phase-icon,
 :root[data-layout="compact"] #phase-pill,

@@ -85,19 +85,29 @@ export function createTimer({
     }
 
     const estimate = workspace.querySelector("#estimate");
+    const manualEstimate = workspace.querySelector("#manual-estimate");
     const waiting = view.backend === "local" ? "Waiting for timer" : "Waiting for server";
     if (state.status === "idle" && remaining > 0 && commands.connected()) {
       const finishTime = finishTimeFormat.format(Date.now() + remaining * 1000);
       setText(estimate, `Ends at ${finishTime}`);
-    } else if (estimate) {
-      if (!commands.connected()) {
-        estimate.textContent = remaining === 0 ? waiting : "Estimated · waiting for server";
-      } else {
-        estimate.textContent = state.status === "running" && (remaining === 0 || elapsed > 2)
-          ? waiting
-          : "\u00a0";
+      setText(manualEstimate, `Ends at ${finishTime}`);
+    } else {
+      if (estimate) {
+        if (!commands.connected()) {
+          estimate.textContent = remaining === 0 ? waiting : "Estimated · waiting for server";
+        } else {
+          estimate.textContent = state.status === "running" && (remaining === 0 || elapsed > 2)
+            ? waiting
+            : "\u00a0";
+        }
       }
+      setText(manualEstimate, remaining === 0 ? "Set a duration" : "\u00a0");
     }
+
+    const totalManual = manualSeconds();
+    workspace.querySelectorAll<HTMLButtonElement>(".preset-chip[data-preset]").forEach((chip) => {
+      chip.classList.toggle("selected", Number(chip.dataset.preset) === totalManual);
+    });
   }
 
   function readDuration(input: HTMLInputElement, index: number) {
@@ -116,7 +126,30 @@ export function createTimer({
     updateCountdown();
   }
 
+  function setManualSeconds(total: number) {
+    const clamped = Math.max(0, Math.min(99 * 3600 + 59 * 60 + 59, Math.floor(total)));
+    manual[0] = Math.floor(clamped / 3600);
+    manual[1] = Math.floor(clamped / 60) % 60;
+    manual[2] = clamped % 60;
+    for (let index = 0; index < manual.length; index++) {
+      const input = workspace.querySelector<HTMLInputElement>(`#duration-${index}`);
+      if (input) input.value = String(manual[index]).padStart(2, "0");
+    }
+    updateCountdown();
+  }
+
   function bindDuration() {
+    workspace.querySelectorAll<HTMLButtonElement>(".manual-presets .preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (chip.disabled) return;
+        if (chip.dataset.preset) {
+          setManualSeconds(Number(chip.dataset.preset));
+        } else if (chip.dataset.add) {
+          setManualSeconds(manualSeconds() + Number(chip.dataset.add));
+        }
+      });
+    });
+
     for (let index = 0; index < manual.length; index++) {
       const input = workspace.querySelector<HTMLInputElement>(`#duration-${index}`)!;
       input.addEventListener("input", () => {
