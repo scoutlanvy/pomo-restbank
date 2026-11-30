@@ -1,4 +1,36 @@
 /* Full view */
+.timer-stage,
+.timer-mode-content {
+  display: contents;
+}
+
+:root:not([data-layout="compact"]) .timer-stage {
+  display: grid;
+  width: 100%;
+}
+
+:root:not([data-layout="compact"]) .timer-mode-content {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* Keep both modes in the sizing calculation, including their hidden controls. */
+:root:not([data-layout="compact"]) .timer-mode-content [hidden] {
+  display: flex !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+:root:not([data-layout="compact"]) .timer-panel[data-manual-idle="true"] .timer-face {
+  display: block;
+  visibility: hidden;
+}
+
 :root:not([data-layout="compact"]) {
   scrollbar-gutter: stable;
 }
@@ -57,7 +89,7 @@
 }
 
 :root:not([data-layout="compact"]) .timer-panel[data-manual-idle="true"] .timer-face {
-  display: none;
+  visibility: hidden;
 }
 
 :root:not([data-layout="compact"]) .timer-face {

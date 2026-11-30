@@ -50,6 +50,8 @@ export function workspaceMarkup(
         </button>
       </div>
     </div>
+    <div class="timer-stage">
+    <div class="timer-mode-content">
     <div class="timer-face">
       <svg class="progress-ring" viewBox="0 0 300 300" aria-hidden="true">
         <circle class="ring-track" cx="150" cy="150" r="137"/>
@@ -70,6 +72,8 @@ export function workspaceMarkup(
       </div>
       <span class="cycle-bonus"></span>
     </div>
+    </div>
+    <div class="timer-mode-content">
     <div id="manual-console" class="manual-console" hidden>
       <div class="manual-console-top">
         <span class="manual-pill"><i></i>MANUAL · READY</span>
@@ -93,6 +97,8 @@ export function workspaceMarkup(
         </div>
         <input id="manual-counts" type="checkbox" role="switch" aria-describedby="manual-contribution-hint">
       </label>
+    </div>
+    </div>
     </div>
     <div class="timer-actions">
       <button id="primary" class="primary"></button>
