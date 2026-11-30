@@ -11,7 +11,6 @@ export function mountShell(root: HTMLElement) {
         <span class="brandmark">${icon("cup")}</span><span>Pomo <strong>Restbank</strong></span>
       </a>
       <div class="header-actions">
-        <button id="connection-status" class="connection" title="Connection settings"><i></i><span></span></button>
         <button class="icon-button" id="history-toggle" aria-label="Toggle history" title="History (H)">${icon("history")}</button>
         <button class="icon-button" id="compact-toggle" disabled
                 aria-label="Enter compact mode" title="Compact mode">${icon("compact")}</button>
@@ -64,7 +63,6 @@ export function mountShell(root: HTMLElement) {
     workspace: root.querySelector<HTMLDivElement>("#workspace")!,
     modal: root.querySelector<HTMLDialogElement>("#modal")!,
     settingsButton: root.querySelector<HTMLButtonElement>("#settings")!,
-    connectionButton: root.querySelector<HTMLButtonElement>("#connection-status")!,
     historyButton: root.querySelector<HTMLButtonElement>("#history-toggle")!,
     renderBanner,
     renderProfile(view: View) {

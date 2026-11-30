@@ -38,9 +38,8 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
 
     const view = getView();
     const idle = view.snapshot?.state.status === "idle";
-    const mode = content.querySelector<HTMLSelectElement>("#backend-mode")!;
-    mode.disabled = commands.pending() || (commands.connected() && !idle);
-    content.querySelector("#mode-status")!.textContent = modeStatus(view);
+    const modeStatusEl = content.querySelector("#mode-status");
+    if (modeStatusEl) modeStatusEl.textContent = modeStatus(view);
 
     const unavailable = !commands.available() || !idle;
     commands.lockControl(preferences.querySelector("fieldset")!, unavailable);
@@ -164,11 +163,10 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
       event.preventDefault();
       try {
         await invoke("save_application_preferences", {
-          backend: form.querySelector<HTMLSelectElement>("#backend-mode")!.value,
+          backend: "local",
           closeBehavior: form.querySelector<HTMLSelectElement>("#close-behavior")!.value,
         });
-        form.querySelector("#application-saved")!.textContent =
-          "Settings saved. Quit and reopen the app to apply a mode change.";
+        form.querySelector("#application-saved")!.textContent = "Settings saved.";
       } catch (error) {
         showError(String(error));
       }
@@ -251,16 +249,6 @@ function applicationSettingsMarkup(view: View) {
       <h3>Application</h3>
       <p id="mode-status" class="muted">${modeStatus(view)}</p>
       <form id="application-preferences">
-        <label>
-          Connection mode
-          <select id="backend-mode">
-            <option value="local" ${next === "local" ? "selected" : ""}>Local - this laptop only</option>
-          </select>
-        </label>
-        <p class="hint">
-          Local mode works without a server. Each mode keeps separate data.
-          Quit and reopen the app to apply a mode change. Remote timers keep running.
-        </p>
         <label>
           When clicking the window's close button
           <select id="close-behavior" aria-describedby="close-behavior-hint">

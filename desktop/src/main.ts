@@ -73,7 +73,6 @@ const workspaceView = createWorkspace({
 });
 
 shell.settingsButton.addEventListener("click", () => settings.open());
-shell.connectionButton.addEventListener("click", () => settings.open(true));
 shell.historyButton.addEventListener("click", toggleHistory);
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
