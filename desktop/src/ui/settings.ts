@@ -255,7 +255,6 @@ function applicationSettingsMarkup(view: View) {
           Connection mode
           <select id="backend-mode">
             <option value="local" ${next === "local" ? "selected" : ""}>Local - this laptop only</option>
-            <option value="server" ${next === "server" ? "selected" : ""}>Server - sync across devices</option>
           </select>
         </label>
         <p class="hint">
