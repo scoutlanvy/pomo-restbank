@@ -379,6 +379,167 @@ dialog::backdrop {
   margin: 0;
 }
 
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 20px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+
+.settings-tabs button {
+  flex: 1;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settings-tabs [aria-selected="true"] {
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 4px #0000000d;
+}
+
+dialog:has(.settings-tabs) .dialog-heading {
+  position: sticky;
+  top: -26px;
+  z-index: 2;
+  background: var(--panel);
+  padding: 10px 0;
+  margin-bottom: 12px;
+}
+
+.settings-panel .settings-section {
+  margin-top: 0;
+}
+
+.settings-panel .hint {
+  margin: 6px 0 14px;
+  line-height: 1.5;
+}
+
+.settings-panel .dialog-actions {
+  position: sticky;
+  bottom: -26px;
+  padding: 14px 0;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  z-index: 1;
+}
+
+.settings-panel #quit-application {
+  color: var(--danger);
+  margin-top: 12px;
+}
+
+.tick-sound-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.tick-switch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tick-switch-state {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tick-switch-on,
+.tick-switch:has(input:checked) .tick-switch-off {
+  display: none;
+}
+
+.tick-switch:has(input:checked) .tick-switch-on {
+  display: inline;
+  color: var(--accent);
+}
+
+#tick-sound {
+  appearance: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--line);
+  cursor: pointer;
+}
+
+#tick-sound::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+#tick-sound:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+#tick-sound:checked::before {
+  transform: translateX(16px);
+  background: var(--panel);
+}
+
+.volume-control {
+  padding: 14px 16px;
+  margin: 14px 0;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.volume-control .volume-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.volume-control label {
+  margin: 0;
+  font-weight: 500;
+}
+
+.volume-control output {
+  float: none;
+  min-width: 48px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.volume-control input[type="range"] {
+  margin: 14px 0 10px;
+}
+
+.settings-panel .volume-control .hint {
+  margin: 0;
+}
+
 .settings-section {
   margin-top: 27px;
 }

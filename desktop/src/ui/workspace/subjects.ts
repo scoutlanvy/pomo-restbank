@@ -21,20 +21,21 @@ export function createSubjects(
     let contextName = "";
     let contextRow: HTMLButtonElement | null = null;
 
+    trigger.popoverTargetElement = popup;
+    trigger.popoverTargetAction = "toggle";
     trigger.addEventListener("click", () => {
       if (trigger.disabled) return;
       const rect = trigger.getBoundingClientRect();
-      const left = Math.max(8, Math.min(rect.left, window.innerWidth - 240));
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8));
       const top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 230));
       popup.style.left = `${left}px`;
+      popup.style.width = `${rect.width}px`;
       popup.style.top = `${top}px`;
-      popup.showPopover();
-      trigger.setAttribute("aria-expanded", "true");
-      popup.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
     });
     popup.addEventListener("toggle", () => {
       const open = popup.matches(":popover-open");
       trigger.setAttribute("aria-expanded", String(open));
+      if (open) popup.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
       if (!open) menu.hidden = true;
     });
     popup.addEventListener("click", (event) => {

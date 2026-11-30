@@ -77,6 +77,28 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
     pendingSave = null;
     const view = getView();
     dialog.open("Make it your space", settingsMarkup(view, canEdit()));
+    const tabs = Array.from(content.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    function selectTab(id: string) {
+      tabs.forEach((tab) => {
+        const selected = tab.getAttribute("aria-controls") === id;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        content.querySelector<HTMLElement>(`#${tab.getAttribute("aria-controls")}`)!.hidden = !selected;
+      });
+      element.scrollTop = 0;
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(tab.getAttribute("aria-controls")!));
+      tab.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
+          : (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+        tabs[next].click();
+        tabs[next].focus();
+      });
+    });
+    selectTab(connectionOnly ? "settings-application" : "settings-timer");
 
     const versionLabel = content.querySelector("#application-version")!;
     void applicationVersion.then((version) => {
@@ -249,9 +271,9 @@ function applicationSettingsMarkup(view: View) {
           </select>
         </label>
         <div class="dialog-actions">
-          <button class="secondary" type="button" id="quit-application">Quit application</button>
           <button class="primary" type="submit">Save application settings</button>
         </div>
+        <button class="text-button" type="button" id="quit-application">Quit application</button>
         <p id="application-saved" role="status" class="hint"></p>
         ${backup}
       </form>
@@ -269,7 +291,11 @@ function settingsMarkup(view: View, editable: boolean) {
   const tokenHint = view.has_token ? "Saved — leave blank to keep" : "Paste the token from your server";
 
   return `
-    ${applicationSettingsMarkup(view)}
+    <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+      <button id="settings-timer-tab" role="tab" aria-controls="settings-timer" aria-selected="true">Timer</button>
+      <button id="settings-application-tab" role="tab" aria-controls="settings-application" aria-selected="false" tabindex="-1">Application</button>
+    </div>
+    <div id="settings-timer" class="settings-panel" role="tabpanel" aria-labelledby="settings-timer-tab">
     <div class="settings-section">
       <h3>Timer preferences</h3>
       <div class="preferences-status">
@@ -301,14 +327,26 @@ function settingsMarkup(view: View, editable: boolean) {
             </select>
           </label>
           <p class="hint">Only the sound stops. Dismiss the completed session with Stop Alarm.</p>
-          <label class="check-row">
-            <input id="tick-sound" type="checkbox" ${settings?.tick_sound ? "checked" : ""}>Tick every second
+          <label class="tick-sound-control">
+            <span>Tick every second</span>
+            <span class="tick-switch">
+              <span class="tick-switch-state" aria-hidden="true">
+                <span class="tick-switch-on">On</span>
+                <span class="tick-switch-off">Off</span>
+              </span>
+              <input id="tick-sound" type="checkbox" role="switch"
+                     ${settings?.tick_sound ? "checked" : ""}>
+            </span>
           </label>
-          <label>
-            Tick volume <output id="volume-output">${volume}%</output>
-            <input id="tick-volume" type="range" min="0" max="400" step="1" value="${volume}">
-          </label>
-          <p class="hint">100% is the original volume. This does not change the alarm.</p>
+          <div class="volume-control">
+            <div class="volume-heading">
+              <label for="tick-volume">Tick volume</label>
+              <output id="volume-output" for="tick-volume">${volume}%</output>
+            </div>
+            <input id="tick-volume" type="range" min="0" max="400" step="1"
+                   value="${volume}" aria-describedby="volume-hint">
+            <p id="volume-hint" class="hint">100% is the original volume. This does not change the alarm.</p>
+          </div>
         </fieldset>
         <div class="dialog-actions">
           <button type="button" id="cancel-preferences" class="secondary">Cancel</button>
@@ -316,6 +354,9 @@ function settingsMarkup(view: View, editable: boolean) {
         </div>
       </form>
     </div>
+    </div>
+    <div id="settings-application" class="settings-panel" role="tabpanel" aria-labelledby="settings-application-tab" hidden>
+    ${applicationSettingsMarkup(view)}
     <div class="settings-section" ${local ? "hidden" : ""}>
       <h3>Your sync connection</h3>
       <p class="muted">One timer. Every connected window.</p>
@@ -338,5 +379,6 @@ function settingsMarkup(view: View, editable: boolean) {
       <p>Pomo Restbank</p>
       <p id="application-version" class="muted">Version: Loading...</p>
     </section>
+    </div>
   `;
 }
