@@ -218,6 +218,40 @@ export function createWorkspace({
     const editingUnavailable = unavailable || !idle;
     const counts = state.timer?.counts_toward_pomodoro ?? state.settings.manual_counts_toward_pomodoro;
 
+    const panel = workspace.querySelector<HTMLElement>(".timer-panel")!;
+    const phaseKey = status === "alarm" ? "alarm"
+      : status === "choice" ? "choice"
+      : onBreak ? "break"
+      : status === "paused" ? "paused"
+      : status === "running" ? "focus"
+      : "idle";
+    panel.dataset.phase = phaseKey;
+    panel.dataset.hasBalance = String(state.balance_seconds > 0 && !manual);
+
+    const phasePillLabel = status === "alarm" ? "COMPLETE"
+      : status === "choice" ? "NEXT STEP"
+      : onBreak ? (status === "paused" ? "BREAK PAUSED" : "ON BREAK")
+      : status === "paused" ? "PAUSED"
+      : status === "running" ? (manual ? "MANUAL" : "FOCUSING")
+      : "READY";
+    setText(workspace.querySelector("#phase-pill span"), phasePillLabel);
+
+    const cycleStrip = workspace.querySelector<HTMLElement>("#cycle-strip")!;
+    cycleStrip.hidden = manual;
+    if (!manual) {
+      const cycleIndex = state.cycle_position;
+      setText(cycleStrip.querySelector(".cycle-label"), `Cycle ${cycleIndex + 1} of 4`);
+      setText(
+        cycleStrip.querySelector(".cycle-bonus"),
+        cycleIndex === 3 ? "+15m long break" : "+15m bonus at 4",
+      );
+      cycleStrip.querySelectorAll<HTMLElement>(".cycle-segments i").forEach((seg, index) => {
+        seg.className = index < cycleIndex ? "done"
+          : index === cycleIndex ? (status === "running" && !onBreak ? "active" : "current")
+          : "";
+      });
+    }
+
     const title = status === "alarm" ? "Time to take a breath"
       : status === "choice" ? "A focus session, well spent"
       : onBreak ? "Make room to recharge"

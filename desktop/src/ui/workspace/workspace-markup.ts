@@ -58,10 +58,18 @@ export function workspaceMarkup(
       </svg>
       <div class="timer-content">
         <span class="phase-icon"></span>
+        <span id="phase-pill" class="phase-pill" aria-hidden="true"><i></i><span></span></span>
         <div id="countdown" class="countdown" aria-label="Time remaining"></div>
         <span class="timer-caption"></span>
         <span id="estimate" class="estimate"></span>
       </div>
+    </div>
+    <div id="cycle-strip" class="cycle-strip" aria-hidden="true">
+      <span class="cycle-label"></span>
+      <div class="cycle-segments">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <span class="cycle-bonus"></span>
     </div>
     <div class="duration-fields" aria-label="Manual duration">${durationFields}</div>
     <div id="manual-contribution">

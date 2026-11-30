@@ -21,7 +21,7 @@ export function mountShell(root: HTMLElement) {
       <div id="banner" role="status" aria-live="polite"></div>
       <div id="workspace"></div>
     </main>
-    <footer><span>Build focus. Bank your breaks.</span><span id="profile-label"></span></footer>
+    <footer><span>Build focus. Bank your breaks.</span><span class="footer-shortcut">Space · Start / Pause</span><span id="profile-label"></span></footer>
     <dialog id="modal"><div id="modal-content"></div></dialog>
   `;
   root.querySelector(".brand")!.addEventListener("click", (event) => {

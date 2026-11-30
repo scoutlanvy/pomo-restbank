@@ -1,32 +1,44 @@
 /* Theme and document defaults */
 :root {
   font-family: Inter, "Segoe UI", sans-serif;
-  color: #242637;
+  color: #1f2233;
   background: var(--bg);
   font-synthesis: none;
   --bg: #f5f5f8;
-  --panel: #fff;
-  --text: #242637;
-  --muted: #67677b;
-  --line: #e9e9f0;
+  --panel: #ffffff;
+  --text: #1f2233;
+  --muted: #5f637a;
+  --line: #e4e6f0;
   --accent: #6859cf;
-  --accent-soft: #f0edfc;
-  --field: #fafafd;
-  --shadow: 0 12px 45px #29224207;
+  --accent-soft: #efecfc;
+  --accent-line: #d6cff7;
+  --break: #16875b;
+  --break-soft: #ebf7f2;
+  --break-line: #c2e3d4;
+  --warn: #c77708;
+  --warn-soft: #fef5e7;
+  --field: #f4f5fa;
+  --shadow: 0 14px 40px #1f1b380d;
   --danger: #b34452;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
   --bg: #14151e;
-  --panel: #1c1d2a;
-  --text: #ededf5;
-  --muted: #a2a2b7;
-  --line: #303143;
-  --accent: #ac9cf9;
-  --accent-soft: #2c2843;
-  --field: #222331;
-  --shadow: 0 12px 45px #0002;
+  --panel: #181a24;
+  --text: #f3f4f8;
+  --muted: #9499ae;
+  --line: #272b3b;
+  --accent: #8273f7;
+  --accent-soft: #23203d;
+  --accent-line: #3d3575;
+  --break: #34d399;
+  --break-soft: #12211c;
+  --break-line: #1f3b33;
+  --warn: #fbbf24;
+  --warn-soft: #2a2214;
+  --field: #11131b;
+  --shadow: 0 20px 50px #00000048;
   --danger: #ff9eab;
   color-scheme: dark;
 }
@@ -100,10 +112,10 @@ svg {
 }
 
 .icon-button {
-  width: 37px;
-  height: 37px;
-  border: 1px solid transparent;
-  background: transparent;
+  width: 35px;
+  height: 35px;
+  border: 1px solid var(--line);
+  background: var(--panel);
   color: var(--muted);
   border-radius: 10px;
 }
@@ -111,13 +123,14 @@ svg {
 .icon-button:hover:not(:disabled),
 .icon-button.pending-lock:hover {
   background: var(--accent-soft);
+  border-color: var(--accent-line);
   color: var(--accent);
 }
 
 .primary,
 .secondary {
-  border-radius: 11px;
-  min-height: 43px;
+  border-radius: 12px;
+  min-height: 44px;
   padding: 10px 19px;
   font-size: 13px;
   font-weight: 600;
@@ -131,22 +144,23 @@ svg {
 
 .primary:hover:not(:disabled),
 .primary.pending-lock:hover {
-  filter: brightness(1.07);
+  filter: brightness(1.08);
 }
 
 :root[data-theme="dark"] .primary {
-  color: #171321;
+  color: #ffffff;
 }
 
 .secondary {
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--field);
   color: var(--text);
 }
 
 .secondary:hover:not(:disabled),
 .secondary.pending-lock:hover {
-  background: var(--field);
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--line) 70%, var(--muted));
 }
 
 .text-button {
@@ -195,16 +209,17 @@ svg {
 .brandmark {
   display: grid;
   place-items: center;
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
   color: var(--accent);
 }
 
 .header-actions {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 
 main {
@@ -224,7 +239,7 @@ main {
 
 .panel {
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 20px;
   background: var(--panel);
   box-shadow: var(--shadow);
 }
@@ -232,19 +247,20 @@ main {
 .eyebrow {
   text-transform: uppercase;
   font-size: 10px;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.4px;
   font-weight: 650;
   color: var(--muted);
 }
 
 .connection {
   font-size: 11px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  border: 0;
-  border-radius: 20px;
-  padding: 5px 9px;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 11px;
   background: var(--field);
   color: var(--muted);
   white-space: nowrap;
@@ -258,16 +274,17 @@ main {
 }
 
 .connection.connected {
-  background: #eaf7ee;
-  color: #418258;
+  background: var(--break-soft);
+  border-color: var(--break-line);
+  color: var(--break);
 }
 
 .connection.connected i {
-  background: #58a66c;
+  background: var(--break);
 }
 
 .connection.connecting i {
-  background: #d3a541;
+  background: var(--warn);
 }
 
 footer {
@@ -276,8 +293,20 @@ footer {
   padding: 13px 18px 23px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
+}
+
+.footer-shortcut {
+  opacity: 0.78;
+}
+
+@media (max-width: 500px) {
+  .footer-shortcut {
+    display: none;
+  }
 }
 
 #banner {

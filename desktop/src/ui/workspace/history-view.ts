@@ -42,6 +42,7 @@ export function createHistoryView(
           <button data-tab="recent">Recent sessions</button>
           <button data-tab="summary">By subject</button>
         </div>
+        <div id="history-summary-bar" class="history-summary-bar" hidden></div>
         <div id="history-list"></div>
       `;
       panel
@@ -75,6 +76,20 @@ export function createHistoryView(
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+    const summaryBar = panel.querySelector<HTMLElement>("#history-summary-bar")!;
+    if (connected && history && history.summary.length) {
+      const totalSeconds = history.summary.reduce((acc, item) => acc + item.duration_seconds, 0);
+      const totalCount = history.summary.reduce((acc, item) => acc + item.count, 0);
+      summaryBar.hidden = false;
+      summaryBar.innerHTML = `
+        <div><span class="eyebrow">Lifetime Focus</span><strong>${duration(totalSeconds)}</strong></div>
+        <div><span class="eyebrow">Sessions</span><strong>${totalCount}</strong></div>
+      `;
+    } else {
+      summaryBar.hidden = true;
+      summaryBar.innerHTML = "";
+    }
+
     const list = panel.querySelector("#history-list")!;
     if (!connected)
       list.innerHTML =
@@ -90,7 +105,7 @@ export function createHistoryView(
               return `<div class="history-row">
                 <span class="session-icon">${icon("clock")}</span>
                 <div><strong>${escape(subjectLabel(session.subject))}</strong><span>${escape(date)} · ${mode}</span></div>
-                <strong>${duration(session.duration_seconds)}</strong>
+                <strong class="history-duration">${duration(session.duration_seconds)}</strong>
               </div>`;
             })
             .join("")
@@ -103,7 +118,7 @@ export function createHistoryView(
                 `<div class="history-row">
                   <span class="session-icon">${icon("target")}</span>
                   <div><strong>${escape(subjectLabel(s.subject))}</strong><span>${s.count} ${s.count === 1 ? "session" : "sessions"}</span></div>
-                  <strong>${duration(s.duration_seconds)}</strong>
+                  <strong class="history-duration">${duration(s.duration_seconds)}</strong>
                 </div>`,
             )
             .join("")
