@@ -791,14 +791,8 @@ form select option {
   }
 
   form select::picker(select) {
-    position-area: none;
-    inset: auto;
-    top: anchor(bottom);
-    left: anchor(left);
-    width: anchor-size(width);
     max-height: min(240px, 40dvh);
     overflow-y: auto;
-    position-try-fallbacks: none;
     margin-top: 6px;
     padding: 5px;
     border: 1px solid var(--line);
