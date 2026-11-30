@@ -74,6 +74,12 @@ const workspaceView = createWorkspace({
 
 shell.settingsButton.addEventListener("click", () => settings.open());
 shell.historyButton.addEventListener("click", toggleHistory);
+document.addEventListener("contextmenu", (event) => {
+  const target = event.target as HTMLElement | null;
+  if (!target?.closest("input, textarea, [contenteditable]")) {
+    event.preventDefault();
+  }
+});
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
   if (dialog.element.open || !view.snapshot) return;
