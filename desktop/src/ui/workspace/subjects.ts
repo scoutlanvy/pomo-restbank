@@ -55,8 +55,10 @@ export function createSubjects(
       contextRow = row;
       remove.disabled = contextName === "Umum";
       menu.hidden = false;
-      menu.style.top = `${Math.max(0, row.offsetTop - popup.scrollTop)}px`;
-      menu.style.left = `${Math.min(popup.getBoundingClientRect().width - 155, 45)}px`;
+      const menuHeight = menu.offsetHeight || 38;
+      const maxTop = Math.max(4, popup.scrollHeight - menuHeight - 4);
+      menu.style.top = `${Math.min(Math.max(4, row.offsetTop), maxTop)}px`;
+      menu.style.left = `${Math.max(6, popup.clientWidth - 155 - 6)}px`;
       remove.focus();
     });
     remove.addEventListener("click", () => {
