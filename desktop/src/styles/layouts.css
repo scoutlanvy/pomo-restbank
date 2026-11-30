@@ -98,7 +98,8 @@
   margin: 2px auto;
 }
 
-:root:not([data-layout="compact"]) .phase-icon {
+:root:not([data-layout="compact"]) .phase-icon,
+:root:not([data-layout="compact"]) .timer-caption {
   display: none;
 }
 
@@ -312,9 +313,8 @@
 }
 
 :root[data-layout="compact"] .estimate {
-  position: absolute;
-  bottom: 26px;
-  font-size: 10px;
+  margin-top: 6px;
+  font-size: 11px;
   max-width: 170px;
 }
 
