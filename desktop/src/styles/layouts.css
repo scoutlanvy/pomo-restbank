@@ -1,31 +1,47 @@
 /* Full view */
 :root:not([data-layout="compact"]) {
-  /* Keep centered content from shifting when History adds a scrollbar. */
   scrollbar-gutter: stable;
 }
 
-:root:not([data-layout="compact"]) .topbar {
-  padding-top: 16px;
-  padding-bottom: 12px;
+:root:not([data-layout="compact"]) .section-top .eyebrow {
+  display: none;
+}
+
+:root:not([data-layout="compact"]) .section-top:not(:has(.command-feedback:not([hidden]))) {
+  display: none;
 }
 
 :root:not([data-layout="compact"]) #workspace {
-  max-width: 560px;
+  max-width: 520px;
+}
+
+@media (min-width: 980px) {
+  :root:not([data-layout="compact"]) #workspace.cockpit-split {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    gap: 28px;
+    max-width: 928px;
+  }
+
+  :root:not([data-layout="compact"]) #workspace.cockpit-split .timer-panel {
+    width: 520px;
+    flex-shrink: 0;
+  }
+
+  :root:not([data-layout="compact"]) #workspace.cockpit-split .history-panel {
+    width: 380px;
+    flex-shrink: 0;
+  }
 }
 
 :root:not([data-layout="compact"]) .timer-panel {
-  padding: 20px 24px 0;
+  padding: 28px 32px;
+  gap: 22px;
 }
 
-:root:not([data-layout="compact"]) .mode-tabs {
-  max-width: 320px;
-  margin: 18px auto 14px;
-}
-
-:root:not([data-layout="compact"]) .mode-tabs button.selected {
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  color: var(--accent);
+:root:not([data-layout="compact"]) .history-panel {
+  width: 100%;
 }
 
 :root:not([data-layout="compact"]) .mode-tabs button:disabled:not(.pending-lock) {
@@ -40,87 +56,19 @@
   opacity: 0.7;
 }
 
-:root:not([data-layout="compact"]) .subject-row {
-  margin: 12px auto;
-}
-
 :root:not([data-layout="compact"]) .timer-face {
-  width: clamp(200px, calc(100dvh - 460px), 240px);
-  height: clamp(200px, calc(100dvh - 460px), 240px);
-  margin: 16px auto 12px;
+  width: clamp(210px, calc(100dvh - 480px), 248px);
+  height: clamp(210px, calc(100dvh - 480px), 248px);
+  margin: 2px auto;
 }
 
 :root:not([data-layout="compact"]) .phase-icon {
   display: none;
 }
 
-:root:not([data-layout="compact"]) .balance-control {
-  margin: 0 auto 12px;
-  max-width: 320px;
-}
-
-:root:not([data-layout="compact"]) #balance-toggle {
-  width: 100%;
-  justify-content: flex-start;
-  min-height: 40px;
-  padding: 8px 14px;
-  gap: 9px;
-  border-radius: 12px;
-  border-color: var(--line);
-  background: var(--field);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-:root:not([data-layout="compact"]) .timer-panel[data-has-balance="true"] #balance-toggle {
-  background: var(--break-soft);
-  border-color: var(--break-line);
-  color: color-mix(in srgb, var(--break) 70%, var(--text));
-}
-
-:root:not([data-layout="compact"]) .timer-panel[data-has-balance="true"] #balance-toggle > svg:first-child {
-  color: var(--break);
-}
-
-:root:not([data-layout="compact"]) #balance-toggle:hover:not(:disabled),
-:root:not([data-layout="compact"]) #balance-toggle[aria-expanded="true"] {
-  background: var(--panel);
-  border-color: var(--accent-line);
-}
-
-:root:not([data-layout="compact"]) .timer-panel[data-has-balance="true"] #balance-toggle:hover:not(:disabled),
-:root:not([data-layout="compact"]) .timer-panel[data-has-balance="true"] #balance-toggle[aria-expanded="true"] {
-  border-color: var(--break);
-}
-
-:root:not([data-layout="compact"]) #balance-toggle > svg {
-  width: 16px;
-  height: 16px;
-}
-
-:root:not([data-layout="compact"]) #balance-value {
-  margin-left: auto;
-  color: var(--text);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-:root:not([data-layout="compact"]) .timer-panel[data-has-balance="true"] #balance-value {
-  color: var(--break);
-}
-
-:root:not([data-layout="compact"]) #balance-toggle:disabled:not(.pending-lock) {
-  opacity: 0.7;
-}
-
-:root:not([data-layout="compact"]) .timer-actions {
-  max-width: 460px;
-}
-
 :root:not([data-layout="compact"]) #manual-contribution {
-  max-width: 460px;
-  margin: 12px auto;
+  width: 100%;
+  margin: 0;
 }
 
 :root:not([data-layout="compact"]) #manual-contribution .check-row {
@@ -139,67 +87,23 @@
   margin: 3px 0 0;
 }
 
-:root:not([data-layout="compact"]) .panel-bottom {
-  justify-content: center;
-  margin-top: 20px;
-  padding: 12px 0;
-}
-
-:root:not([data-layout="compact"]) footer {
-  max-width: 560px;
-  padding: 12px 18px;
-}
-
-@media (max-height: 900px) {
-  :root:not([data-layout="compact"]) .timer-panel {
-    padding-top: 14px;
+@media (max-height: 820px) {
+  :root:not([data-layout="compact"]) main {
+    padding: 16px 32px;
   }
 
-  :root:not([data-layout="compact"]) .mode-tabs {
-    margin: 12px auto 10px;
+  :root:not([data-layout="compact"]) .timer-panel {
+    padding: 20px 26px;
+    gap: 16px;
   }
 
   :root:not([data-layout="compact"]) .timer-face {
-    margin: 10px auto;
-    width: clamp(198px, calc(100dvh - 530px), 210px);
-    height: clamp(198px, calc(100dvh - 530px), 210px);
-  }
-
-  :root:not([data-layout="compact"]) .phase-pill {
-    padding: 2px 8px;
-    margin-bottom: 3px;
-    font-size: 9px;
+    width: 210px;
+    height: 210px;
   }
 
   :root:not([data-layout="compact"]) .countdown {
-    font-size: 40px;
-    letter-spacing: -1.5px;
-  }
-
-  :root:not([data-layout="compact"]) .cycle-strip {
-    margin-bottom: 10px;
-  }
-
-  :root:not([data-layout="compact"]) .duration-fields {
-    margin-bottom: 10px;
-  }
-
-  :root:not([data-layout="compact"]) #manual-contribution {
-    margin: 8px auto;
-  }
-
-  :root:not([data-layout="compact"]) #manual-contribution .check-row {
-    font-size: 12px;
-    margin: 6px 0;
-  }
-
-  :root:not([data-layout="compact"]) #manual-contribution .hint {
-    margin: 4px 0 8px;
-  }
-
-  :root:not([data-layout="compact"]) .panel-bottom {
-    margin-top: 14px;
-    padding: 8px 0;
+    font-size: 44px;
   }
 }
 
@@ -212,6 +116,11 @@
   min-width: 0;
 }
 
+:root[data-layout="compact"] #app {
+  min-height: 0;
+  background: var(--bg);
+}
+
 :root[data-layout="compact"] .compact-only {
   display: block;
 }
@@ -219,17 +128,16 @@
 :root[data-layout="compact"] .topbar,
 :root[data-layout="compact"] footer,
 :root[data-layout="compact"] #theme,
-:root[data-layout="compact"] .mode-tabs,
-:root[data-layout="compact"] .subject-row,
+:root[data-layout="compact"] #history-toggle,
+:root[data-layout="compact"] .card-toolbar,
+:root[data-layout="compact"] .bank-bar,
 :root[data-layout="compact"] .duration-fields,
 :root[data-layout="compact"] .phase-icon,
 :root[data-layout="compact"] #phase-pill,
 :root[data-layout="compact"] #cycle-strip,
 :root[data-layout="compact"] .timer-caption,
 :root[data-layout="compact"] .section-top .eyebrow,
-:root[data-layout="compact"] .balance-control,
-:root[data-layout="compact"] #manual-contribution,
-:root[data-layout="compact"] #history-toggle {
+:root[data-layout="compact"] #manual-contribution {
   display: none;
 }
 

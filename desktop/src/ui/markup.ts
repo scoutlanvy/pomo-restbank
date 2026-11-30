@@ -24,6 +24,17 @@ export const icon = (name: string) => {
 };
 export const subjectLabel = (name: string) => name === "Umum" ? "General" : name;
 
+const SUBJECT_COLORS = ["#7C6CF6", "#34D399", "#F59E0B", "#60A5FA", "#EC4899", "#2DD4BF"];
+
+export function subjectColor(name: string) {
+  if (name === "Umum" || name === "General") return SUBJECT_COLORS[0];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return SUBJECT_COLORS[hash % SUBJECT_COLORS.length];
+}
+
 export const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,

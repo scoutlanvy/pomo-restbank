@@ -108,16 +108,15 @@ export function createCompactLayout({
     const detailRegion = workspace.querySelector<HTMLElement>("#compact-details")!;
     const breakActions = workspace.querySelector<HTMLElement>(".break-actions")!;
     const bottom = workspace.querySelector<HTMLElement>(".panel-bottom")!;
-    const menu = workspace.querySelector<HTMLElement>("#balance-menu")!;
+    const bankSlot = workspace.querySelector<HTMLElement>("#bank-actions-slot")!;
 
     // Reuse the controls and their handlers in both layouts.
     if (compact) {
       if (breakActions.parentElement !== detailRegion) detailRegion.append(breakActions);
       if (bottom.parentElement !== detailRegion) detailRegion.append(bottom);
-      if (menu.matches(":popover-open")) menu.hidePopover();
     } else {
       if (bottom.parentElement === detailRegion) detailRegion.before(bottom);
-      if (breakActions.parentElement !== menu) menu.append(breakActions);
+      if (breakActions.parentElement !== bankSlot) bankSlot.append(breakActions);
     }
     detailRegion.hidden = !compact || !(stagedDetails ?? details);
   }

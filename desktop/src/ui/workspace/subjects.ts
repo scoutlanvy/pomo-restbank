@@ -2,7 +2,7 @@ import type { State } from "../../ipc-types";
 import type { Commands } from "../commands";
 import type { Dialog } from "../dialog";
 import { setText } from "../dom";
-import { escape, subjectLabel } from "../markup";
+import { escape, subjectColor, subjectLabel } from "../markup";
 
 export function createSubjects(
   workspace: HTMLElement,
@@ -91,6 +91,8 @@ export function createSubjects(
     const unavailable = !commands.available() || state.status !== "idle";
     const subject = workspace.querySelector<HTMLButtonElement>("#subject")!;
     setText(subject.querySelector(".subject-name"), subjectLabel(state.subject));
+    const dot = subject.querySelector<HTMLElement>(".subject-dot");
+    if (dot) dot.style.background = subjectColor(state.subject);
     subject.title = subjectLabel(state.subject);
     commands.lockControl(subject, unavailable);
     commands.lockControl(workspace.querySelector<HTMLButtonElement>("#add-subject")!, unavailable);

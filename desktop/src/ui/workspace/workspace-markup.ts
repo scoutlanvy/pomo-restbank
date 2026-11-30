@@ -23,17 +23,16 @@ export function workspaceMarkup(
         <span class="eyebrow"></span>
         ${pendingFeedback}
       </div>
-      <button id="connection-status" title="Connection settings"><i></i><span></span></button>
     </div>
     <div class="compact-subject compact-only"><strong></strong><span></span></div>
-    <div class="mode-tabs" role="group" aria-label="Timer mode">
-      <button data-mode="manual">Manual</button>
-      <button data-mode="pomodoro">Pomodoro</button>
-    </div>
-    <div class="subject-row">
-      <label for="subject">I'm focusing on</label>
+    <div class="card-toolbar">
+      <div class="mode-tabs" role="group" aria-label="Timer mode">
+        <button data-mode="pomodoro">Pomodoro</button>
+        <button data-mode="manual">Manual</button>
+      </div>
       <div class="subject-controls">
         <button id="subject" class="subject-picker" aria-haspopup="listbox" aria-expanded="false">
+          <i class="subject-dot" aria-hidden="true"></i>
           <span class="subject-name"></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
         </button>
@@ -46,7 +45,7 @@ export function workspaceMarkup(
         <button id="add-subject" class="icon-button small" aria-label="Add subject" title="Add subject">
           ${icon("plus")}
         </button>
-        <button id="delete-subject" class="icon-button small" aria-label="Delete selected subject">
+        <button id="delete-subject" class="icon-button small" aria-label="Delete selected subject" title="Delete selected subject">
           ${icon("trash")}
         </button>
       </div>
@@ -79,25 +78,27 @@ export function workspaceMarkup(
       </label>
       <p id="manual-contribution-hint" class="hint">Time completed or saved by Reset counts toward your focus target.</p>
     </div>
-    <div class="balance-control">
-      <button id="balance-toggle" class="secondary" popovertarget="balance-menu"
-              aria-expanded="false" aria-controls="balance-menu">
-        ${icon("cup")}Break balance <strong id="balance-value"></strong>${icon("chevron")}
-      </button>
-      <div id="balance-menu" popover="auto" aria-label="Break options">
-        <div class="break-actions">
-          <button id="break-all" class="secondary">${icon("cup")}Use break balance</button>
-          <button id="break-choose" class="text-button">
-            ${icon("clock")}<span>Choose duration\u2026</span>${icon("chevron")}
-          </button>
-        </div>
-      </div>
-    </div>
     <div class="timer-actions">
       <button id="primary" class="primary"></button>
       <button id="reset" class="secondary">${icon("reset")}Reset</button>
     </div>
     <button id="skip" class="text-button">Skip break</button>
+    <div class="bank-bar">
+      <div class="bank-info">
+        <span class="bank-icon" aria-hidden="true">${icon("cup")}</span>
+        <div class="bank-text">
+          <span class="bank-label">Break bank</span>
+          <strong id="balance-value"></strong>
+        </div>
+      </div>
+      <div id="bank-actions-slot">
+        <div class="break-actions">
+          <button id="break-5m" class="bank-pill">5m</button>
+          <button id="break-all" class="bank-pill bank-pill-primary">Use all</button>
+          <button id="break-choose" class="bank-pill">Custom</button>
+        </div>
+      </div>
+    </div>
     <div class="compact-footer compact-only">
       <span>Break balance <strong id="compact-balance"></strong></span>
       <button id="compact-detail-toggle" class="text-button"
@@ -106,7 +107,7 @@ export function workspaceMarkup(
     <div id="compact-details" class="compact-only" role="region" aria-label="Timer details">
       <p id="manual-contribution-status" class="hint"></p>
     </div>
-    <div class="panel-bottom">
+    <div class="panel-bottom compact-only">
       <section id="compact-history-preview" class="compact-only" aria-label="Recent history">
         <div class="compact-history-heading">
           <span>${icon("history")}History</span>
@@ -114,7 +115,6 @@ export function workspaceMarkup(
         </div>
         <div id="compact-history-list" aria-live="polite"></div>
       </section>
-      <button id="history-toggle" class="text-button"></button>
     </div>
   </section>
   <section id="history-panel" class="panel history-panel" hidden></section>

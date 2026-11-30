@@ -11,17 +11,23 @@ export function mountShell(root: HTMLElement) {
         <span class="brandmark">${icon("cup")}</span><span>Pomo <strong>Restbank</strong></span>
       </a>
       <div class="header-actions">
+        <button id="connection-status" class="connection" title="Connection settings"><i></i><span></span></button>
+        <button class="icon-button" id="history-toggle" aria-label="Toggle history" title="History (H)">${icon("history")}</button>
         <button class="icon-button" id="compact-toggle" disabled
                 aria-label="Enter compact mode" title="Compact mode">${icon("compact")}</button>
-        <button class="icon-button" id="theme" aria-label="Toggle color theme">${icon("sun")}</button>
-        <button class="icon-button" id="settings" aria-label="Open settings">${icon("settings")}</button>
+        <button class="icon-button" id="theme" aria-label="Toggle color theme" title="Toggle theme">${icon("sun")}</button>
+        <button class="icon-button" id="settings" aria-label="Open settings" title="Settings">${icon("settings")}</button>
       </div>
     </header>
     <main>
       <div id="banner" role="status" aria-live="polite"></div>
       <div id="workspace"></div>
     </main>
-    <footer><span>Build focus. Bank your breaks.</span><span class="footer-shortcut">Space · Start / Pause</span><span id="profile-label"></span></footer>
+    <footer>
+      <span>Build focus. Bank your breaks.</span>
+      <span class="footer-shortcut">Space  Pause / Resume   ·   R  Reset   ·   H  History</span>
+      <span id="profile-label"></span>
+    </footer>
     <dialog id="modal"><div id="modal-content"></div></dialog>
   `;
   root.querySelector(".brand")!.addEventListener("click", (event) => {
@@ -58,9 +64,11 @@ export function mountShell(root: HTMLElement) {
     workspace: root.querySelector<HTMLDivElement>("#workspace")!,
     modal: root.querySelector<HTMLDialogElement>("#modal")!,
     settingsButton: root.querySelector<HTMLButtonElement>("#settings")!,
+    connectionButton: root.querySelector<HTMLButtonElement>("#connection-status")!,
+    historyButton: root.querySelector<HTMLButtonElement>("#history-toggle")!,
     renderBanner,
     renderProfile(view: View) {
-      setText(profile, view.backend === "local" ? "Local - This laptop" : `Profile: ${view.profile}`);
+      setText(profile, view.backend === "local" ? "Local · This laptop" : `Profile: ${view.profile}`);
     },
   };
 }
@@ -80,7 +88,7 @@ function setupTheme(button: Element) {
       .then(async () => {
         const win = getCurrentWebviewWindow();
         await win.setTheme(selected);
-        await win.setBackgroundColor(selected === "dark" ? "#14151e" : "#f5f5f8");
+        await win.setBackgroundColor(selected === "dark" ? "#0f1117" : "#f5f5f8");
       })
       .catch((error) => console.error("Could not update window theme:", error));
   }

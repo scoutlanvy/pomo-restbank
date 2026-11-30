@@ -53,7 +53,6 @@ export function createWorkspace({
 
   function build() {
     workspace.innerHTML = workspaceMarkup(timer.manual, pendingFeedbackMarkup("retry-pending"));
-    workspace.querySelector("#connection-status")!.addEventListener("click", openConnectionSettings);
     workspace.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((button) => {
       button.addEventListener("click", () => {
         void commands.send({
@@ -68,7 +67,6 @@ export function createWorkspace({
       void layout.change(true, !layout.details);
     });
     workspace.querySelector("#compact-history")!.addEventListener("click", openFullHistory);
-    workspace.querySelector("#history-toggle")!.addEventListener("click", toggleHistory);
     workspace.querySelector("#skip")!.addEventListener("click", () => {
       void commands.send({ type: "skip_break" });
     });
@@ -92,21 +90,11 @@ export function createWorkspace({
   }
 
   function bindBreakControls() {
-    const menu = workspace.querySelector<HTMLElement>("#balance-menu")!;
-    const toggle = workspace.querySelector("#balance-toggle")!;
-    menu.addEventListener("toggle", () => {
-      toggle.setAttribute("aria-expanded", String(menu.matches(":popover-open")));
-    });
-    menu.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      event.preventDefault();
-      const buttons = Array.from(menu.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
-      const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
-      const step = event.key === "ArrowDown" ? 1 : buttons.length - 1;
-      buttons[(index + step) % buttons.length]?.focus();
-    });
-    menu.addEventListener("click", (event) => {
-      if ((event.target as Element).closest("button")) menu.hidePopover();
+    workspace.querySelector("#break-5m")!.addEventListener("click", () => {
+      const state = getState();
+      const seconds = Math.min(300, state.balance_seconds);
+      if (seconds < 1) return;
+      void commands.send({ type: "start_break", seconds });
     });
     workspace.querySelector("#break-all")!.addEventListener("click", () => {
       void commands.send({
@@ -187,18 +175,20 @@ export function createWorkspace({
       (state.status === "idle" || state.status === "choice" ||
         (state.status === "paused" && state.timer?.phase === "focus"));
     const unavailable = !commands.available() || !canBreak;
-    const balance = formatTime(state.balance_seconds);
+    const balance = formatBank(state.balance_seconds);
     setText(workspace.querySelector("#balance-value"), balance);
-    setText(workspace.querySelector("#compact-balance"), balance);
-    const toggle = workspace.querySelector<HTMLButtonElement>("#balance-toggle")!;
-    commands.lockControl(toggle, unavailable);
-    if (toggle.disabled) workspace.querySelector<HTMLElement>("#balance-menu")!.hidePopover();
+    setText(workspace.querySelector("#compact-balance"), formatTime(state.balance_seconds));
+
+    const quick5m = workspace.querySelector<HTMLButtonElement>("#break-5m")!;
+    commands.lockControl(quick5m, unavailable || state.balance_seconds < 300);
 
     const useAll = workspace.querySelector<HTMLButtonElement>("#break-all")!;
-    const label = layout.compact ? "Use break balance" : `<span>Use all · ${balance}</span>`;
-    setMarkup(useAll, `${icon("cup")}${label}`);
+    setText(useAll, layout.compact ? "Use break balance" : "Use all");
     commands.lockControl(useAll, unavailable);
-    commands.lockControl(workspace.querySelector<HTMLButtonElement>("#break-choose")!, unavailable);
+
+    const choose = workspace.querySelector<HTMLButtonElement>("#break-choose")!;
+    setText(choose, layout.compact ? "Choose duration\u2026" : "Custom");
+    commands.lockControl(choose, unavailable);
   }
 
   function render(historyVisible: boolean) {
@@ -257,21 +247,25 @@ export function createWorkspace({
       : onBreak ? "Make room to recharge"
       : status === "paused" ? "Ready when you are"
       : "One thing at a time";
+    const rewardMin = state.cycle_position === 3 ? 15 : 5;
+    const targetMin = Math.round(state.focus_seconds / 60);
     const caption = status === "alarm" ? "Session complete"
       : status === "choice" ? "Choose your next step"
       : status === "paused" ? "Paused"
       : onBreak ? "Resting"
       : manual ? "Manual session"
-      : `Focus session ${state.cycle_position + 1} of 4`;
+      : `${targetMin}:00 target · +${rewardMin}m reward`;
     setText(workspace.querySelector(".section-top .eyebrow"), title);
     setText(workspace.querySelector(".timer-caption"), caption);
     setMarkup(workspace.querySelector(".phase-icon")!, icon(onBreak ? "cup" : "clock"));
     renderCompactSummary(state, Boolean(counts));
     layout.renderDetails();
 
-    const connection = workspace.querySelector<HTMLButtonElement>("#connection-status")!;
-    connection.className = `connection ${view.connection}`;
-    setText(connection.querySelector("span"), connectionName(view));
+    const connection = document.querySelector<HTMLButtonElement>("#connection-status");
+    if (connection) {
+      connection.className = `connection ${view.connection}`;
+      setText(connection.querySelector("span"), connectionName(view));
+    }
     workspace.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((button) => {
       const selected = button.dataset.mode === mode;
       button.classList.toggle("selected", selected);
@@ -300,9 +294,15 @@ export function createWorkspace({
     commands.lockControl(skip, unavailable || status !== "running");
     renderBreakControls(state);
 
-    const historyLabel = historyVisible ? "Hide History" : "Show History";
-    setMarkup(workspace.querySelector("#history-toggle")!, `${icon("history")}${historyLabel}`);
-    workspace.querySelector<HTMLElement>("#history-panel")!.hidden = layout.compact || !historyVisible;
+    const historyToggle = document.querySelector<HTMLButtonElement>("#history-toggle");
+    if (historyToggle) {
+      historyToggle.classList.toggle("active", historyVisible && !layout.compact);
+      historyToggle.setAttribute("aria-pressed", String(historyVisible && !layout.compact));
+      historyToggle.setAttribute("aria-label", historyVisible ? "Hide History" : "Show History");
+    }
+    const historyPanel = workspace.querySelector<HTMLElement>("#history-panel")!;
+    historyPanel.hidden = layout.compact || !historyVisible;
+    workspace.classList.toggle("cockpit-split", !layout.compact && historyVisible);
   }
 
   function renderCompactSummary(state: State, counts: boolean) {
@@ -327,8 +327,14 @@ export function createWorkspace({
   return { render, acceptSnapshot: timer.acceptSnapshot, updateCountdown: timer.updateCountdown };
 }
 
+function formatBank(seconds: number) {
+  const n = Math.max(0, Math.floor(seconds));
+  if (n >= 3600) return `${Math.floor(n / 3600)}h ${Math.floor(n / 60) % 60}m`;
+  return `${Math.floor(n / 60)}m ${String(n % 60).padStart(2, "0")}s`;
+}
+
 function connectionName(view: View) {
-  if (view.backend === "local") return view.initializing ? "Local setup" : "Local";
+  if (view.backend === "local") return view.initializing ? "Local setup" : "Local · Ready";
   return view.connection === "connected" ? "Connected"
     : view.connection === "connecting" ? "Connecting"
     : "Disconnected";

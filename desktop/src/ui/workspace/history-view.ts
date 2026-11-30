@@ -1,5 +1,5 @@
 import type { History } from "../../ipc-types";
-import { escape, icon, subjectLabel } from "../markup";
+import { escape, icon, subjectColor, subjectLabel } from "../markup";
 
 const historyDateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Jakarta",
@@ -25,25 +25,34 @@ export function createHistoryView(
   let renderedHistory: History | null | undefined;
   let renderedHistoryTab = "";
   let renderedHistoryConnected: boolean | undefined;
+  let renderedBalance: number | undefined;
 
-  function renderHistory(history: History | null, connected: boolean) {
+  function renderHistory(
+    history: History | null,
+    connected: boolean,
+    balanceSeconds = 0,
+  ) {
     const panel = workspace.querySelector("#history-panel");
     if (!panel) return;
     if (!panel.querySelector("#history-list")) {
       panel.innerHTML = `
-        <div class="history-heading">
-          <div>
-            <span class="eyebrow">A LITTLE PROGRESS, EVERY DAY</span>
-            <h2>Your focus, remembered</h2>
+        <div class="history-top">
+          <div class="history-heading">
+            <div class="history-title">
+              ${icon("history")}
+              <h2>History</h2>
+            </div>
+            <div class="history-controls">
+              <div class="history-tabs">
+                <button data-tab="recent">Recent</button>
+                <button data-tab="summary">Subjects</button>
+              </div>
+              <button id="refresh-history" class="icon-button small" aria-label="Refresh history" title="Refresh history">${icon("reset")}</button>
+            </div>
           </div>
-          <button id="refresh-history" class="icon-button" aria-label="Refresh history">${icon("reset")}</button>
-        </div>
-        <div class="history-tabs">
-          <button data-tab="recent">Recent sessions</button>
-          <button data-tab="summary">By subject</button>
+          <div id="history-list"></div>
         </div>
         <div id="history-summary-bar" class="history-summary-bar" hidden></div>
-        <div id="history-list"></div>
       `;
       panel
         .querySelectorAll<HTMLButtonElement>("[data-tab]")
@@ -53,6 +62,7 @@ export function createHistoryView(
             renderHistory(
               renderedHistory ?? null,
               renderedHistoryConnected ?? false,
+              renderedBalance ?? 0,
             );
           });
         });
@@ -64,26 +74,35 @@ export function createHistoryView(
       panelRendered === panel &&
       renderedHistory === history &&
       renderedHistoryTab === historyTab &&
-      renderedHistoryConnected === connected
+      renderedHistoryConnected === connected &&
+      renderedBalance === balanceSeconds
     )
       return;
     panelRendered = panel;
     renderedHistory = history;
     renderedHistoryTab = historyTab;
     renderedHistoryConnected = connected;
+    renderedBalance = balanceSeconds;
     panel.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button) => {
       const active = button.dataset.tab === historyTab;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
     const summaryBar = panel.querySelector<HTMLElement>("#history-summary-bar")!;
-    if (connected && history && history.summary.length) {
+    if (connected && history) {
       const totalSeconds = history.summary.reduce((acc, item) => acc + item.duration_seconds, 0);
       const totalCount = history.summary.reduce((acc, item) => acc + item.count, 0);
+      const sessionWord = totalCount === 1 ? "session" : "sessions";
       summaryBar.hidden = false;
       summaryBar.innerHTML = `
-        <div><span class="eyebrow">Lifetime Focus</span><strong>${duration(totalSeconds)}</strong></div>
-        <div><span class="eyebrow">Sessions</span><strong>${totalCount}</strong></div>
+        <div>
+          <span class="eyebrow">TOTAL FOCUS</span>
+          <strong>${duration(totalSeconds)} · ${totalCount} ${sessionWord}</strong>
+        </div>
+        <div>
+          <span class="eyebrow">BANKED</span>
+          <strong class="summary-banked">${duration(balanceSeconds)}</strong>
+        </div>
       `;
     } else {
       summaryBar.hidden = true;
@@ -102,9 +121,10 @@ export function createHistoryView(
             .map((session) => {
               const date = historyDateFormat.format(new Date(session.recorded_at));
               const mode = session.mode === "manual" ? "Manual" : "Pomodoro";
+              const dot = subjectColor(session.subject);
               return `<div class="history-row">
-                <span class="session-icon">${icon("clock")}</span>
-                <div><strong>${escape(subjectLabel(session.subject))}</strong><span>${escape(date)} · ${mode}</span></div>
+                <i class="session-dot" style="background:${dot}" aria-hidden="true"></i>
+                <div><strong>${escape(subjectLabel(session.subject))}</strong><span>${escape(date)} WIB · ${mode}</span></div>
                 <strong class="history-duration">${duration(session.duration_seconds)}</strong>
               </div>`;
             })
@@ -113,14 +133,14 @@ export function createHistoryView(
     else
       list.innerHTML = history.summary.length
         ? history.summary
-            .map(
-              (s) =>
-                `<div class="history-row">
-                  <span class="session-icon">${icon("target")}</span>
-                  <div><strong>${escape(subjectLabel(s.subject))}</strong><span>${s.count} ${s.count === 1 ? "session" : "sessions"}</span></div>
-                  <strong class="history-duration">${duration(s.duration_seconds)}</strong>
-                </div>`,
-            )
+            .map((s) => {
+              const dot = subjectColor(s.subject);
+              return `<div class="history-row">
+                <i class="session-dot" style="background:${dot}" aria-hidden="true"></i>
+                <div><strong>${escape(subjectLabel(s.subject))}</strong><span>${s.count} ${s.count === 1 ? "session" : "sessions"}</span></div>
+                <strong class="history-duration">${duration(s.duration_seconds)}</strong>
+              </div>`;
+            })
             .join("")
         : '<p class="empty-state">No sessions yet.</p>';
   }

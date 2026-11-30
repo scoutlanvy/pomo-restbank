@@ -24,7 +24,7 @@ let view: View = {
   preview: false,
 };
 let history: History | null = null;
-let historyVisible = false;
+let historyVisible = window.innerWidth >= 980;
 let localError: string | null = null;
 let lastViewRevision: number | undefined;
 
@@ -73,6 +73,22 @@ const workspaceView = createWorkspace({
 });
 
 shell.settingsButton.addEventListener("click", () => settings.open());
+shell.connectionButton.addEventListener("click", () => settings.open(true));
+shell.historyButton.addEventListener("click", toggleHistory);
+window.addEventListener("keydown", (event) => {
+  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (dialog.element.open || !view.snapshot) return;
+  const target = event.target as HTMLElement | null;
+  if (target?.closest("input, textarea, select, [contenteditable]")) return;
+  const key = event.key.toLowerCase();
+  if (key === "h" && !layout.compact) {
+    event.preventDefault();
+    toggleHistory();
+  } else if (key === "r" && commands.available()) {
+    event.preventDefault();
+    void commands.send({ type: "reset" });
+  }
+});
 setInterval(workspaceView.updateCountdown, 200);
 void boot();
 
@@ -114,7 +130,13 @@ function renderCompactHistory() {
 }
 
 function renderHistory() {
-  if (historyVisible) historyView.renderHistory(history, commands.connected());
+  if (historyVisible) {
+    historyView.renderHistory(
+      history,
+      commands.connected(),
+      view.snapshot?.state.balance_seconds ?? 0,
+    );
+  }
   if (layout.details) renderCompactHistory();
 }
 
