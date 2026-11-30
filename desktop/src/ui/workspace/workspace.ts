@@ -177,17 +177,17 @@ export function createWorkspace({
     const unavailable = !commands.available() || !canBreak;
     const balance = formatBank(state.balance_seconds);
     setText(workspace.querySelector("#balance-value"), balance);
-    setText(workspace.querySelector("#compact-balance"), formatTime(state.balance_seconds));
+    setText(workspace.querySelector("#compact-balance"), balance);
 
     const quick5m = workspace.querySelector<HTMLButtonElement>("#break-5m")!;
     commands.lockControl(quick5m, unavailable || state.balance_seconds < 300);
 
     const useAll = workspace.querySelector<HTMLButtonElement>("#break-all")!;
-    setText(useAll, layout.compact ? "Use break balance" : "Use all");
+    setText(useAll, "Use all");
     commands.lockControl(useAll, unavailable);
 
     const choose = workspace.querySelector<HTMLButtonElement>("#break-choose")!;
-    setText(choose, layout.compact ? "Choose duration\u2026" : "Custom");
+    setText(choose, "Custom");
     commands.lockControl(choose, unavailable);
   }
 

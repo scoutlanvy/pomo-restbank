@@ -156,7 +156,9 @@ export function createHistoryView(
           ? history.sessions.slice(0, 3).map((session) => {
               const subject = escape(subjectLabel(session.subject));
               const date = historyDateFormat.format(new Date(session.recorded_at));
+              const dot = subjectColor(session.subject);
               return `<div class="history-row">
+                <i class="session-dot" style="background:${dot}" aria-hidden="true"></i>
                 <div><strong title="${subject}">${subject}</strong><span>${escape(date)}</span></div>
                 <strong>${duration(session.duration_seconds)}</strong>
               </div>`;

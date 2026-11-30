@@ -818,8 +818,20 @@ form select option {
     background: var(--surface);
   }
 
+  form select:open {
+    border-color: var(--accent);
+  }
+
   form select::picker-icon {
     color: var(--muted);
+    transition:
+      transform 160ms ease,
+      color 160ms ease;
+  }
+
+  form select:open::picker-icon {
+    transform: rotate(180deg);
+    color: var(--accent);
   }
 }
 

@@ -165,6 +165,7 @@
 :root[data-layout="compact"] footer,
 :root[data-layout="compact"] #theme,
 :root[data-layout="compact"] #history-toggle,
+:root[data-layout="compact"] #minimal-toggle,
 :root[data-layout="compact"] .card-toolbar,
 :root[data-layout="compact"] .bank-bar,
 :root[data-layout="compact"] #manual-console,
@@ -200,32 +201,52 @@
 :root[data-layout="compact"] .compact-phase {
   grid-column: 1;
   grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   text-align: left;
 }
 
-:root[data-layout="compact"] #connection-status {
-  grid-column: 2;
-  grid-row: 1;
-  padding: 5px;
-  font-size: 10px;
+:root[data-layout="compact"] .compact-phase::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+:root[data-layout="compact"] .timer-panel[data-phase="break"] .compact-phase::before {
+  background: var(--break);
+}
+
+:root[data-layout="compact"] .timer-panel[data-phase="alarm"] .compact-phase::before,
+:root[data-layout="compact"] .timer-panel[data-phase="choice"] .compact-phase::before {
+  background: var(--warn);
 }
 
 :root[data-layout="compact"] .header-actions {
-  grid-column: 3;
+  grid-column: 2 / -1;
   grid-row: 1;
-  gap: 0;
+  gap: 6px;
+}
+
+:root[data-layout="compact"] .header-actions .connection {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 10px;
 }
 
 :root[data-layout="compact"] .header-actions .icon-button {
-  width: 29px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
 }
 
-:root[data-layout="compact"] .header-actions svg {
-  width: 18px;
-  height: 18px;
+:root[data-layout="compact"] .header-actions .icon-button svg {
+  width: 14px;
+  height: 14px;
 }
 
 :root[data-layout="compact"] .panel-heading {
@@ -234,76 +255,116 @@
 }
 
 :root[data-layout="compact"] .compact-subject {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 
 :root[data-layout="compact"] .compact-subject strong {
   display: block;
-  font-size: 21px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-:root[data-layout="compact"] .compact-subject > span {
+:root[data-layout="compact"] .compact-subject>span {
   display: block;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 :root[data-layout="compact"] .timer-face {
-  width: 214px;
-  height: 214px;
-  margin: 8px auto 6px;
+  width: 204px;
+  height: 204px;
+  margin: 6px auto 6px;
 }
 
 :root[data-layout="compact"] .countdown {
-  font-size: 39px;
+  font-size: 38px;
   letter-spacing: -1.5px;
+}
+
+:root[data-layout="compact"] .ring-cycle-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+:root[data-layout="compact"] .ring-cycle-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+:root[data-layout="compact"] .ring-cycle-dots i.done {
+  background: var(--accent);
+}
+
+:root[data-layout="compact"] .ring-cycle-dots i.current,
+:root[data-layout="compact"] .ring-cycle-dots i.active {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
 }
 
 :root[data-layout="compact"] .estimate {
   position: absolute;
-  bottom: 38px;
+  bottom: 26px;
   font-size: 10px;
-  max-width: 180px;
+  max-width: 170px;
 }
 
 :root[data-layout="compact"] .timer-actions {
-  margin: 0 0 14px;
-  gap: 12px;
+  margin: 4px 0 12px;
+  gap: 10px;
 }
 
-:root[data-layout="compact"] .timer-actions button {
-  padding: 10px;
-  min-height: 44px;
-  font-size: 14px;
+:root[data-layout="compact"] .timer-actions .primary {
+  flex: 1;
+  height: 42px;
+  font-size: 13px;
+}
+
+:root[data-layout="compact"] .timer-actions .secondary {
+  flex: 0 0 96px;
+  height: 42px;
+  font-size: 13px;
 }
 
 :root[data-layout="compact"] #skip {
-  margin: -6px auto 6px;
+  margin: -4px auto 6px;
 }
 
 :root[data-layout="compact"] .compact-footer {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   border-top: 1px solid var(--line);
-  padding: 10px 0;
+  padding: 10px 0 4px;
   font-size: 12px;
   text-align: left;
 }
 
 .compact-footer strong {
   margin-left: 5px;
+  color: var(--break);
   font-variant-numeric: tabular-nums;
 }
 
 #compact-detail-toggle {
-  color: var(--text);
-  min-height: 36px;
+  color: var(--muted);
+  min-height: 32px;
+  font-weight: 500;
+}
+
+#compact-detail-toggle[aria-expanded="true"] {
+  color: var(--accent);
 }
 
 #compact-detail-toggle[aria-expanded="true"] svg {
@@ -311,24 +372,42 @@
 }
 
 :root[data-layout="compact"] #compact-details {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
+  width: 100%;
+  border-top: 0;
+  padding-top: 10px;
 }
 
 :root[data-layout="compact"] .break-actions {
-  margin-bottom: 14px;
-  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+  gap: 6px;
 }
 
 :root[data-layout="compact"] .break-actions button {
   flex: 1;
-  min-height: 36px;
+  height: 32px;
   font-size: 11px;
 }
 
 :root[data-layout="compact"] .panel-bottom {
   display: block;
-  padding: 9px 0 0;
+  border-top: 0;
+  padding: 4px 0 0;
+}
+
+:root[data-layout="compact"] #compact-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+:root[data-layout="compact"] #compact-history-preview .history-row {
+  padding: 8px 10px;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
 }
 
 :root[data-layout="compact"] dialog {
@@ -371,7 +450,7 @@ button.layout-lock:disabled {
     gap: 7px;
   }
 
-  .subject-row > label {
+  .subject-row>label {
     font-size: 11px;
   }
 
