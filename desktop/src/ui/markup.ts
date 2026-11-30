@@ -22,6 +22,8 @@ export const icon = (name: string) => {
   };
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] ?? paths.clock}</svg>`;
 };
+export const subjectLabel = (name: string) => name === "Umum" ? "General" : name;
+
 export const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,

@@ -2,7 +2,7 @@ import type { State } from "../../ipc-types";
 import type { Commands } from "../commands";
 import type { Dialog } from "../dialog";
 import { setText } from "../dom";
-import { escape } from "../markup";
+import { escape, subjectLabel } from "../markup";
 
 export function createSubjects(
   workspace: HTMLElement,
@@ -90,8 +90,8 @@ export function createSubjects(
   function render(state: State) {
     const unavailable = !commands.available() || state.status !== "idle";
     const subject = workspace.querySelector<HTMLButtonElement>("#subject")!;
-    setText(subject.querySelector(".subject-name"), state.subject);
-    subject.title = state.subject;
+    setText(subject.querySelector(".subject-name"), subjectLabel(state.subject));
+    subject.title = subjectLabel(state.subject);
     commands.lockControl(subject, unavailable);
     commands.lockControl(workspace.querySelector<HTMLButtonElement>("#add-subject")!, unavailable);
     commands.lockControl(
@@ -106,7 +106,7 @@ export function createSubjects(
       popup.querySelector<HTMLElement>("#subject-menu")!.hidden = true;
       const rows = state.subjects.map((name) => {
         const label = escape(name);
-        return `<button class="subject-option" role="option" data-name="${label}">${label}</button>`;
+        return `<button class="subject-option" role="option" data-name="${label}">${escape(subjectLabel(name))}</button>`;
       }).join("");
       popup.insertAdjacentHTML("afterbegin", rows);
       renderedSubjects = subjectKey;

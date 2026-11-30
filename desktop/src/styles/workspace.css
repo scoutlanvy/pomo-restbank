@@ -103,7 +103,7 @@
   margin: 0;
   box-sizing: border-box;
   width: 225px;
-  max-height: 220px;
+  max-height: min(180px, calc(100dvh - 24px));
   padding: 5px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -111,6 +111,9 @@
   color: var(--text);
   box-shadow: 0 8px 30px #0002;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  overscroll-behavior: contain;
 }
 
 .subject-option {
@@ -136,6 +139,8 @@
   position: relative;
   padding-right: 32px;
   font-weight: 650;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .subject-option[aria-selected="true"]::after {
@@ -196,7 +201,7 @@
 }
 
 .ring-track {
-  stroke: var(--line);
+  stroke: color-mix(in srgb, var(--line) 75%, var(--muted));
 }
 
 .ring-fill {
@@ -260,10 +265,15 @@
 /* Manual duration and contribution */
 .duration-fields {
   display: flex;
+  width: fit-content;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   align-items: flex-end;
   margin: 0 auto 15px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
 }
 
 .duration-fields label {
@@ -279,10 +289,15 @@
   text-align: center;
   padding: 7px 4px;
   font-variant-numeric: tabular-nums;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: 7px;
-  background: var(--field);
+  background: transparent;
   color: var(--text);
+}
+
+.duration-fields input:focus {
+  background: var(--panel);
+  border-color: var(--accent);
 }
 
 .drag-label {

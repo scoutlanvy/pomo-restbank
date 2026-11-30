@@ -1,5 +1,5 @@
 import type { History } from "../../ipc-types";
-import { escape, icon } from "../markup";
+import { escape, icon, subjectLabel } from "../markup";
 
 const historyDateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Jakarta",
@@ -89,7 +89,7 @@ export function createHistoryView(
               const mode = session.mode === "manual" ? "Manual" : "Pomodoro";
               return `<div class="history-row">
                 <span class="session-icon">${icon("clock")}</span>
-                <div><strong>${escape(session.subject)}</strong><span>${escape(date)} · ${mode}</span></div>
+                <div><strong>${escape(subjectLabel(session.subject))}</strong><span>${escape(date)} · ${mode}</span></div>
                 <strong>${duration(session.duration_seconds)}</strong>
               </div>`;
             })
@@ -102,7 +102,7 @@ export function createHistoryView(
               (s) =>
                 `<div class="history-row">
                   <span class="session-icon">${icon("target")}</span>
-                  <div><strong>${escape(s.subject)}</strong><span>${s.count} ${s.count === 1 ? "session" : "sessions"}</span></div>
+                  <div><strong>${escape(subjectLabel(s.subject))}</strong><span>${s.count} ${s.count === 1 ? "session" : "sessions"}</span></div>
                   <strong>${duration(s.duration_seconds)}</strong>
                 </div>`,
             )
@@ -119,7 +119,7 @@ export function createHistoryView(
         ? '<p class="empty-state">Loading your sessions\u2026</p>'
         : history.sessions.length
           ? history.sessions.slice(0, 3).map((session) => {
-              const subject = escape(session.subject);
+              const subject = escape(subjectLabel(session.subject));
               const date = historyDateFormat.format(new Date(session.recorded_at));
               return `<div class="history-row">
                 <div><strong title="${subject}">${subject}</strong><span>${escape(date)}</span></div>

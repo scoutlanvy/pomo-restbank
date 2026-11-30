@@ -43,7 +43,7 @@ export function workspaceMarkup(
             <button role="menuitem" id="context-delete">Remove subject</button>
           </div>
         </div>
-        <button id="add-subject" class="icon-button small" aria-label="Add subject">
+        <button id="add-subject" class="icon-button small" aria-label="Add subject" title="Add subject">
           ${icon("plus")}
         </button>
         <button id="delete-subject" class="icon-button small" aria-label="Delete selected subject">
@@ -66,9 +66,10 @@ export function workspaceMarkup(
     <div class="duration-fields" aria-label="Manual duration">${durationFields}</div>
     <div id="manual-contribution">
       <label class="check-row">
-        <input id="manual-counts" type="checkbox" role="switch">Count toward Pomodoro
+        <span>Count toward Pomodoro</span>
+        <input id="manual-counts" type="checkbox" role="switch" aria-describedby="manual-contribution-hint">
       </label>
-      <p class="hint">Completed time and time saved by Reset count toward your focus target.</p>
+      <p id="manual-contribution-hint" class="hint">Time completed or saved by Reset counts toward your focus target.</p>
     </div>
     <div class="balance-control">
       <button id="balance-toggle" class="secondary" popovertarget="balance-menu"

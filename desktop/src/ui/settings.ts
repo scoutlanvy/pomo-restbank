@@ -76,7 +76,7 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
   function open(connectionOnly = false) {
     pendingSave = null;
     const view = getView();
-    dialog.open("Make it your space", settingsMarkup(view, canEdit()));
+    dialog.open("Settings", settingsMarkup(view, canEdit()));
     const tabs = Array.from(content.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     function selectTab(id: string) {
       tabs.forEach((tab) => {
@@ -167,7 +167,7 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
           closeBehavior: form.querySelector<HTMLSelectElement>("#close-behavior")!.value,
         });
         form.querySelector("#application-saved")!.textContent =
-          "Saved. A mode change applies after Quit and reopen.";
+          "Settings saved. Quit and reopen the app to apply a mode change.";
       } catch (error) {
         showError(String(error));
       }
@@ -233,7 +233,7 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
 
 function modeStatus(view: View) {
   return view.next_backend && view.next_backend !== view.backend
-    ? "Mode saved. Choose Quit application, then reopen to apply it."
+    ? "Mode saved. Quit and reopen the app to apply it."
     : `Active mode: ${view.backend === "local" ? "Local" : "Server"}`;
 }
 
@@ -258,11 +258,11 @@ function applicationSettingsMarkup(view: View) {
           </select>
         </label>
         <p class="hint">
-          Local needs no separate server. Data stays separate. Changing mode
-          applies after Quit and reopen; it does not stop a remote timer.
+          Local mode works without a server. Each mode keeps separate data.
+          Quit and reopen the app to apply a mode change. Remote timers keep running.
         </p>
         <label>
-          When closing the window
+          When the window closes
           <select id="close-behavior">
             <option value="tray" ${view.close_behavior !== "quit" ? "selected" : ""}>
               Minimize to tray - timer and alarm stay active
@@ -297,13 +297,13 @@ function settingsMarkup(view: View, editable: boolean) {
     </div>
     <div id="settings-timer" class="settings-panel" role="tabpanel" aria-labelledby="settings-timer-tab">
     <div class="settings-section">
-      <h3>Timer preferences</h3>
+      <h3>Timer settings</h3>
       <div class="preferences-status">
         <p id="preferences-description" class="muted">${description}</p>
         ${pendingFeedbackMarkup("retry-settings-pending")}
       </div>
       <p id="preferences-hint" class="hint" ${editable ? "hidden" : ""}>
-        Connect and finish or Reset the timer to edit preferences.
+        Connect, then finish or reset the timer to edit settings.
       </p>
       <form id="preferences">
         <fieldset ${disabled}>
@@ -326,9 +326,9 @@ function settingsMarkup(view: View, editable: boolean) {
               <option value="0" ${alarmDuration === 0 ? "selected" : ""}>Until stopped</option>
             </select>
           </label>
-          <p class="hint">Only the sound stops. Dismiss the completed session with Stop Alarm.</p>
+          <p class="hint">This limits the sound only. Select Stop Alarm to dismiss the session.</p>
           <label class="tick-sound-control">
-            <span>Tick every second</span>
+            <span>Ticking sound</span>
             <span class="tick-switch">
               <span class="tick-switch-state" aria-hidden="true">
                 <span class="tick-switch-on">On</span>
@@ -340,17 +340,17 @@ function settingsMarkup(view: View, editable: boolean) {
           </label>
           <div class="volume-control">
             <div class="volume-heading">
-              <label for="tick-volume">Tick volume</label>
+              <label for="tick-volume">Ticking volume</label>
               <output id="volume-output" for="tick-volume">${volume}%</output>
             </div>
             <input id="tick-volume" type="range" min="0" max="400" step="1"
                    value="${volume}" aria-describedby="volume-hint">
-            <p id="volume-hint" class="hint">100% is the original volume. This does not change the alarm.</p>
+            <p id="volume-hint" class="hint">100% is the default volume. Alarm volume is unchanged.</p>
           </div>
         </fieldset>
         <div class="dialog-actions">
           <button type="button" id="cancel-preferences" class="secondary">Cancel</button>
-          <button type="submit" class="primary" ${disabled}>Save preferences</button>
+          <button type="submit" class="primary" ${disabled}>Save timer settings</button>
         </div>
       </form>
     </div>
@@ -358,7 +358,7 @@ function settingsMarkup(view: View, editable: boolean) {
     <div id="settings-application" class="settings-panel" role="tabpanel" aria-labelledby="settings-application-tab" hidden>
     ${applicationSettingsMarkup(view)}
     <div class="settings-section" ${local ? "hidden" : ""}>
-      <h3>Your sync connection</h3>
+      <h3>Server connection</h3>
       <p class="muted">One timer. Every connected window.</p>
       <form id="connection-form">
         <label>
