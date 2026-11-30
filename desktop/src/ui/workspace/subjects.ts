@@ -17,6 +17,7 @@ export function createSubjects(
     const trigger = workspace.querySelector<HTMLButtonElement>("#subject")!;
     const popup = workspace.querySelector<HTMLElement>("#subject-popup")!;
     const menu = popup.querySelector<HTMLElement>("#subject-menu")!;
+    const rename = menu.querySelector<HTMLButtonElement>("#context-rename")!;
     const remove = menu.querySelector<HTMLButtonElement>("#context-delete")!;
     let contextName = "";
     let contextRow: HTMLButtonElement | null = null;
@@ -40,11 +41,18 @@ export function createSubjects(
       if (!open) menu.hidden = true;
     });
     popup.addEventListener("click", (event) => {
+      if (!menu.hidden && !(event.target as Element).closest("#subject-menu")) {
+        menu.hidden = true;
+        return;
+      }
       const row = (event.target as Element).closest<HTMLButtonElement>(".subject-option");
       if (!row || trigger.disabled) return;
       popup.hidePopover();
       trigger.focus();
       void commands.send({ type: "select", mode: getState().mode, subject: row.dataset.name! });
+    });
+    popup.addEventListener("scroll", () => {
+      if (!menu.hidden) menu.hidden = true;
     });
     popup.addEventListener("contextmenu", (event) => {
       const row = (event.target as Element).closest<HTMLButtonElement>(".subject-option");
@@ -53,13 +61,24 @@ export function createSubjects(
       event.stopPropagation();
       contextName = row.dataset.name!;
       contextRow = row;
-      remove.disabled = contextName === "Umum";
+      if (contextName === "Umum") {
+        menu.hidden = true;
+        return;
+      }
+      rename.disabled = false;
+      remove.disabled = false;
       menu.hidden = false;
-      const menuHeight = menu.offsetHeight || 38;
+      const menuHeight = menu.offsetHeight || 72;
       const maxTop = Math.max(4, popup.scrollHeight - menuHeight - 4);
       menu.style.top = `${Math.min(Math.max(4, row.offsetTop), maxTop)}px`;
       menu.style.left = `${Math.max(6, popup.clientWidth - 155 - 6)}px`;
-      remove.focus();
+      rename.focus();
+    });
+    rename.addEventListener("click", () => {
+      if (contextName === "Umum" || trigger.disabled) return;
+      popup.hidePopover();
+      trigger.focus();
+      openRenameSubject(contextName);
     });
     remove.addEventListener("click", () => {
       if (contextName === "Umum" || trigger.disabled) return;
@@ -77,10 +96,13 @@ export function createSubjects(
       }
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        const rows = Array.from(popup.querySelectorAll<HTMLButtonElement>(".subject-option"));
-        const index = rows.indexOf(document.activeElement as HTMLButtonElement);
-        const step = event.key === "ArrowDown" ? 1 : rows.length - 1;
-        rows[(index + step) % rows.length]?.focus();
+        const items = !menu.hidden
+          ? Array.from(menu.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"))
+          : Array.from(popup.querySelectorAll<HTMLButtonElement>(".subject-option"));
+        if (!items.length) return;
+        const index = items.indexOf(document.activeElement as HTMLButtonElement);
+        const step = event.key === "ArrowDown" ? 1 : items.length - 1;
+        items[(index + step) % items.length]?.focus();
       }
     });
 
@@ -142,6 +164,40 @@ export function createSubjects(
       }
       dialog.close();
       void commands.send({ type: "add_subject", name });
+    });
+  }
+
+  function openRenameSubject(oldName: string) {
+    dialog.open("Rename subject", `
+      <form id="rename-subject-form">
+        <label>
+          New name
+          <input id="rename-subject-input" maxlength="100" value="${escape(oldName)}" required autofocus>
+        </label>
+        <div class="dialog-actions">
+          <button class="secondary" type="button" id="cancel-rename">Cancel</button>
+          <button class="primary" type="submit">Save name</button>
+        </div>
+      </form>
+    `);
+    const form = dialog.content.querySelector("#rename-subject-form")!;
+    const input = form.querySelector<HTMLInputElement>("#rename-subject-input")!;
+    input.focus();
+    input.select();
+    form.querySelector("#cancel-rename")!.addEventListener("click", () => dialog.close());
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const newName = input.value.trim();
+      if (!newName) {
+        dialog.setError("Enter a subject name.");
+        return;
+      }
+      if (newName === oldName) {
+        dialog.close();
+        return;
+      }
+      dialog.close();
+      void commands.send({ type: "rename_subject", old_name: oldName, new_name: newName });
     });
   }
 

@@ -116,6 +116,10 @@ pub enum Command {
     AddSubject {
         name: String,
     },
+    RenameSubject {
+        old_name: String,
+        new_name: String,
+    },
     DeleteSubject {
         name: String,
     },
@@ -478,6 +482,35 @@ impl State {
                 } else {
                     self.subjects.push(name.into());
                     self.subject = name.into();
+                }
+            }
+            Command::RenameSubject { old_name, new_name } => {
+                self.require_idle()?;
+                if old_name.eq_ignore_ascii_case("Umum") {
+                    return Err("General cannot be renamed.".into());
+                }
+                let new_name = new_name.trim();
+                if new_name.is_empty() || new_name.chars().count() > 100 {
+                    return Err("Enter a subject name of 1–100 characters.".into());
+                }
+                let Some(pos) = self.subjects.iter().position(|s| s == old_name) else {
+                    return Err("Unknown subject.".into());
+                };
+                if new_name.eq_ignore_ascii_case("Umum")
+                    || self
+                        .subjects
+                        .iter()
+                        .enumerate()
+                        .any(|(i, s)| i != pos && s.to_lowercase() == new_name.to_lowercase())
+                {
+                    return Err("A subject with that name already exists.".into());
+                }
+                self.subjects[pos] = new_name.into();
+                if self.subject == *old_name {
+                    self.subject = new_name.into();
+                }
+                if let Some(progress) = self.per_subject_progress.remove(old_name) {
+                    self.per_subject_progress.insert(new_name.into(), progress);
                 }
             }
             Command::DeleteSubject { name } => {

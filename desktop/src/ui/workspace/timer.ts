@@ -226,6 +226,7 @@ export function createTimer({
       workspace.querySelectorAll<HTMLInputElement>(".duration-fields input").forEach((input) => {
         input.value = "00";
       });
+      updateCountdown();
       void commands.send({ type: "reset" });
     });
   }

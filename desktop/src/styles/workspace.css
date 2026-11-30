@@ -152,9 +152,14 @@
 }
 
 .subject-option:hover,
-.subject-option:focus {
+.subject-option:focus-visible {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+.subject-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .subject-option[aria-selected="true"] {
@@ -192,9 +197,21 @@
   width: 100%;
   border: 0;
   background: none;
-  padding: 9px 6px;
-  color: var(--danger);
+  padding: 9px 8px;
+  border-radius: 5px;
+  color: var(--text);
   font-size: 11px;
+  justify-content: flex-start;
+}
+
+.subject-context #context-delete {
+  color: var(--danger);
+}
+
+.subject-context button + button {
+  border-top: 1px solid var(--line);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 .subject-context button:hover {

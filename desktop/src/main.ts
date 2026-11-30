@@ -82,7 +82,7 @@ document.addEventListener("contextmenu", (event) => {
 });
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (dialog.element.open || !view.snapshot) return;
+  if (dialog.element.open || !view.snapshot || document.querySelector(":popover-open")) return;
   const target = event.target as HTMLElement | null;
   if (target?.closest("input, textarea, select, [contenteditable]")) return;
   const key = event.key.toLowerCase();

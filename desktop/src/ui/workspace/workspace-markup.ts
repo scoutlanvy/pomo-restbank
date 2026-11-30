@@ -39,6 +39,7 @@ export function workspaceMarkup(
         <div id="subject-popup" class="subject-popup" popover="auto"
              role="listbox" aria-label="Study subjects">
           <div id="subject-menu" class="subject-context" role="menu" hidden>
+            <button role="menuitem" id="context-rename">Rename subject</button>
             <button role="menuitem" id="context-delete">Remove subject</button>
           </div>
         </div>
