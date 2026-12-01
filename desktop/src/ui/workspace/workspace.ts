@@ -311,6 +311,7 @@ export function createWorkspace({
       historyToggle.classList.toggle("active", historyVisible && !layout.compact);
       historyToggle.setAttribute("aria-pressed", String(historyVisible && !layout.compact));
       historyToggle.setAttribute("aria-label", historyVisible ? "Hide History" : "Show History");
+      historyToggle.title = historyVisible ? "Hide history (H)" : "Show history (H)";
     }
     const historyPanel = workspace.querySelector<HTMLElement>("#history-panel")!;
     historyPanel.hidden = layout.compact || !historyVisible;

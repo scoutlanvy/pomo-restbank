@@ -80,6 +80,10 @@ function setupTheme(button: Element) {
 
   function applyTheme() {
     document.documentElement.dataset.theme = theme;
+    button.setAttribute(
+      "title",
+      theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+    );
     const selected = theme;
     // Serialize native updates so rapid toggles keep the final selected theme.
     nativeThemeUpdate = nativeThemeUpdate
