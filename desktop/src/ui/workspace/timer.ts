@@ -1,6 +1,7 @@
 import type { State, Status, View } from "../../ipc-types";
 import type { Commands } from "../commands";
 import { setText } from "../dom";
+import { subjectLabel } from "../markup";
 
 const finishTimeFormat = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
@@ -46,6 +47,26 @@ export function createTimer({
   let snapshotArrived = performance.now();
   let lastSnapshotKey = "";
   let spaceHeld = false;
+  let saveToastTimer: number | undefined;
+
+  function formatSavedDuration(seconds: number) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    if (mins === 0) return `${secs}s`;
+    return secs === 0 ? `${mins}m` : `${mins}m ${String(secs).padStart(2, "0")}s`;
+  }
+
+  function showSaveToast(message: string) {
+    const toast = workspace.querySelector<HTMLElement>("#save-toast");
+    if (!toast) return;
+    if (saveToastTimer !== undefined) window.clearTimeout(saveToastTimer);
+    setText(toast, message);
+    toast.hidden = false;
+    saveToastTimer = window.setTimeout(() => {
+      toast.hidden = true;
+      saveToastTimer = undefined;
+    }, 2600);
+  }
 
   function acceptSnapshot(snapshot: View["snapshot"]) {
     const key = snapshot
@@ -222,12 +243,27 @@ export function createTimer({
     bindDuration();
     workspace.querySelector("#primary")!.addEventListener("click", primary);
     workspace.querySelector("#reset")!.addEventListener("click", () => {
+      const state = getView().snapshot?.state;
+      const timer = state?.timer;
+      const focus = timer?.phase === "focus" ? timer : timer?.suspended_focus;
+      const savedTimer = focus
+        ?? (timer?.phase === "manual" && timer.counts_toward_pomodoro ? timer : null);
+      let savedMessage: string | null = null;
+      if (savedTimer && savedTimer.remaining_seconds > 0) {
+        const elapsed = savedTimer.total_seconds - savedTimer.remaining_seconds;
+        if (elapsed > 0) {
+          savedMessage = `Saved ${formatSavedDuration(elapsed)} to ${subjectLabel(savedTimer.subject)}`;
+        }
+      }
+
       manual.fill(0);
       workspace.querySelectorAll<HTMLInputElement>(".duration-fields input").forEach((input) => {
         input.value = "00";
       });
       updateCountdown();
-      void commands.send({ type: "reset" });
+      void commands.send({ type: "reset" }).then((sent) => {
+        if (sent && savedMessage) showSaveToast(savedMessage);
+      });
     });
   }
 

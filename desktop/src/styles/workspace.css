@@ -78,6 +78,12 @@
   height: 15px;
 }
 
+#delete-subject:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--line));
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
 .subject-picker {
   height: 34px;
   max-width: 160px;
@@ -320,7 +326,15 @@
   color: var(--warn);
 }
 
-.timer-panel[data-phase="paused"] .phase-pill,
+.timer-panel[data-phase="paused"] .phase-pill {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.timer-panel[data-phase="paused"] .countdown {
+  opacity: 0.72;
+}
+
 .timer-panel[data-phase="idle"] .phase-pill {
   background: var(--field);
   color: var(--muted);
@@ -678,6 +692,27 @@
 .timer-panel[data-has-balance="false"] .bank-bar {
   background: var(--field);
   border-color: var(--line);
+}
+
+.timer-panel[data-has-balance="false"] .break-actions button:disabled {
+  opacity: 0.28;
+}
+
+.save-toast {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--break-line);
+  background: var(--break-soft);
+  color: var(--break);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .bank-info {

@@ -17,6 +17,7 @@ export function workspaceMarkup(
 
   return `
   <section class="timer-panel panel">
+    <div id="save-toast" class="save-toast" role="status" aria-live="polite" hidden></div>
     <div class="section-top">
       <span class="compact-phase compact-only"></span>
       <div class="panel-heading">
