@@ -13,6 +13,7 @@ export const icon = (name: string) => {
       '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".7"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
     reset: '<path d="M4 9a8 8 0 1 1 1 9M4 3v6h6"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
     pause: '<path d="M9 5v14M15 5v14"/>',
     play: '<path d="m8 5 11 7-11 7Z"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',

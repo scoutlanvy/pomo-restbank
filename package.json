@@ -2,6 +2,9 @@
   "name": "pomo-restbank",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix desktop run dev"
+    "dev": "npm --prefix desktop run dev",
+    "build": "npm --prefix desktop run build",
+    "test": "npm --prefix desktop test",
+    "release": "npm --prefix desktop run release"
   }
 }

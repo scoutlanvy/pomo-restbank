@@ -94,7 +94,7 @@ export function workspaceMarkup(
       <label class="check-row">
         <div class="contribution-copy">
           <span class="contribution-title">Count toward Pomodoro</span>
-          <p id="manual-contribution-hint" class="hint">Completed or saved Reset time counts toward your focus target.</p>
+          <p id="manual-contribution-hint" class="hint">Completed or stopped time counts toward your focus target.</p>
         </div>
         <input id="manual-counts" type="checkbox" role="switch" aria-describedby="manual-contribution-hint">
       </label>
@@ -103,7 +103,7 @@ export function workspaceMarkup(
     </div>
     <div class="timer-actions">
       <button id="primary" class="primary"></button>
-      <button id="reset" class="secondary">${icon("reset")}Reset</button>
+      <button id="reset" class="secondary">${icon("stop")}Stop</button>
     </div>
     <button id="skip" class="text-button">Skip break</button>
     <div class="bank-bar">

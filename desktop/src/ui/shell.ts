@@ -24,7 +24,7 @@ export function mountShell(root: HTMLElement) {
     </main>
     <footer>
       <span>Build focus. Bank your breaks.</span>
-      <span class="footer-shortcut">Space  Pause / Resume   ·   R  Reset   ·   H  History</span>
+      <span class="footer-shortcut">Space  Pause / Resume   ·   S  Stop   ·   H  History</span>
       <span id="profile-label"></span>
     </footer>
     <dialog id="modal"><div id="modal-content"></div></dialog>

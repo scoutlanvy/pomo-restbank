@@ -89,7 +89,7 @@ window.addEventListener("keydown", (event) => {
   if (key === "h" && !layout.compact) {
     event.preventDefault();
     toggleHistory();
-  } else if (key === "r" && commands.available()) {
+  } else if (key === "s" && commands.available() && view.snapshot.state.status !== "idle") {
     event.preventDefault();
     void commands.send({ type: "reset" });
   }

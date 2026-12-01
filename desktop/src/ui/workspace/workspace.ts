@@ -297,7 +297,10 @@ export function createWorkspace({
     const label = manual && idle ? "Start timer" : primaryLabel[status];
     setMarkup(primary, `${icon(actionIcon)}${label}`);
     commands.lockControl(primary, unavailable);
-    commands.lockControl(workspace.querySelector<HTMLButtonElement>("#reset")!, unavailable);
+    commands.lockControl(
+      workspace.querySelector<HTMLButtonElement>("#reset")!,
+      unavailable || idle,
+    );
     const skip = workspace.querySelector<HTMLButtonElement>("#skip")!;
     skip.hidden = !onBreak;
     commands.lockControl(skip, unavailable || status !== "running");
