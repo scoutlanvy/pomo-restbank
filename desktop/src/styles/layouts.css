@@ -35,12 +35,25 @@
   scrollbar-gutter: stable;
 }
 
+:root:not([data-layout="compact"]) .section-top {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: calc(100% + 6px);
+  width: auto;
+  z-index: 2;
+}
+
 :root:not([data-layout="compact"]) .section-top .eyebrow {
   display: none;
 }
 
 :root:not([data-layout="compact"]) .section-top:not(:has(.command-feedback:not([hidden]))) {
   display: none;
+}
+
+:root:not([data-layout="compact"]) .section-top .command-feedback {
+  height: 24px;
 }
 
 :root:not([data-layout="compact"]) #workspace {
@@ -68,6 +81,7 @@
 }
 
 :root:not([data-layout="compact"]) .timer-panel {
+  position: relative;
   padding: 28px 32px;
   gap: 22px;
 }
