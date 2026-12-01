@@ -12,7 +12,12 @@ const directory = join(tmpdir(), `pomo-restbank-dev-${id}`);
 // Isolate the entire application root too: first-launch import discovery must
 // never inspect the user's normal server data during development.
 const appData = join(directory, 'appdata');
+const buildCache = process.env.CARGO_TARGET_DIR
+  || (process.env.LOCALAPPDATA
+    ? join(process.env.LOCALAPPDATA, `pomo-restbank-dev-${id}`, 'target')
+    : join(directory, 'target'));
 await mkdir(appData, { recursive: true });
+await mkdir(buildCache, { recursive: true });
 const baseConfig = JSON.parse(await readFile(join(root, 'desktop/src-tauri/tauri.conf.json'), 'utf8'));
 const devConfig = JSON.parse(await readFile(join(root, 'desktop/src-tauri/tauri.dev.conf.json'), 'utf8'));
 const version = developmentVersion(root, baseConfig.version);
@@ -21,7 +26,7 @@ await writeFile(configPath, JSON.stringify({ ...devConfig, version }, null, 2));
 const env = {
   ...process.env,
   LOCALAPPDATA: appData,
-  CARGO_TARGET_DIR: join(directory, 'target'),
+  CARGO_TARGET_DIR: buildCache,
   POMO_RESTBANK_DEV: '1',
 };
 console.log(`Development version: ${version}`);
