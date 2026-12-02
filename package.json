@@ -5,6 +5,7 @@
     "dev": "npm --prefix desktop run dev",
     "build": "npm --prefix desktop run build",
     "test": "npm --prefix desktop test",
-    "release": "npm --prefix desktop run release"
+    "release": "npm --prefix desktop run release",
+    "install:local": "node scripts/install-local.mjs"
   }
 }
