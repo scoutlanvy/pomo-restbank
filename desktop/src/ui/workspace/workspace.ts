@@ -141,7 +141,10 @@ export function createWorkspace({
     const focusInput = form.querySelector<HTMLInputElement>(
       balance < 60 ? "#break-seconds" : "#break-minutes",
     )!;
+    const currentValue = focusInput.value;
     focusInput.focus();
+    focusInput.value = "";
+    focusInput.value = currentValue;
     form.querySelector("#cancel-break")!.addEventListener("click", () => dialog.close());
     form.addEventListener("submit", (event) => {
       event.preventDefault();
