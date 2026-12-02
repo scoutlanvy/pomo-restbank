@@ -695,7 +695,10 @@
 }
 
 .timer-panel[data-has-balance="false"] .break-actions button:disabled {
-  opacity: 0.28;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+  opacity: 0.45;
 }
 
 .save-toast {
