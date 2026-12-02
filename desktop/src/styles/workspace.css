@@ -718,6 +718,61 @@
   z-index: 3;
 }
 
+.break-balance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--break-line);
+  background: var(--break-soft);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.break-balance-pill strong {
+  color: var(--break);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.break-form input[type="number"] {
+  appearance: textfield;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 8px;
+}
+
+.break-form input[type="number"]::-webkit-inner-spin-button,
+.break-form input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.break-form input[type="number"]:focus-visible {
+  outline: none;
+  border-color: var(--break);
+  box-shadow: 0 0 0 3px var(--break-soft);
+}
+
+.break-form .dialog-actions {
+  margin-top: 18px;
+  justify-content: flex-end;
+}
+
+.break-form .break-submit {
+  background: var(--break);
+  border-color: var(--break);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .break-form .break-submit {
+  color: #0b1a14;
+}
+
 .bank-info {
   display: flex;
   align-items: center;

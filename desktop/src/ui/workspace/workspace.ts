@@ -107,9 +107,14 @@ export function createWorkspace({
 
   function chooseBreak() {
     const balance = getState().balance_seconds;
+    const defaultMinutes = Math.min(5, Math.floor(balance / 60));
+    const defaultSeconds = balance < 60 ? balance : 0;
     dialog.open("Choose your break", `
-      <p class="muted">Available balance: ${formatTime(balance)}</p>
-      <form id="break-form">
+      <div class="break-balance-pill">
+        <span>Available balance:</span>
+        <strong>${formatTime(balance)}</strong>
+      </div>
+      <form id="break-form" class="break-form">
         <div class="form-grid">
           <label>
             Hours
@@ -118,18 +123,26 @@ export function createWorkspace({
           <label>
             Minutes
             <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59"
-                   value="${Math.min(5, Math.floor(balance / 60))}" required>
+                   value="${defaultMinutes}" required>
           </label>
           <label>
             Seconds
             <input id="break-seconds" inputmode="numeric" type="number" min="0" max="59"
-                   value="${balance < 60 ? balance : 0}" required>
+                   value="${defaultSeconds}" required>
           </label>
         </div>
-        <button class="primary" type="submit">Start break</button>
+        <div class="dialog-actions">
+          <button class="secondary" type="button" id="cancel-break">Cancel</button>
+          <button class="primary break-submit" type="submit">Start break</button>
+        </div>
       </form>
     `);
     const form = dialog.content.querySelector("#break-form")!;
+    const focusInput = form.querySelector<HTMLInputElement>(
+      balance < 60 ? "#break-seconds" : "#break-minutes",
+    )!;
+    focusInput.focus();
+    form.querySelector("#cancel-break")!.addEventListener("click", () => dialog.close());
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const hours = form.querySelector<HTMLInputElement>("#break-hours")!.value;
