@@ -7,8 +7,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const preview = process.argv.includes('--preview');
 const id = createHash('sha256').update(root.toLowerCase()).digest('hex').slice(0, 12);
 const directory = join(tmpdir(), `pomo-restbank-dev-${id}`);
+const dataDir = join(directory, preview ? 'data-preview' : 'data');
 // Isolate the entire application root too: first-launch import discovery must
 // never inspect the user's normal server data during development.
 const appData = join(directory, 'appdata');
@@ -29,13 +31,14 @@ const env = {
   CARGO_TARGET_DIR: buildCache,
   POMO_RESTBANK_DEV: '1',
 };
-console.log(`Development version: ${version}`);
-console.log(`Development data: ${join(directory, 'data')}`);
+console.log(`Development version: ${version}${preview ? ' (preview)' : ''}`);
+console.log(`Development data: ${dataDir}`);
 console.log(`Development build cache: ${env.CARGO_TARGET_DIR}`);
+const appArgs = ['--backend', 'local', '--data-dir', dataDir, ...(preview ? ['--preview'] : [])];
 const result = spawnSync(process.execPath, [
   join(root, 'desktop/node_modules/@tauri-apps/cli/tauri.js'),
   'dev', '--config', configPath,
-  '--', '--', '--backend', 'local', '--data-dir', join(directory, 'data'),
+  '--', '--', ...appArgs,
 ], { cwd: join(root, 'desktop'), env, stdio: 'inherit' });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;

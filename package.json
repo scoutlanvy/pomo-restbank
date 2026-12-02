@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "npm --prefix desktop run dev",
+    "dev:preview": "node scripts/dev.mjs --preview",
     "build": "npm --prefix desktop run build",
     "test": "npm --prefix desktop test",
     "release": "npm --prefix desktop run release",

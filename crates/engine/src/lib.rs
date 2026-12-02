@@ -124,6 +124,11 @@ impl Engine {
             rt.persist(&paused, &[], None).await?;
             rt.state = paused;
         }
+        // Flush WAL frames into the main database file before closing so
+        // callers that copy or hard-link the .sqlite3 file get a complete DB.
+        let _ = sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)")
+            .execute(&rt.pool)
+            .await;
         rt.pool.close().await;
         Ok(())
     }
