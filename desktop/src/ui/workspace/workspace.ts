@@ -70,6 +70,9 @@ export function createWorkspace({
     workspace.querySelector("#skip")!.addEventListener("click", () => {
       void commands.send({ type: "skip_break" });
     });
+    workspace.querySelector("#skip-bank")!.addEventListener("click", () => {
+      void commands.send({ type: "skip_break" });
+    });
 
     const contribution = workspace.querySelector<HTMLInputElement>("#manual-counts")!;
     contribution.addEventListener("change", () => {
@@ -306,8 +309,11 @@ export function createWorkspace({
 
     const bankSlot = workspace.querySelector<HTMLElement>("#bank-actions-slot")!;
     const bankManualNote = workspace.querySelector<HTMLElement>("#bank-manual-note")!;
-    bankSlot.hidden = manual;
+    const skipBank = workspace.querySelector<HTMLButtonElement>("#skip-bank")!;
+    bankSlot.hidden = manual || onBreak;
     bankManualNote.hidden = !manual;
+    skipBank.hidden = !onBreak;
+    commands.lockControl(skipBank, unavailable || status !== "running");
 
     const primary = workspace.querySelector<HTMLButtonElement>("#primary")!;
     const actionIcon = status === "running" ? "pause" : status === "alarm" ? "clock" : "play";

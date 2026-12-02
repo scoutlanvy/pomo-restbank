@@ -106,7 +106,7 @@ export function workspaceMarkup(
       <button id="primary" class="primary"></button>
       <button id="reset" class="secondary">${icon("stop")}Stop</button>
     </div>
-    <button id="skip" class="text-button">Skip break</button>
+    <button id="skip" class="text-button compact-only">Skip break</button>
     <div class="bank-bar">
       <div class="bank-info">
         <span class="bank-icon" aria-hidden="true">${icon("cup")}</span>
@@ -122,6 +122,7 @@ export function workspaceMarkup(
           <button id="break-choose" class="bank-pill">Custom</button>
         </div>
       </div>
+      <button id="skip-bank" class="bank-pill bank-pill-primary" hidden>Skip &amp; bank rest</button>
       <span id="bank-manual-note" class="bank-manual-note" hidden>Available in Pomodoro mode</span>
     </div>
     <div class="compact-footer compact-only">

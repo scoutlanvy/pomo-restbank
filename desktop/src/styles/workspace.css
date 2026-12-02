@@ -769,7 +769,8 @@
   color: #ffffff;
 }
 
-:root[data-theme="dark"] .break-form .break-submit {
+:root[data-theme="dark"] .break-form .break-submit,
+:root[data-theme="dark"] .timer-panel[data-phase="break"] .timer-actions .primary {
   color: #0b1a14;
 }
 
