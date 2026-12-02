@@ -2,6 +2,7 @@
   "name": "pomo-restbank",
   "private": true,
   "scripts": {
+    "setup": "npm --prefix desktop ci",
     "dev": "npm --prefix desktop run dev",
     "dev:preview": "node scripts/dev.mjs --preview",
     "build": "npm --prefix desktop run build",
