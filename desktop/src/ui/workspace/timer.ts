@@ -268,11 +268,15 @@ export function createTimer({
   }
 
   document.addEventListener("keydown", (event) => {
+    const interactive = event.target instanceof Element
+      ? event.target.closest("input,textarea,select,button,a,[contenteditable]")
+      : null;
     if (
       event.code !== "Space" ||
       dialogOpen() ||
-      (event.target instanceof Element &&
-        event.target.closest("input,textarea,select,button,a,[contenteditable]"))
+      (interactive &&
+        (interactive.matches("input,textarea,select,[contenteditable]") ||
+          interactive.matches(":focus-visible")))
     ) return;
 
     event.preventDefault();

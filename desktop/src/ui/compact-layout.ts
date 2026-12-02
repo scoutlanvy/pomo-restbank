@@ -40,6 +40,7 @@ export function createCompactLayout({
     if (changing || (nextCompact && !hasSnapshot())) return;
     changing = true;
     const focused = document.activeElement as HTMLElement | null;
+    const restoreFocus = !!focused?.matches(":focus-visible");
     const previousOverflow = root.style.overflowY;
     syncButtons();
     closeDialog();
@@ -83,8 +84,12 @@ export function createCompactLayout({
       changing = false;
       syncButtons();
       scheduleFit();
-      if (focused?.isConnected && focused.getClientRects().length) focused.focus();
-      else toggle.focus();
+      if (restoreFocus) {
+        if (focused?.isConnected && focused.getClientRects().length) focused.focus();
+        else toggle.focus();
+      } else {
+        (document.activeElement as HTMLElement | null)?.blur?.();
+      }
     }
   }
 
