@@ -118,13 +118,19 @@ export function createSubjects(
     setText(subject.querySelector(".subject-name"), subjectLabel(state.subject));
     const dot = subject.querySelector<HTMLElement>(".subject-dot");
     if (dot) dot.style.background = subjectColor(state.subject);
-    subject.title = subjectLabel(state.subject);
+    const lockedByTimer = state.status !== "idle";
+    subject.title = lockedByTimer
+      ? `${subjectLabel(state.subject)} — Stop the timer to change subject`
+      : subjectLabel(state.subject);
     commands.lockControl(subject, unavailable);
-    commands.lockControl(workspace.querySelector<HTMLButtonElement>("#add-subject")!, unavailable);
-    commands.lockControl(
-      workspace.querySelector<HTMLButtonElement>("#delete-subject")!,
-      unavailable || state.subject === "Umum",
-    );
+    const addSubject = workspace.querySelector<HTMLButtonElement>("#add-subject")!;
+    addSubject.title = lockedByTimer ? "Stop the timer to add subject" : "Add subject";
+    commands.lockControl(addSubject, unavailable);
+    const deleteSubject = workspace.querySelector<HTMLButtonElement>("#delete-subject")!;
+    deleteSubject.title = lockedByTimer
+      ? "Stop the timer to delete subject"
+      : "Delete selected subject";
+    commands.lockControl(deleteSubject, unavailable || state.subject === "Umum");
 
     const popup = workspace.querySelector<HTMLElement>("#subject-popup")!;
     const subjectKey = JSON.stringify(state.subjects);

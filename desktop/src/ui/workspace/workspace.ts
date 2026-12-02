@@ -271,6 +271,7 @@ export function createWorkspace({
       const selected = button.dataset.mode === mode;
       button.classList.toggle("selected", selected);
       button.setAttribute("aria-pressed", String(selected));
+      button.title = idle ? "" : "Stop the timer to switch mode";
       commands.lockControl(button, editingUnavailable);
     });
     subjects.render(state);
