@@ -2,7 +2,7 @@
 
 **Build focus. Bank your breaks.**
 
-Aplikasi timer Pomodoro & belajar native untuk Windows yang dibangun dengan **Tauri 2**, **Rust**, dan **TypeScript**. Selesaikan target fokus untuk mengumpulkan saldo istirahat di **Break bank**, lalu gunakan waktu istirahat kapan pun kamu mau—mendukung **mode Local** (SQLite bawaan) dan **mode Server** opsional.
+Aplikasi timer Pomodoro & belajar native untuk Windows yang dibangun dengan **Tauri 2**, **Rust**, dan **TypeScript**. Selesaikan target fokus untuk mengumpulkan saldo istirahat di **Break bank**, lalu gunakan waktu istirahat kapan pun kamu mau—100% lokal dengan penyimpanan SQLite bawaan.
 
 [English Documentation](README.md)
 
@@ -12,7 +12,7 @@ Aplikasi timer Pomodoro & belajar native untuk Windows yang dibangun dengan **Ta
 - **Timer Manual** — Hitung mundur kustom (`00:00:01`–`99:59:59`) dengan opsi apakah sesi manual ikut dihitung ke progres Pomodoro.
 - **Subjek & Riwayat** — Kelompokkan sesi berdasarkan subjek, pantau progres gabungan atau per subjek, dan lihat riwayat sesi terakhir.
 - **Tampilan Penuh & Compact** — Beralih mudah antara tampilan penuh dan jendela ringkas (*compact*), lengkap dengan tema terang dan gelap.
-- **Local-First + Sinkronisasi Opsional** — Langsung siap pakai dalam **mode Local** tanpa server/port jaringan, serta mendukung **mode Server** WebSocket opsional.
+- **100% Lokal & Offline** — Langsung siap pakai dengan database SQLite bawaan tanpa server terpisah, akun, atau port jaringan.
 - **Audio & System Tray** — Pengaturan suara detak (*tick*), durasi alarm, volume, dan minimize ke system tray agar timer tetap berjalan di latar belakang.
 
 ## Unduh & Pasang
@@ -21,9 +21,8 @@ Prasyarat: **Windows 10/11** (WebView2 Runtime sudah tersedia secara bawaan).
 
 1. Buka halaman **[Releases](../../releases)** dan unduh:
    - `Pomo-Restbank-<versi>-setup.exe` (installer Windows), atau
-   - `Pomo-Restbank-<versi>-portable.zip` (ekstrak lalu jalankan `pomo-restbank.exe` atau `PomoRestbank-Launcher.exe`).
-2. Jalankan aplikasi—**mode Local** langsung siap digunakan.
-3. Opsional: beralih ke **mode Server** lewat **Settings → Application → Connection mode**.
+   - `Pomo-Restbank-<versi>-portable.zip` (ekstrak lalu jalankan `pomo-restbank.exe`).
+2. Jalankan aplikasi—timer lokal dan database SQLite langsung siap digunakan.
 
 ## Pintasan Keyboard
 
