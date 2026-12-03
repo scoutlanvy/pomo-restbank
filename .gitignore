@@ -14,3 +14,7 @@ __pycache__/
 .pytest_cache/
 /.agents/skills/
 /00-Inbox/
+playwright-report/
+test-results/
+Thumbs.db
+.DS_Store
