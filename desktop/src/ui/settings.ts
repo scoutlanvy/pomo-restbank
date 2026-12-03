@@ -3,7 +3,6 @@ import { invoke } from "@tauri-apps/api/core";
 import type { View } from "../ipc-types";
 import { pendingFeedbackMarkup, type Commands } from "./commands";
 import type { Dialog } from "./dialog";
-import { escape } from "./markup";
 
 type SettingsOptions = {
   dialog: Dialog;
@@ -24,10 +23,6 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
     void invoke("quit_application").catch((error) => showError(String(error)));
   }
 
-  element.addEventListener("close", () => {
-    if (getView().initializing && content.querySelector("#local-setup")) quit();
-  });
-
   function canEdit() {
     return commands.usable() && getView().snapshot?.state.status === "idle";
   }
@@ -38,9 +33,6 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
 
     const view = getView();
     const idle = view.snapshot?.state.status === "idle";
-    const modeStatusEl = content.querySelector("#mode-status");
-    if (modeStatusEl) modeStatusEl.textContent = modeStatus(view);
-
     const unavailable = !commands.available() || !idle;
     commands.lockControl(preferences.querySelector("fieldset")!, unavailable);
     commands.lockControl(
@@ -48,17 +40,10 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
       unavailable,
     );
     content.querySelector<HTMLElement>("#preferences-hint")!.hidden = !unavailable;
-    commands.lockControl(
-      content.querySelector<HTMLButtonElement>('#connection-form [type="submit"]')!,
-      false,
-    );
   }
 
   function syncView() {
     const view = getView();
-    if (view.initializing && !element.open) openLocalSetup();
-    if (!view.initializing && content.querySelector("#local-setup")) dialog.close();
-
     if (
       element.open &&
       pendingSave &&
@@ -72,7 +57,7 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
     }
   }
 
-  function open(connectionOnly = false) {
+  function open() {
     pendingSave = null;
     const view = getView();
     dialog.open("Settings", settingsMarkup(view, canEdit()));
@@ -97,7 +82,7 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
         tabs[next].focus();
       });
     });
-    selectTab(connectionOnly ? "settings-application" : "settings-timer");
+    selectTab("settings-timer");
 
     const versionLabel = content.querySelector("#application-version")!;
     void applicationVersion.then((version) => {
@@ -136,24 +121,10 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
       if (!sent && pendingSave === save) pendingSave = null;
     });
 
-    const connection = content.querySelector<HTMLFormElement>("#connection-form")!;
-    const endpoint = connection.querySelector<HTMLInputElement>("#endpoint")!;
-    const token = connection.querySelector<HTMLInputElement>("#token")!;
-    connection.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      try {
-        await invoke("connect_server", { endpoint: endpoint.value.trim(), token: token.value });
-        dialog.close();
-      } catch (error) {
-        showError(String(error));
-      }
-    });
-
     content.querySelector("#retry-settings-pending")!.addEventListener("click", commands.retry);
     render();
     commands.renderFeedback();
     bindApplicationPreferences();
-    if (connectionOnly && view.backend !== "local") endpoint.focus();
   }
 
   function bindApplicationPreferences() {
@@ -163,7 +134,6 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
       event.preventDefault();
       try {
         await invoke("save_application_preferences", {
-          backend: "local",
           closeBehavior: form.querySelector<HTMLSelectElement>("#close-behavior")!.value,
         });
         form.querySelector("#application-saved")!.textContent = "Settings saved.";
@@ -173,81 +143,13 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
     });
   }
 
-  function openLocalSetup() {
-    pendingSave = null;
-    dialog.open("Start your Local timer", `
-      <div id="local-setup">
-        <p>
-          Keep your subject, history, break balance, and progress by importing
-          the Pomo Restbank server data on this laptop.
-        </p>
-        <p class="hint">
-          Stop the source server first. A backup is created; server data is never deleted.
-          The copied timer opens paused. Local and Server data stay separate.
-        </p>
-        <div class="dialog-actions">
-          <button class="secondary" id="cancel-local-setup">Cancel and quit</button>
-          <button class="secondary" id="fresh-local">Start fresh</button>
-          <button class="primary" id="import-local">Import existing data</button>
-        </div>
-        <p id="import-status" role="status"></p>
-      </div>
-    `);
-    const setup = content.querySelector("#local-setup")!;
-    const buttons = setup.querySelectorAll<HTMLButtonElement>("button");
-    const status = setup.querySelector("#import-status")!;
-    const importButton = setup.querySelector("#import-local")!;
-    let busy = false;
-
-    async function initialize(importData: boolean) {
-      if (busy) return;
-      busy = true;
-      buttons.forEach((button) => {
-        button.disabled = true;
-      });
-      status.textContent = importData
-        ? "Creating backup and importing..."
-        : "Creating Local data...";
-      try {
-        await invoke("initialize_local", { import: importData });
-      } catch (error) {
-        showError(String(error));
-        status.textContent = "No existing data was replaced. Fix the issue and Retry.";
-        importButton.textContent = "Retry import";
-      } finally {
-        busy = false;
-        buttons.forEach((button) => {
-          button.disabled = false;
-        });
-      }
-    }
-
-    setup.querySelector("#cancel-local-setup")!.addEventListener("click", quit);
-    setup.querySelector("#fresh-local")!.addEventListener("click", () => void initialize(false));
-    importButton.addEventListener("click", () => void initialize(true));
-  }
-
-  return { open, openLocalSetup, render, syncView };
-}
-
-function modeStatus(view: View) {
-  return view.next_backend && view.next_backend !== view.backend
-    ? "Mode saved. Quit and reopen the app to apply it."
-    : `Active mode: ${view.backend === "local" ? "Local" : "Server"}`;
+  return { open, render, syncView };
 }
 
 function applicationSettingsMarkup(view: View) {
-  const next = view.next_backend ?? view.backend ?? "server";
-  const backup = view.backup_path ? `
-    <details>
-      <summary>Import backup</summary>
-      <p class="hint">${escape(view.backup_path)}</p>
-    </details>
-  ` : "";
   return `
     <div class="settings-section">
       <h3>Application</h3>
-      <p id="mode-status" class="muted">${modeStatus(view)}</p>
       <form id="application-preferences">
         <label>
           When clicking the window's close button
@@ -263,7 +165,6 @@ function applicationSettingsMarkup(view: View) {
           <button class="primary" type="submit">Save application settings</button>
         </div>
         <p id="application-saved" role="status" class="hint"></p>
-        ${backup}
       </form>
       <div class="application-exit">
         <div>
@@ -278,12 +179,10 @@ function applicationSettingsMarkup(view: View) {
 
 function settingsMarkup(view: View, editable: boolean) {
   const settings = view.snapshot?.state.settings;
-  const local = view.backend === "local";
   const disabled = editable ? "" : "disabled";
   const alarmDuration = settings?.alarm_sound_seconds ?? 30;
   const volume = settings?.tick_volume ?? 100;
-  const description = local ? "Saved on this laptop." : "Shared with your other connected clients.";
-  const tokenHint = view.has_token ? "Saved — leave blank to keep" : "Paste the token from your server";
+  const description = "Saved on this laptop.";
 
   return `
     <div class="settings-tabs" role="tablist" aria-label="Settings categories">
@@ -298,7 +197,7 @@ function settingsMarkup(view: View, editable: boolean) {
         ${pendingFeedbackMarkup("retry-settings-pending")}
       </div>
       <p id="preferences-hint" class="hint" ${editable ? "hidden" : ""}>
-        Connect, then finish or reset the timer to edit settings.
+        Finish or stop the timer to edit settings.
       </p>
       <form id="preferences">
         <fieldset ${disabled}>
@@ -353,23 +252,6 @@ function settingsMarkup(view: View, editable: boolean) {
     </div>
     <div id="settings-application" class="settings-panel" role="tabpanel" aria-labelledby="settings-application-tab" hidden>
     ${applicationSettingsMarkup(view)}
-    <div class="settings-section" ${local ? "hidden" : ""}>
-      <h3>Server connection</h3>
-      <p class="muted">One timer. Every connected window.</p>
-      <form id="connection-form">
-        <label>
-          Server address
-          <input id="endpoint" value="${escape(view.endpoint)}" spellcheck="false"
-                 placeholder="ws://127.0.0.1:4317/v1/ws" required>
-        </label>
-        <label>
-          Access token
-          <input id="token" type="password" autocomplete="off" placeholder="${tokenHint}">
-        </label>
-        <p class="hint">Controls need a connection. Closing this window leaves the server timer running.</p>
-        <button type="submit" class="secondary" ${view.pending ? "disabled" : ""}>Save and connect</button>
-      </form>
-    </div>
     <section class="settings-section" aria-label="About">
       <h3>About</h3>
       <p>Pomo Restbank</p>

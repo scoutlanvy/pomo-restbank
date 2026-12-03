@@ -2,7 +2,7 @@
 
 **Bangun fokus. Tabung waktu istirahat.**
 
-Aplikasi timer Windows dengan mode Lokal bawaan dan mode Server Rust opsional. Versi ini merupakan rebuild FokusSaldo di repository baru; aplikasi Python dan data lamanya tidak dipakai atau diubah.
+Aplikasi timer Pomodoro & belajar native untuk Windows (100% lokal dengan SQLite bawaan, tanpa server atau port jaringan). Versi ini merupakan rebuild FokusSaldo di repository baru; aplikasi Python dan data lamanya tidak dipakai atau diubah.
 
 ## Menjalankan
 

@@ -62,11 +62,8 @@ const workspaceView = createWorkspace({
   commands,
   dialog,
   layout,
-  openSetup: () => {
-    if (view.initializing) settings.openLocalSetup();
-    else settings.open(true);
-  },
-  openConnectionSettings: () => settings.open(true),
+  openSetup: () => settings.open(),
+  openConnectionSettings: () => settings.open(),
   toggleHistory,
   openFullHistory,
   showError,

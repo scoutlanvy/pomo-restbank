@@ -2,7 +2,7 @@
 
 **Build focus. Bank your breaks.**
 
-A Windows study timer with built-in Local mode and an optional shared Rust sync server. Complete Pomodoro targets to earn a break balance, then use that balance when you choose. The native desktop client uses Tauri 2; timer rules, storage, network communication, and audio run in Rust. The UI uses TypeScript and CSS.
+A native Windows Pomodoro & study timer with built-in local SQLite storage (100% local, no separate server or network ports). Complete Pomodoro targets to earn a break balance, then use that balance when you choose. The native desktop client uses Tauri 2; timer rules, storage, and audio run in Rust. The UI uses TypeScript and CSS.
 
 Pomo Restbank is a new implementation of FokusSaldo. This repository does not replace the Python application or access its existing databases. Android, public hosting/TLS, offline merging with a remote server, and legacy Python data import are not included in this first version.
 

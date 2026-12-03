@@ -48,7 +48,6 @@ async function zip(names, sourceDirectory, destination) {
   await writeFile(destination, Buffer.concat([...entries, central, end]));
 }
 run('npm', ['--prefix', 'desktop', 'run', 'build']);
-run('cargo', ['build', '--release', '-p', 'pomo-restbank-server', '--bins']);
 // Tauri merges this overlay without changing tracked development manifests.
 const versionConfig = join(target, 'restbank-release-version.json');
 await mkdir(target, { recursive: true });
@@ -57,7 +56,7 @@ run('npm', ['run', 'tauri', '--', 'build', '--config', resolve(versionConfig)], 
 await mkdir(output, { recursive: true });
 const staging = join(target, 'portable-staging', tag);
 await mkdir(staging, { recursive: true });
-const executables = ['pomo-restbank.exe', 'pomo-restbank-server.exe', 'PomoRestbank-Launcher.exe'];
+const executables = ['pomo-restbank.exe'];
 for (const name of executables) await copy(join(target, 'release', name), name, staging);
 const installers = (await readdir(join(target, 'release', 'bundle', 'nsis'))).filter(name => name === `Pomo Restbank_${version}_x64-setup.exe`);
 if (installers.length !== 1) throw new Error(`Expected NSIS installer for release ${version}; refusing to package a stale installer.`);
