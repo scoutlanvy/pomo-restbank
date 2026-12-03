@@ -30,7 +30,7 @@ const env = {
 console.log(`Development version: ${version}${preview ? ' (preview)' : ''}`);
 console.log(`Development data: ${dataDir}`);
 console.log(`Development build cache: ${env.CARGO_TARGET_DIR}`);
-const appArgs = ['--backend', 'local', '--data-dir', dataDir, ...(preview ? ['--preview'] : [])];
+const appArgs = ['--data-dir', dataDir, ...(preview ? ['--preview'] : [])];
 const result = spawnSync(process.execPath, [
   join(root, 'desktop/node_modules/@tauri-apps/cli/tauri.js'),
   'dev', '--config', configPath,
