@@ -65,7 +65,6 @@ await copy(join(target, 'release', 'bundle', 'nsis', installers[0]), installer);
 const documents = [
   ['README.id.md', 'PETUNJUK.md'],
   ['LICENSE', 'LICENSE'],
-  ['VALIDATION.md', 'VALIDATION.md'],
 ];
 for (const [source, name] of documents) {
   await copy(join(root, source), name, staging);

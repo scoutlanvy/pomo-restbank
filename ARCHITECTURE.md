@@ -91,7 +91,6 @@ Backend desktop (Rust) ↔ Engine ↔ SQLite lokal
 ├── README.id.md                    # Panduan pengguna dalam bahasa Indonesia
 ├── DEVELOPMENT.md                  # Setup, build, dan pengujian
 ├── PROJECT_OVERVIEW.md             # Detail alur runtime dan aturan aplikasi
-├── VALIDATION.md                   # Catatan verifikasi
 └── ARCHITECTURE.md                 # Peta kode dan tanggung jawab modul
 ```
 
@@ -109,6 +108,6 @@ jendela Windows.
 menempatkan aturan layout setelah gaya dasar dan komponen agar penyesuaian Full,
 Compact, dan jendela sempit diterapkan sesuai cascade.
 
-Pembagian tanggung jawab runtime, aturan timer, dan protokol sinkronisasi
+Pembagian tanggung jawab runtime, aturan timer, dan penyimpanan lokal
 dijelaskan di [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md). Perintah untuk
 menjalankan aplikasi dan tes ada di [DEVELOPMENT.md](DEVELOPMENT.md).
