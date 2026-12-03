@@ -1,44 +1,34 @@
 # Arsitektur Pomo Restbank
 
 Aplikasi timer desktop Windows berbasis Tauri dan Rust, dengan antarmuka
-TypeScript dan CSS. Mode Local memakai mesin timer di aplikasi desktop.
-Mode Server memakai mesin yang sama melalui WebSocket untuk menyinkronkan
-beberapa klien. Kedua mode menyimpan data melalui SQLite.
+TypeScript dan CSS. Aplikasi berjalan 100% secara lokal: mesin timer dan
+penyimpanan SQLite berjalan langsung di dalam proses aplikasi desktop tanpa
+server terpisah atau port jaringan.
 
 ## Alur runtime
 
 ```text
 Frontend TypeScript
         ↕ Tauri IPC
-Backend desktop (Rust)
-  ├─ Local  ↔ Engine ↔ SQLite lokal
-  └─ Server ↔ WebSocket ↔ Server Rust ↔ Engine ↔ SQLite server
+Backend desktop (Rust) ↔ Engine ↔ SQLite lokal
 ```
 
 ## Struktur direktori
 
 ```text
 08-pomo-restbank/
-├── crates/                         # Logika timer dan layanan Rust
+├── crates/                         # Logika timer dan penyimpanan Rust
 │   ├── domain/
 │   │   ├── src/lib.rs              # Aturan timer, sesi, dan saldo istirahat
 │   │   └── tests/behavior.rs       # Pengujian transisi dan perhitungan timer
 │   ├── protocol/
-│   │   └── src/lib.rs              # Kontrak pesan JSON untuk sinkronisasi
-│   ├── engine/
-│   │   └── src/
-│   │       ├── lib.rs              # Jam timer, transaksi SQLite, dan riwayat
-│   │       ├── migration.rs        # Validasi dan impor data ke mode Local
-│   │       ├── preferences.rs      # Preferensi aplikasi dan penguncian profil
-│   │       └── tests.rs            # Pengujian penyimpanan, impor, dan pemulihan
-│   └── server/
-│       ├── src/
-│       │   ├── lib.rs              # Endpoint HTTP dan sesi WebSocket
-│       │   ├── main.rs             # Titik masuk proses server
-│       │   └── launcher.rs         # Menyiapkan server dan menjalankan klien
-│       └── tests/
-│           ├── clock.rs           # Pengujian akurasi jam server
-│           └── sync.rs            # Pengujian sinkronisasi dan transaksi
+│   │   └── src/lib.rs              # Kontrak pesan JSON dan snapshot
+│   └── engine/
+│       └── src/
+│           ├── lib.rs              # Jam timer, transaksi SQLite, dan riwayat
+│           ├── migration.rs        # Validasi dan inisialisasi database lokal
+│           ├── preferences.rs      # Preferensi aplikasi dan penguncian profil
+│           └── tests.rs            # Pengujian penyimpanan dan pemulihan
 │
 ├── desktop/
 │   ├── index.html                  # Titik masuk frontend
@@ -53,7 +43,7 @@ Backend desktop (Rust)
 │   │   │   └── layouts.css         # Aturan Full, Compact, dan jendela sempit
 │   │   └── ui/
 │   │       ├── shell.ts            # Header, banner, profil, dan tema
-│   │       ├── settings.ts         # Preferensi, koneksi Server, dan setup Local
+│   │       ├── settings.ts         # Preferensi timer, aplikasi, dan About
 │   │       ├── dialog.ts           # Dialog bersama, fokus, dan pesan validasi
 │   │       ├── commands.ts         # Pengiriman perintah dan status pending
 │   │       ├── compact-layout.ts   # Transisi full/compact dan ukuran Details
@@ -67,7 +57,7 @@ Backend desktop (Rust)
 │   │           └── history-view.ts     # Panel riwayat, tab, dan pratinjau compact
 │   ├── src-tauri/
 │   │   ├── src/
-│   │   │   ├── main.rs             # IPC, backend Local/Server, tray, dan siklus aplikasi
+│   │   │   ├── main.rs             # IPC, mesin Local, tray, dan siklus aplikasi
 │   │   │   ├── audio.rs            # Pemutaran tick dan alarm di Windows
 │   │   │   └── instance.rs         # Koordinasi instans aplikasi
 │   │   ├── assets/                 # Audio tick dan alarm
@@ -84,19 +74,18 @@ Backend desktop (Rust)
 │   └── package-lock.json           # Versi dependensi frontend terkunci
 │
 ├── scripts/
-│   ├── dev.mjs                     # Menjalankan aplikasi dev dengan data terisolasi
+│   ├── dev.mjs                     # Menjalankan aplikasi dev & preview terisolasi
 │   ├── dev-version.mjs             # Menentukan versi aplikasi development
 │   ├── build.mjs                   # Membuat paket rilis Windows
+│   ├── install-local.mjs           # Build cepat & jalankan installer lokal
 │   ├── release-paths*.mjs          # Penentuan dan pengujian lokasi artefak
 │   ├── release-version*.mjs        # Penentuan dan pengujian versi rilis
-│   ├── native-smoke.mjs            # Smoke test desktop dengan backend Server
-│   ├── local-native-smoke.mjs      # Smoke test desktop dengan backend Local
-│   ├── launcher-smoke.mjs          # Smoke test launcher Windows
+│   ├── local-native-smoke.mjs      # Smoke test desktop Local
 │   └── benchmark.mjs               # Pengukuran performa
 │
 ├── Cargo.toml                      # Anggota dan dependensi workspace Rust
 ├── Cargo.lock                      # Versi dependensi Rust terkunci
-├── package.json                    # Skrip npm run dev dari root proyek
+├── package.json                    # Skrip npm (dev, dev:preview, build, test, release, install:local)
 ├── AGENTS.md                       # Panduan perubahan kode
 ├── README.md                       # Panduan fitur dan penggunaan
 ├── README.id.md                    # Panduan pengguna dalam bahasa Indonesia
