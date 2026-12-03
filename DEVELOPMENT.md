@@ -1,53 +1,53 @@
-# Development Pomo Restbank
+# Pomo Restbank Development
 
 ## Setup
 
-Prasyarat: Windows 10/11, WebView2, Node.js >=22.12, Rust MSVC, C++ Build Tools + Windows SDK, dan Edge untuk tes UI. Jalankan dari root repository lewat PowerShell:
+Prerequisites: Windows 10/11, Microsoft Edge WebView2 Runtime, Node.js >= 22.12, stable Rust (MSVC toolchain), Visual Studio C++ Build Tools + Windows SDK, and Microsoft Edge for UI tests. Run from the repository root in PowerShell:
 
 ```powershell
 npm run setup
 npm run dev
 ```
 
-Jika PowerShell memblokir `npm.ps1`, gunakan `npm.cmd run dev`.
+If PowerShell blocks `npm.ps1`, use `npm.cmd run setup` and `npm.cmd run dev`.
 
-**Pomo Restbank [DEV]** mendukung hot reload frontend dan kompilasi ulang Rust. Data dan pengaturan dev terisolasi di `%TEMP%/pomo-restbank-dev-<hash-repository>/data` (atau `data-preview` untuk mode preview), sehingga aplikasi utama boleh tetap berjalan. Cache build Rust memakai folder standar `target/` di root repository (bisa di-override dengan `CARGO_TARGET_DIR`).
+**Pomo Restbank [DEV]** supports frontend hot reload and Rust recompilation. Development data and settings are isolated in `%TEMP%/pomo-restbank-dev-<repo-hash>/data` (or `data-preview` in preview mode), so your installed application can remain running safely. The Rust build cache uses the standard `target/` directory at the repository root (overridable via `CARGO_TARGET_DIR`).
 
-Berhenti: **Quit** di tray/Settings, lalu `Ctrl+C` di terminal. Tombol **X** secara default hanya menyembunyikan jendela ke system tray.
+To stop: choose **Quit** from the system tray or Settings, then press `Ctrl+C` in the terminal. By default, the **X** button hides the window to the system tray.
 
-## Perintah Utama
+## Main Commands
 
-Jalankan dari root repository:
+Run from the repository root:
 
-| Perintah | Fungsi |
+| Command | Purpose |
 |---|---|
-| `npm run setup` | Install dependensi frontend (`desktop/`) |
-| `npm run dev` | Jalankan aplikasi dev dengan data terisolasi (durasi normal) |
-| `npm run dev:preview` | Jalankan mode **TEST MODE** (`--preview`) dengan sesi singkat untuk tes cepat fokus, alarm, dan Break bank |
-| `npm run build` | Pemeriksaan TypeScript dan build frontend |
-| `npm test` | Tes UI Playwright dengan mock Tauri IPC |
-| `npm run install:local` | Build installer NSIS lalu langsung membukanya (tidak wajib tag Git; memakai tag jika ada pada `HEAD`) |
-| `npm run release` | Paket rilis resmi ke `dist/<tag>/` (wajib tepat satu tag versi pada `HEAD`) |
-| `npm.cmd --prefix desktop run dev:frontend` | Vite saja; timer native tidak berjalan di browser |
+| `npm run setup` | Install frontend dependencies (`desktop/`) |
+| `npm run dev` | Run the dev app with isolated data (normal durations) |
+| `npm run dev:preview` | Run in **TEST MODE** (`--preview`) with short sessions for fast focus, alarm, and Break bank testing |
+| `npm run build` | TypeScript type check and frontend production build |
+| `npm test` | Run Playwright UI tests with mocked Tauri IPC |
+| `npm run install:local` | Build the NSIS installer and launch it immediately (no Git tag required; uses the tag if present on `HEAD`) |
+| `npm run release` | Package an official release into `dist/<tag>/` (requires exactly one version tag on `HEAD`) |
+| `npm.cmd --prefix desktop run dev:frontend` | Vite dev server only; native timer does not run in the browser |
 
-Pemanggilan langsung `run tauri -- dev` melewati isolasi dan dapat memakai data utama.
+Invoking `run tauri -- dev` directly bypasses dev isolation and may read/write your main application data.
 
-Jika port `1420` sedang dipakai, tes UI dapat memakai port lain tanpa menghentikan aplikasi development:
+If port `1420` is already in use, UI tests can run on another port without stopping the dev app:
 
 ```powershell
 $env:POMO_UI_TEST_PORT = '1432'
 npm test
 ```
 
-## Versi & Release
+## Versioning & Releases
 
-Versi **About** pada `npm run dev` mengikuti tag versi stabil tertinggi yang terjangkau dari commit aktif, dengan akhiran `-dev` (contoh `1.0.0-dev`). Tanpa tag, versi konfigurasi menjadi dasar. Mulai ulang perintah dev setelah membuat tag baru.
+The **About** version in `npm run dev` follows the highest reachable stable version tag from the active commit with a `-dev` suffix (for example, `1.0.0-dev`). Without a tag, it falls back to the base config version. Restart `npm run dev` after creating a new tag.
 
-Release resmi (`npm run release`) memakai tepat satu tag pada `HEAD` tanpa akhiran dev; konfigurasi terlacak tidak diubah. Release memakai cache Temp tetap per repository (`pomo-restbank-release-cache-<hash>`, override opsional via `CARGO_TARGET_DIR`). Hasil default masuk `dist/<tag>/`; argumen output eksplisit dipakai persis tanpa subfolder tambahan. Jangan jalankan dua release bersamaan dalam checkout yang sama.
+Official releases (`npm run release`) require exactly one version tag on `HEAD` without a `-dev` suffix; tracked configuration files are not modified. Release builds use a persistent per-repository Temp cache (`pomo-restbank-release-cache-<hash>`, optionally overridden via `CARGO_TARGET_DIR`). Default output goes to `dist/<tag>/`; an explicit output argument is used verbatim without extra subfolders. Do not run two releases concurrently in the same checkout.
 
-Hasil release hanya:
-- Installer `Pomo-Restbank-<versi>-setup.exe`
-- Portable ZIP `Pomo-Restbank-<versi>-portable.zip`
-- Checksum `SHA256SUMS.txt`
+Release output contains only:
+- Installer: `Pomo-Restbank-<version>-setup.exe`
+- Portable ZIP: `Pomo-Restbank-<version>-portable.zip`
+- Checksums: `SHA256SUMS.txt`
 
-Executable lepas serta dokumentasi dikemas dari staging di cache build ke ZIP. Build ulang membersihkan file keluaran layout lama untuk versi yang sama; file lain dan folder versi lain tetap dipertahankan.
+Standalone executables and documentation are staged from the build cache into the portable ZIP. Rebuilding cleans old layout artifacts for the same version while preserving other files and other version folders.
