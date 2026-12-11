@@ -8,6 +8,8 @@
     "build": "npm --prefix desktop run build",
     "test": "npm --prefix desktop test",
     "release": "npm --prefix desktop run release",
-    "install:local": "node scripts/install-local.mjs"
+    "install:local": "node scripts/install-local.mjs",
+    "install:local:fast": "node scripts/install-local.mjs --fast",
+    "install:local:skip": "node scripts/install-local.mjs --skip-build"
   }
 }

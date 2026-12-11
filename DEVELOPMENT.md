@@ -27,6 +27,8 @@ Run from the repository root:
 | `npm run build` | TypeScript type check and frontend production build |
 | `npm test` | Run Playwright UI tests with mocked Tauri IPC |
 | `npm run install:local` | Build the NSIS installer and launch it immediately (no Git tag required; uses the tag if present on `HEAD`) |
+| `npm run install:local:fast` | Build a fast local NSIS installer (`fast` Cargo profile: no LTO, incremental) and launch it |
+| `npm run install:local:skip` | Launch the previously built NSIS installer immediately without rebuilding |
 | `npm run release` | Package an official release into `dist/<tag>/` (requires exactly one version tag on `HEAD`) |
 | `npm.cmd --prefix desktop run dev:frontend` | Vite dev server only; native timer does not run in the browser |
 

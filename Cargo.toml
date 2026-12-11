@@ -23,3 +23,9 @@ restbank-protocol = { path = "crates/protocol" }
 [profile.release]
 strip = true
 lto = "thin"
+
+[profile.fast]
+inherits = "release"
+lto = false
+strip = false
+incremental = true
