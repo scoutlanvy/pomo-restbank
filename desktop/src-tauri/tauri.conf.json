@@ -50,6 +50,12 @@
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      }
+    },
     "shortDescription": "Build focus. Bank your breaks.",
     "category": "Productivity"
   }
