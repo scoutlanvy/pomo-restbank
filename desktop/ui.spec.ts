@@ -109,6 +109,47 @@ test("Settings exposes shortcuts in a keyboard-accessible tab", async ({ page })
     type: "reset",
   });
 });
+test("History shows pending focus and keeps its removal warning separate from recorded sessions", async ({ page }) => {
+  await mock(page);
+  await updateState(page, { subject: "English", pending_focus: { English: 120 } });
+  await page.locator("#history-toggle").click();
+  await page.evaluate(async () => {
+    await (window as any).__TAURI_INTERNALS__.invoke("plugin:event|emit", {
+      event: "restbank:history",
+      payload: { type: "history", sessions: [], summary: [] },
+    });
+  });
+  const pending = page.getByRole("region", { name: "Pending focus" });
+  await expect(pending.getByRole("progressbar")).toHaveAttribute("value", "120");
+  await expect(pending).toContainText("English");
+  await expect(page.locator("#history-list .history-row")).toHaveCount(0);
+  await page.locator("#delete-subject").click();
+  await expect(page.getByRole("dialog")).toContainText("120 seconds of pending focus will be lost.");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await updateState(page, { pending_focus: {} });
+  await page.evaluate(async () => {
+    await (window as any).__TAURI_INTERNALS__.invoke("plugin:event|emit", {
+      event: "restbank:history",
+      payload: {
+        type: "history",
+        sessions: [{
+          subject: "English",
+          duration_seconds: 300,
+          mode: "manual",
+          recorded_at: "2026-12-18T00:00:00Z",
+        }],
+        summary: [{ subject: "English", duration_seconds: 300, count: 1 }],
+      },
+    });
+  });
+  await expect(pending).toBeHidden();
+  await expect(page.locator(".history-mode-badge")).toHaveText("Manual");
+  await expect(page.locator(".history-time-zone")).toHaveText("WIB");
+  await page.locator("#delete-subject").click();
+  await expect(page.getByRole("dialog")).not.toContainText("pending focus");
+});
+
 test("timer text stays unselected after dragging or selecting all", async ({ page }) => {
   await mock(page);
   const countdown = page.locator("#countdown");

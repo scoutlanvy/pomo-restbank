@@ -21,6 +21,7 @@ export type State = {
   cycle_position: number;
   shared_progress: number;
   per_subject_progress: Record<string, number>;
+  pending_focus?: Record<string, number>;
   settings: {
     alarm_sound_seconds?: number;
     manual_counts_toward_pomodoro?: boolean;
