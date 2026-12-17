@@ -3,7 +3,7 @@ use crate::{
     migration::initialize_local,
     preferences::{Backend, Preferences},
 };
-use restbank_domain::{Command, Status};
+use restbank_domain::{Command, Mode, Status};
 use restbank_protocol::{CommandRequest, ServerMessage};
 use sqlx::{Connection, SqliteConnection};
 use std::path::Path;
@@ -27,12 +27,71 @@ async fn source(path: &Path) -> Engine {
         .unwrap()
 }
 #[tokio::test]
+async fn pending_focus_survives_restart_and_records_once_at_the_threshold() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("restbank.sqlite3");
+    let engine = Engine::open(&path, false).await.unwrap();
+    command(&engine, Command::Start { seconds: 0 }).await;
+    for _ in 0..285 {
+        engine.tick().await;
+    }
+    command(&engine, Command::Reset).await;
+    assert_eq!(engine.snapshot().await.state.pending_focus["Umum"], 285);
+    engine.close().await.unwrap();
+
+    let engine = Engine::open(&path, false).await.unwrap();
+    assert_eq!(engine.snapshot().await.state.pending_focus["Umum"], 285);
+    command(
+        &engine,
+        Command::Select {
+            subject: "Umum".into(),
+            mode: Mode::Manual,
+        },
+    )
+    .await;
+    command(&engine, Command::Start { seconds: 60 }).await;
+    for _ in 0..15 {
+        engine.tick().await;
+    }
+    command(&engine, Command::Reset).await;
+    command(&engine, Command::Reset).await;
+    let ServerMessage::History { sessions, .. } = engine.history().await.unwrap() else {
+        panic!("Expected session history");
+    };
+    assert_eq!(sessions.len(), 1);
+    assert_eq!(sessions[0].duration_seconds, 300);
+    assert_eq!(sessions[0].mode, Mode::Manual);
+    assert!(engine.snapshot().await.state.pending_focus.is_empty());
+    engine.close().await.unwrap();
+}
+#[tokio::test]
 async fn import_copies_history_balance_progress_settings_and_recovers_paused_without_touching_source()
  {
     let temp = tempfile::tempdir().unwrap();
     let from = temp.path().join("server");
     let target = temp.path().join("local");
     let engine = source(&from).await;
+    command(
+        &engine,
+        Command::Select {
+            subject: "Umum".into(),
+            mode: Mode::Manual,
+        },
+    )
+    .await;
+    command(&engine, Command::Start { seconds: 300 }).await;
+    for _ in 0..300 {
+        engine.tick().await;
+    }
+    command(&engine, Command::StopAlarm).await;
+    command(
+        &engine,
+        Command::Select {
+            subject: "Umum".into(),
+            mode: Mode::Pomodoro,
+        },
+    )
+    .await;
     command(
         &engine,
         Command::AddSubject {
@@ -50,6 +109,7 @@ async fn import_copies_history_balance_progress_settings_and_recovers_paused_wit
     // Keep a running checkpoint, like a server killed without graceful shutdown.
     let before = engine.snapshot().await;
     let history = serde_json::to_value(engine.history().await.unwrap()).unwrap();
+    assert_eq!(history["sessions"].as_array().unwrap().len(), 1);
     drop(engine);
     // The pool may retain its worker briefly after last owner is dropped.
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;

@@ -3,6 +3,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
+const MIN_FOCUS_SECONDS: u32 = 15;
+const HISTORY_THRESHOLD_SECONDS: u32 = 300;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Mode {
@@ -78,6 +81,8 @@ pub struct State {
     pub cycle_position: u8,
     pub shared_progress: u32,
     pub per_subject_progress: BTreeMap<String, u32>,
+    #[serde(default)]
+    pub pending_focus: BTreeMap<String, u32>,
     pub settings: Settings,
     pub subjects: Vec<String>,
     pub focus_seconds: u32,
@@ -137,6 +142,10 @@ impl State {
                 .per_subject_progress
                 .values()
                 .any(|v| *v >= self.focus_seconds)
+            || self.pending_focus.iter().any(|(subject, seconds)| {
+                !self.subjects.contains(subject)
+                    || !(MIN_FOCUS_SECONDS..HISTORY_THRESHOLD_SECONDS).contains(seconds)
+            })
             || !self.subjects.iter().any(|s| s == "Umum")
             || !self.subjects.contains(&self.subject)
         {
@@ -184,6 +193,7 @@ impl State {
             cycle_position: 0,
             shared_progress: 0,
             per_subject_progress: BTreeMap::new(),
+            pending_focus: BTreeMap::new(),
             settings: Settings {
                 alarm_sound_seconds: default_alarm_sound_seconds(),
                 manual_counts_toward_pomodoro: false,
@@ -289,6 +299,19 @@ impl State {
             recorded_at: now.into(),
         }
     }
+    fn collect_focus(&mut self, timer: &Timer, seconds: u32, now: &str) -> Option<Session> {
+        if seconds < MIN_FOCUS_SECONDS {
+            return None;
+        }
+        let pending = self.pending_focus.entry(timer.subject.clone()).or_default();
+        *pending += seconds;
+        let total = *pending;
+        if total < HISTORY_THRESHOLD_SECONDS {
+            return None;
+        }
+        self.pending_focus.remove(&timer.subject);
+        Some(Self::session(timer, total, now))
+    }
     fn leave_break(&mut self, skipped: bool) {
         if let Some(timer) = self.timer.take() {
             if let Some(focus) = timer.suspended_focus {
@@ -380,19 +403,20 @@ impl State {
                     // Completed targets have already been recorded before the alarm.
                     let elapsed = focus.total_seconds - focus.remaining_seconds;
                     if elapsed > 0 && focus.remaining_seconds > 0 {
-                        sessions.push(Self::session(&focus, elapsed, now));
+                        sessions.extend(self.collect_focus(&focus, elapsed, now));
                         self.set_progress(&focus.subject, self.progress(&focus.subject) + elapsed);
                     }
                 }
                 if let Some(timer) = self.timer.clone()
                     && timer.phase == Phase::Manual
-                    && timer.counts_toward_pomodoro
                     && timer.remaining_seconds > 0
                 {
                     let elapsed = timer.total_seconds - timer.remaining_seconds;
                     if elapsed > 0 {
-                        sessions.push(Self::session(&timer, elapsed, now));
-                        self.credit_manual(&timer.subject, elapsed);
+                        sessions.extend(self.collect_focus(&timer, elapsed, now));
+                        if timer.counts_toward_pomodoro {
+                            self.credit_manual(&timer.subject, elapsed);
+                        }
                     }
                 }
                 self.timer = None;
@@ -512,6 +536,9 @@ impl State {
                 if let Some(progress) = self.per_subject_progress.remove(old_name) {
                     self.per_subject_progress.insert(new_name.into(), progress);
                 }
+                if let Some(pending) = self.pending_focus.remove(old_name) {
+                    self.pending_focus.insert(new_name.into(), pending);
+                }
             }
             Command::DeleteSubject { name } => {
                 self.require_idle()?;
@@ -522,6 +549,7 @@ impl State {
                     return Err("Unknown subject.".into());
                 }
                 self.subjects.retain(|s| s != name);
+                self.pending_focus.remove(name);
                 self.subject = "Umum".into();
             }
             Command::RetryStorage => return Err("Storage retry is handled by the server.".into()),
@@ -550,7 +578,7 @@ impl State {
         let timer = timer.clone();
         let mut sessions = Vec::new();
         if timer.phase != Phase::Break {
-            sessions.push(Self::session(&timer, timer.total_seconds, now));
+            sessions.extend(self.collect_focus(&timer, timer.total_seconds, now));
             if timer.phase == Phase::Focus {
                 self.award(&timer.subject);
             } else if timer.counts_toward_pomodoro {

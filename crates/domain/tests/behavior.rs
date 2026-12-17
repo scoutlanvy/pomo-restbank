@@ -15,6 +15,61 @@ fn focus(s: &mut State) -> Vec<Session> {
     run(s, s.timer.as_ref().unwrap().remaining_seconds)
 }
 #[test]
+fn pending_focus_is_per_subject_and_uses_the_mode_that_reaches_five_minutes() {
+    let mut s = State::new(false);
+    apply(&mut s, Command::Start { seconds: 0 });
+    run(&mut s, 14);
+    assert!(apply(&mut s, Command::Reset).is_empty());
+    assert!(s.pending_focus.is_empty());
+
+    for seconds in [15, 284] {
+        apply(&mut s, Command::Start { seconds: 0 });
+        run(&mut s, seconds);
+        assert!(apply(&mut s, Command::Reset).is_empty());
+    }
+    assert_eq!(s.pending_focus["Umum"], 299);
+
+    for subject in ["English", "Umum"] {
+        apply(
+            &mut s,
+            Command::Select {
+                mode: Mode::Manual,
+                subject: subject.into(),
+            },
+        );
+        apply(&mut s, Command::Start { seconds: 30 });
+        run(&mut s, 15);
+        let records = apply(&mut s, Command::Reset);
+        if subject == "English" {
+            assert!(records.is_empty());
+            assert_eq!(s.pending_focus["Umum"], 299);
+        } else {
+            assert_eq!(records.len(), 1);
+            assert_eq!(records[0].duration_seconds, 314);
+            assert_eq!(records[0].mode, Mode::Manual);
+            assert!(!s.pending_focus.contains_key("Umum"));
+        }
+    }
+    assert_eq!(s.shared_progress, 313);
+    assert_eq!(s.balance_seconds, 0);
+    apply(
+        &mut s,
+        Command::RenameSubject {
+            old_name: "English".into(),
+            new_name: "Reading".into(),
+        },
+    );
+    assert_eq!(s.pending_focus["Reading"], 15);
+    assert!(!s.pending_focus.contains_key("English"));
+    apply(
+        &mut s,
+        Command::DeleteSubject {
+            name: "Reading".into(),
+        },
+    );
+    assert!(s.pending_focus.is_empty());
+}
+#[test]
 fn rewards_repeat_and_never_duplicate_during_alarm() {
     let mut s = State::new(false);
     for balance in [300, 600, 900, 1800, 2100] {
@@ -56,7 +111,7 @@ fn reset_segments_complete_shared_target_across_subjects() {
     assert_eq!(s.balance_seconds, 300);
 }
 #[test]
-fn manual_reset_discards_and_completion_records_original_duration() {
+fn manual_pause_recovery_and_reset_keep_only_elapsed_focus() {
     let mut s = State::new(false);
     apply(
         &mut s,
@@ -73,13 +128,16 @@ fn manual_reset_discards_and_completion_records_original_duration() {
     s.recover();
     apply(&mut s, Command::Resume);
     let sessions = run(&mut s, 70);
-    assert_eq!(sessions[0].duration_seconds, 100);
+    assert!(sessions.is_empty());
+    assert_eq!(s.pending_focus["Umum"], 100);
     assert_eq!(s.balance_seconds, 0);
     apply(&mut s, Command::StopAlarm);
     assert_eq!(s.status, Status::Idle);
     apply(&mut s, Command::Start { seconds: 100 });
     run(&mut s, 20);
     assert!(apply(&mut s, Command::Reset).is_empty());
+    assert_eq!(s.pending_focus["Umum"], 120);
+    assert_eq!(s.shared_progress, 0);
 }
 #[test]
 fn break_debits_only_running_seconds_and_restores_focus_paused() {
@@ -106,7 +164,7 @@ fn break_debits_only_running_seconds_and_restores_focus_paused() {
     assert_eq!(s.timer.as_ref().unwrap().remaining_seconds, 1400);
 }
 #[test]
-fn reset_during_break_records_only_suspended_focus() {
+fn reset_during_break_banks_only_suspended_focus() {
     let mut s = State::new(false);
     s.balance_seconds = 100;
     apply(&mut s, Command::Start { seconds: 0 });
@@ -115,11 +173,12 @@ fn reset_during_break_records_only_suspended_focus() {
     apply(&mut s, Command::StartBreak { seconds: 30 });
     run(&mut s, 10);
     let records = apply(&mut s, Command::Reset);
-    assert_eq!(records.len(), 1);
-    assert_eq!(records[0].duration_seconds, 80);
+    assert!(records.is_empty());
+    assert_eq!(s.pending_focus["Umum"], 80);
     assert_eq!(s.balance_seconds, 90);
     assert_eq!(s.shared_progress, 80);
     assert!(apply(&mut s, Command::Reset).is_empty());
+    assert_eq!(s.pending_focus["Umum"], 80);
 }
 #[test]
 fn skipped_break_preserves_balance_and_restores_correct_destination() {
@@ -306,14 +365,16 @@ fn manual_contribution_reset_completion_and_overflow() {
     apply(&mut s, Command::Start { seconds: 300 });
     run(&mut s, 120);
     let records = apply(&mut s, Command::Reset);
-    assert_eq!(records[0].duration_seconds, 120);
-    assert_eq!(records[0].mode, Mode::Manual);
+    assert!(records.is_empty());
+    assert_eq!(s.pending_focus["Umum"], 120);
     assert_eq!(s.shared_progress, 120);
     s.shared_progress = 1380;
     apply(&mut s, Command::Start { seconds: 300 });
     let records = run(&mut s, 300);
     assert_eq!(records.len(), 1);
-    assert_eq!(records[0].duration_seconds, 300);
+    assert_eq!(records[0].duration_seconds, 420);
+    assert_eq!(records[0].mode, Mode::Manual);
+    assert!(s.pending_focus.is_empty());
     assert_eq!(s.shared_progress, 180);
     assert_eq!(s.balance_seconds, 300);
     assert!(apply(&mut s, Command::Reset).is_empty());
@@ -335,7 +396,8 @@ fn manual_multiple_targets_scope_and_recovery() {
     s.recover();
     assert!(run(&mut s, 100).is_empty());
     apply(&mut s, Command::Resume);
-    assert_eq!(run(&mut s, 31).len(), 1);
+    assert!(run(&mut s, 31).is_empty());
+    assert_eq!(s.pending_focus["Umum"], 43);
     assert_eq!(s.progress("Umum"), 3);
     assert_eq!(s.progress("English"), 0);
     assert_eq!(s.shared_progress, 0);
@@ -350,6 +412,7 @@ fn old_manual_data_defaults_off_and_legacy_settings_preserve_choice() {
     s.mode = Mode::Manual;
     apply(&mut s, Command::Start { seconds: 300 });
     let mut json = serde_json::to_value(&s).unwrap();
+    json.as_object_mut().unwrap().remove("pending_focus");
     json["settings"]
         .as_object_mut()
         .unwrap()
@@ -359,6 +422,7 @@ fn old_manual_data_defaults_off_and_legacy_settings_preserve_choice() {
         .unwrap()
         .remove("counts_toward_pomodoro");
     s = serde_json::from_value(json).unwrap();
+    assert!(s.pending_focus.is_empty());
     assert!(!s.settings.manual_counts_toward_pomodoro);
     assert!(!s.timer.as_ref().unwrap().counts_toward_pomodoro);
     s.settings.manual_counts_toward_pomodoro = true;
