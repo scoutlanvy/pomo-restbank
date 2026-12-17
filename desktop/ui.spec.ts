@@ -73,6 +73,50 @@ test("minimal timer stays usable in both themes and narrow window", async ({
   ).toBeTruthy();
   await expect(page.getByRole("button", { name: "Start focus" })).toBeEnabled();
 });
+test("footer shortcuts fit both themes and hide in compact mode", async ({ page }) => {
+  await mock(page);
+  const footer = page.locator("footer");
+  const shortcuts = footer.locator(".footer-shortcuts");
+  await expect(footer.locator("kbd")).toHaveText(["Space", "S", "H"]);
+  await expect(footer.locator(".footer-shortcut")).toHaveText([
+    "Space Pause / Resume",
+    "S Stop",
+    "H History",
+  ]);
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 850 });
+      await expect(shortcuts).toBeVisible();
+      const bounds = await shortcuts.evaluate((row) => {
+        const { left, right, height } = row.getBoundingClientRect();
+        const footerBounds = row.closest("footer")!.getBoundingClientRect();
+        return { left, right, height, footerLeft: footerBounds.left, footerRight: footerBounds.right };
+      });
+      expect(bounds.left).toBeGreaterThanOrEqual(bounds.footerLeft);
+      expect(bounds.right).toBeLessThanOrEqual(bounds.footerRight);
+      expect(bounds.height).toBe(24);
+      expect((bounds.left + bounds.right) / 2).toBeCloseTo(
+        (bounds.footerLeft + bounds.footerRight) / 2,
+        0,
+      );
+    }
+  }
+  await enterCompact(page);
+  await expect(footer).toBeHidden();
+  await page.getByRole("button", { name: "Return to full view", exact: true }).click();
+  await expect(shortcuts).toBeVisible();
+
+  await page.keyboard.press("h");
+  await expect(page.locator("#history-panel")).toBeVisible();
+  await page.keyboard.press("h");
+  await expect(page.locator("#history-panel")).toBeHidden();
+  await updateState(page, { status: "paused" });
+  await page.keyboard.press("s");
+  expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
+    type: "reset",
+  });
+});
 test("manual input commits valid values, restores invalid values and sends total seconds", async ({
   page,
 }) => {

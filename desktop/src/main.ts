@@ -97,7 +97,6 @@ void boot();
 function render() {
   layout.syncButtons();
   shell.renderBanner(view, localError, commands);
-  shell.renderProfile(view);
   workspaceView.render(historyVisible);
   if (view.snapshot) renderHistory();
   settings.render();

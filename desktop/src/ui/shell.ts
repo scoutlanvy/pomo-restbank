@@ -1,7 +1,6 @@
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type { View } from "../ipc-types";
 import type { Commands } from "./commands";
-import { setText } from "./dom";
 import { escape, icon } from "./markup";
 
 export function mountShell(root: HTMLElement) {
@@ -23,9 +22,13 @@ export function mountShell(root: HTMLElement) {
       <div id="workspace"></div>
     </main>
     <footer>
-      <span>Build focus. Bank your breaks.</span>
-      <span class="footer-shortcut">Space  Pause / Resume   ·   S  Stop   ·   H  History</span>
-      <span id="profile-label"></span>
+      <div class="footer-shortcuts">
+        <span class="footer-shortcut"><kbd>Space</kbd> Pause / Resume</span>
+        <span class="footer-shortcut-separator" aria-hidden="true"></span>
+        <span class="footer-shortcut"><kbd>S</kbd> Stop</span>
+        <span class="footer-shortcut-separator" aria-hidden="true"></span>
+        <span class="footer-shortcut"><kbd>H</kbd> History</span>
+      </div>
     </footer>
     <dialog id="modal"><div id="modal-content"></div></dialog>
   `;
@@ -35,7 +38,6 @@ export function mountShell(root: HTMLElement) {
   setupTheme(root.querySelector("#theme")!);
 
   const banner = root.querySelector<HTMLDivElement>("#banner")!;
-  const profile = root.querySelector("#profile-label")!;
   let renderedBanner: string | undefined;
 
   function renderBanner(view: View, localError: string | null, commands: Commands) {
@@ -65,9 +67,6 @@ export function mountShell(root: HTMLElement) {
     settingsButton: root.querySelector<HTMLButtonElement>("#settings")!,
     historyButton: root.querySelector<HTMLButtonElement>("#history-toggle")!,
     renderBanner,
-    renderProfile(view: View) {
-      setText(profile, view.backend === "local" ? "Local · This laptop" : `Profile: ${view.profile}`);
-    },
   };
 }
 
