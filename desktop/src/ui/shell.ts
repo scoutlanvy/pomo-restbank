@@ -21,15 +21,6 @@ export function mountShell(root: HTMLElement) {
       <div id="banner" role="status" aria-live="polite"></div>
       <div id="workspace"></div>
     </main>
-    <footer>
-      <div class="footer-shortcuts">
-        <span class="footer-shortcut"><kbd>Space</kbd> Pause / Resume</span>
-        <span class="footer-shortcut-separator" aria-hidden="true"></span>
-        <span class="footer-shortcut"><kbd>S</kbd> Stop</span>
-        <span class="footer-shortcut-separator" aria-hidden="true"></span>
-        <span class="footer-shortcut"><kbd>H</kbd> History</span>
-      </div>
-    </footer>
     <dialog id="modal"><div id="modal-content"></div></dialog>
   `;
   root.querySelector(".brand")!.addEventListener("click", (event) => {

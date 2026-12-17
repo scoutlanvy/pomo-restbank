@@ -177,7 +177,6 @@
 }
 
 :root[data-layout="compact"] .topbar,
-:root[data-layout="compact"] footer,
 :root[data-layout="compact"] #theme,
 :root[data-layout="compact"] #history-toggle,
 :root[data-layout="compact"] #minimal-toggle,

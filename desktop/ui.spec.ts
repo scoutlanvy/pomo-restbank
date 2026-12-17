@@ -73,40 +73,32 @@ test("minimal timer stays usable in both themes and narrow window", async ({
   ).toBeTruthy();
   await expect(page.getByRole("button", { name: "Start focus" })).toBeEnabled();
 });
-test("footer shortcuts fit both themes and hide in compact mode", async ({ page }) => {
+test("Settings exposes shortcuts in a keyboard-accessible tab", async ({ page }) => {
   await mock(page);
-  const footer = page.locator("footer");
-  const shortcuts = footer.locator(".footer-shortcuts");
-  await expect(footer.locator("kbd")).toHaveText(["Space", "S", "H"]);
-  await expect(footer.locator(".footer-shortcut")).toHaveText([
-    "Space Pause / Resume",
-    "S Stop",
-    "H History",
-  ]);
+  await expect(page.locator("footer")).toHaveCount(0);
+  await page.getByRole("button", { name: "Open settings" }).click();
+  const timerTab = page.getByRole("tab", { name: "Timer" });
+  const shortcutsTab = page.getByRole("tab", { name: "Shortcuts" });
+  const panel = page.getByRole("tabpanel", { name: "Shortcuts" });
+  await expect(timerTab).toHaveAttribute("aria-selected", "true");
+  await expect(panel).toBeHidden();
+  await timerTab.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Application" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(shortcutsTab).toBeFocused();
+  await expect(shortcutsTab).toHaveAttribute("aria-selected", "true");
+  await expect(panel.locator("dt")).toHaveText(["Pause / Resume", "Stop", "History"]);
+  await expect(panel.locator("kbd")).toHaveText(["Space", "S", "H"]);
+
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
-    for (const width of [1440, 390]) {
-      await page.setViewportSize({ width, height: 850 });
-      await expect(shortcuts).toBeVisible();
-      const bounds = await shortcuts.evaluate((row) => {
-        const { left, right, height } = row.getBoundingClientRect();
-        const footerBounds = row.closest("footer")!.getBoundingClientRect();
-        return { left, right, height, footerLeft: footerBounds.left, footerRight: footerBounds.right };
-      });
-      expect(bounds.left).toBeGreaterThanOrEqual(bounds.footerLeft);
-      expect(bounds.right).toBeLessThanOrEqual(bounds.footerRight);
-      expect(bounds.height).toBe(24);
-      expect((bounds.left + bounds.right) / 2).toBeCloseTo(
-        (bounds.footerLeft + bounds.footerRight) / 2,
-        0,
-      );
-    }
+    await page.setViewportSize({ width: 390, height: 560 });
+    await expect(panel.getByRole("heading", { name: "Keyboard shortcuts" })).toBeVisible();
+    expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   }
-  await enterCompact(page);
-  await expect(footer).toBeHidden();
-  await page.getByRole("button", { name: "Return to full view", exact: true }).click();
-  await expect(shortcuts).toBeVisible();
 
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.keyboard.press("h");
   await expect(page.locator("#history-panel")).toBeVisible();
   await page.keyboard.press("h");
@@ -1516,11 +1508,6 @@ test("Details prepares content before native resize and retains pointer/keyboard
 test("History toggles preserve horizontal layout with and without existing overflow", async ({ page }) => {
   await mock(page);
   await page.setViewportSize({ width: 680, height: 1200 });
-  const footer = await page.locator("footer").boundingBox();
-  expect(footer).not.toBeNull();
-  const panel = await page.locator(".timer-panel").boundingBox();
-  expect(panel).not.toBeNull();
-  expect(footer!.y - (panel!.y + panel!.height)).toBeLessThan(24);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1200);
   const geometry = () => page.evaluate(() =>
     [".topbar", ".timer-panel", "#countdown"].map((selector) => {

@@ -188,6 +188,7 @@ function settingsMarkup(view: View, editable: boolean) {
     <div class="settings-tabs" role="tablist" aria-label="Settings categories">
       <button id="settings-timer-tab" role="tab" aria-controls="settings-timer" aria-selected="true">Timer</button>
       <button id="settings-application-tab" role="tab" aria-controls="settings-application" aria-selected="false" tabindex="-1">Application</button>
+      <button id="settings-shortcuts-tab" role="tab" aria-controls="settings-shortcuts" aria-selected="false" tabindex="-1">Shortcuts</button>
     </div>
     <div id="settings-timer" class="settings-panel" role="tabpanel" aria-labelledby="settings-timer-tab">
     <div class="settings-section">
@@ -257,6 +258,16 @@ function settingsMarkup(view: View, editable: boolean) {
       <p>Pomo Restbank</p>
       <p id="application-version" class="muted">Version: Loading...</p>
     </section>
+    </div>
+    <div id="settings-shortcuts" class="settings-panel" role="tabpanel" aria-labelledby="settings-shortcuts-tab" tabindex="0" hidden>
+      <section class="settings-section" aria-labelledby="keyboard-shortcuts-heading">
+        <h3 id="keyboard-shortcuts-heading">Keyboard shortcuts</h3>
+        <dl class="settings-shortcuts">
+          <div><dt>Pause / Resume</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt>Stop</dt><dd><kbd>S</kbd></dd></div>
+          <div><dt>History</dt><dd><kbd>H</kbd></dd></div>
+        </dl>
+      </section>
     </div>
   `;
 }
