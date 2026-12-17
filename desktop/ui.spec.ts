@@ -109,6 +109,30 @@ test("Settings exposes shortcuts in a keyboard-accessible tab", async ({ page })
     type: "reset",
   });
 });
+test("timer text stays unselected after dragging or selecting all", async ({ page }) => {
+  await mock(page);
+  const countdown = page.locator("#countdown");
+  const selectedText = () => page.evaluate(() => window.getSelection()?.toString() ?? "");
+
+  for (const compact of [false, true]) {
+    if (compact) await enterCompact(page);
+    await expect(countdown).toHaveText("00:25:00");
+    await countdown.scrollIntoViewIfNeeded();
+    const bounds = (await countdown.boundingBox())!;
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(bounds.x + bounds.width * 0.2, y);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width * 0.8, y, { steps: 8 });
+    await page.mouse.up();
+    expect(await selectedText()).toBe("");
+
+    await page.keyboard.press("Control+a");
+    expect(await selectedText()).not.toContain("00:25:00");
+    expect(await selectedText()).not.toContain("Start focus");
+    await page.evaluate(() => window.getSelection()?.removeAllRanges());
+  }
+});
+
 test("manual input commits valid values, restores invalid values and sends total seconds", async ({
   page,
 }) => {
@@ -118,10 +142,12 @@ test("manual input commits valid values, restores invalid values and sends total
     w._view.snapshot.state.mode = "manual";
     return w._update({});
   });
-  await page.getByRole("textbox", { name: "Minutes", exact: true }).fill("12");
-  await page
-    .getByRole("textbox", { name: "Minutes", exact: true })
-    .press("Enter");
+  const minutes = page.getByRole("textbox", { name: "Minutes", exact: true });
+  await minutes.click();
+  await minutes.press("Control+a");
+  await minutes.pressSequentially("12");
+  await expect(minutes).toHaveValue("12");
+  await minutes.press("Enter");
   await page.getByRole("textbox", { name: "Seconds", exact: true }).fill("99");
   await page
     .getByRole("textbox", { name: "Seconds", exact: true })
