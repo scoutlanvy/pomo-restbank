@@ -18,6 +18,19 @@ const duration = (n: number) =>
       ? `${Math.floor(n / 60)}m ${String(n % 60).padStart(2, "0")}s`
       : `${Math.floor(n / 3600)}h ${Math.floor(n / 60) % 60}m`;
 
+function recentDuration(seconds: number) {
+  const exact = seconds < 3600
+    ? duration(seconds)
+    : `${duration(seconds)} ${String(seconds % 60).padStart(2, "0")}s`;
+  const minutes = Math.round(seconds / 60);
+  const rounded = seconds < 60 ? exact
+    : minutes < 60 ? `${minutes}m`
+    : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  return rounded === exact
+    ? `<strong class="history-duration">${rounded}</strong>`
+    : `<strong class="history-duration" tabindex="0" aria-label="${exact}" data-exact-duration="${exact}">${rounded}</strong>`;
+}
+
 export function createHistoryView(
   workspace: HTMLElement,
   loadHistory: () => Promise<void>,
@@ -163,7 +176,7 @@ export function createHistoryView(
                     <span class="history-mode-badge">${mode}</span>
                   </div>
                 </div>
-                <strong class="history-duration">${duration(session.duration_seconds)}</strong>
+                ${recentDuration(session.duration_seconds)}
               </div>`;
             })
             .join("")

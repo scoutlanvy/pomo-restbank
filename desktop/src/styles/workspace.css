@@ -1117,6 +1117,25 @@
   color: var(--text);
 }
 
+.history-duration[data-exact-duration] {
+  position: relative;
+}
+
+.history-duration[data-exact-duration]:is(:hover, :focus-visible)::after {
+  content: attr(data-exact-duration);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 4px);
+  transform: translateY(-50%);
+  z-index: 1;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .history-row {
   display: flex;
   align-items: center;

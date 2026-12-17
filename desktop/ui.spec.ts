@@ -150,6 +150,36 @@ test("History shows pending focus and keeps its removal warning separate from re
   await expect(page.getByRole("dialog")).not.toContainText("pending focus");
 });
 
+test("Recent rounds minutes and reveals exact durations with keyboard focus", async ({ page }) => {
+  await mock(page);
+  await page.locator("#history-toggle").click();
+  await page.evaluate(async () => {
+    await (window as any).__TAURI_INTERNALS__.invoke("plugin:event|emit", {
+      event: "restbank:history",
+      payload: {
+        type: "history",
+        sessions: [329, 330, 30, 1].map((duration_seconds) => ({
+          subject: "Umum",
+          duration_seconds,
+          mode: "manual",
+          recorded_at: "2026-12-18T00:00:00Z",
+        })),
+        summary: [],
+      },
+    });
+  });
+  const durations = page.locator("#history-list .history-duration");
+  await expect(durations).toHaveText(["5m", "6m", "30s", "1s"]);
+  await page.locator('[data-tab="summary"]').focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(durations.first()).toBeFocused();
+  await expect(durations.first()).toHaveAttribute("aria-label", "5m 29s");
+  expect(await durations.first().evaluate(
+    (element) => getComputedStyle(element, "::after").content,
+  )).toBe('"5m 29s"');
+});
+
 test("timer text stays unselected after dragging or selecting all", async ({ page }) => {
   await mock(page);
   const countdown = page.locator("#countdown");
