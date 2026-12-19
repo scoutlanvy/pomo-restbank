@@ -184,6 +184,15 @@ test("Recent rounds minutes and reveals exact durations with keyboard focus", as
   });
   const durations = page.locator("#history-list .history-duration");
   await expect(durations).toHaveText(["5m", "6m", "30s", "1s"]);
+  const subject = page.locator("#history-list").getByText("General", { exact: true }).first();
+  const bounds = (await subject.boundingBox())!;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(bounds.x + 1, y);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width - 1, y, { steps: 6 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+
   await page.locator('[data-tab="summary"]').focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");

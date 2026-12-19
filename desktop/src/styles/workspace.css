@@ -1013,6 +1013,10 @@
   padding: 12px 14px;
 }
 
+.history-recent-row {
+  user-select: none;
+}
+
 .history-session-meta {
   color: var(--muted);
   font-size: 11px;
