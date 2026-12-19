@@ -109,9 +109,9 @@ test("Settings exposes shortcuts in a keyboard-accessible tab", async ({ page })
     type: "reset",
   });
 });
-test("History shows pending focus and keeps its removal warning separate from recorded sessions", async ({ page }) => {
+test("History explains recording rules without listing pending focus", async ({ page }) => {
   await mock(page);
-  await updateState(page, { subject: "English", pending_focus: { English: 120 } });
+  await updateState(page, { subject: "English", pending_focus: { English: 22 } });
   await page.locator("#history-toggle").click();
   await page.evaluate(async () => {
     await (window as any).__TAURI_INTERNALS__.invoke("plugin:event|emit", {
@@ -119,12 +119,19 @@ test("History shows pending focus and keeps its removal warning separate from re
       payload: { type: "history", sessions: [], summary: [] },
     });
   });
-  const pending = page.getByRole("region", { name: "Pending focus" });
-  await expect(pending.getByRole("progressbar")).toHaveAttribute("value", "120");
-  await expect(pending).toContainText("English");
+  const history = page.locator("#history-panel");
+  const rules = history.getByText("When focus appears in History");
+  await expect(history.getByText("WIB", { exact: true })).toHaveCount(0);
+  await expect(history.getByRole("progressbar")).toHaveCount(0);
+  await expect(rules).toBeHidden();
+  await history.getByLabel("Recording rules").click();
+  await expect(rules).toBeVisible();
+  await expect(history.getByText(/15 seconds or more/)).toContainText("5 minutes");
+  await history.getByLabel("Recording rules").click();
+  await expect(rules).toBeHidden();
   await expect(page.locator("#history-list .history-row")).toHaveCount(0);
   await page.locator("#delete-subject").click();
-  await expect(page.getByRole("dialog")).toContainText("120 seconds of pending focus will be lost.");
+  await expect(page.getByRole("dialog")).toContainText("22 seconds of pending focus will be lost.");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
 
   await updateState(page, { pending_focus: {} });
@@ -143,9 +150,9 @@ test("History shows pending focus and keeps its removal warning separate from re
       },
     });
   });
-  await expect(pending).toBeHidden();
+  await expect(history.locator(".history-row")).toHaveCount(1);
+  await expect(history.locator(".history-duration")).toHaveText("5m");
   await expect(page.locator(".history-mode-badge")).toHaveText("Manual");
-  await expect(page.locator(".history-time-zone")).toHaveText("WIB");
   await page.locator("#delete-subject").click();
   await expect(page.getByRole("dialog")).not.toContainText("pending focus");
 });

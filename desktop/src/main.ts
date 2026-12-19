@@ -136,7 +136,6 @@ function renderHistory() {
       history,
       commands.connected(),
       view.snapshot?.state.balance_seconds ?? 0,
-      view.snapshot?.state.pending_focus,
     );
   }
   if (layout.details) renderCompactHistory();

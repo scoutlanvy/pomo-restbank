@@ -1,8 +1,6 @@
 import type { History } from "../../ipc-types";
 import { escape, icon, subjectColor, subjectLabel } from "../markup";
 
-const HISTORY_THRESHOLD_SECONDS = 300;
-
 const historyDateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Jakarta",
   day: "2-digit",
@@ -41,14 +39,11 @@ export function createHistoryView(
   let renderedHistoryTab = "";
   let renderedHistoryConnected: boolean | undefined;
   let renderedBalance: number | undefined;
-  let renderedPending: Record<string, number> | undefined;
-  let renderedPendingKey = "";
 
   function renderHistory(
     history: History | null,
     connected: boolean,
     balanceSeconds = 0,
-    pendingFocus?: Record<string, number>,
   ) {
     const panel = workspace.querySelector("#history-panel");
     if (!panel) return;
@@ -59,7 +54,14 @@ export function createHistoryView(
             <div class="history-title">
               ${icon("history")}
               <h2>History</h2>
-              <span class="history-time-zone">WIB</span>
+              <details class="history-recording-rules">
+                <summary aria-label="Recording rules">i</summary>
+                <div class="history-recording-rules-content">
+                  <strong>When focus appears in History</strong>
+                  <p>Focus of 15 seconds or more is saved per subject. When a subject reaches
+                    5 minutes, History records the total with the last session’s mode.</p>
+                </div>
+              </details>
             </div>
             <div class="history-controls">
               <div class="history-tabs">
@@ -82,7 +84,6 @@ export function createHistoryView(
               renderedHistory ?? null,
               renderedHistoryConnected ?? false,
               renderedBalance ?? 0,
-              renderedPending,
             );
           });
         });
@@ -90,14 +91,12 @@ export function createHistoryView(
         .querySelector("#refresh-history")!
         .addEventListener("click", loadHistory);
     }
-    const pendingKey = JSON.stringify(pendingFocus ?? {});
     if (
       panelRendered === panel &&
       renderedHistory === history &&
       renderedHistoryTab === historyTab &&
       renderedHistoryConnected === connected &&
-      renderedBalance === balanceSeconds &&
-      renderedPendingKey === pendingKey
+      renderedBalance === balanceSeconds
     )
       return;
     panelRendered = panel;
@@ -105,8 +104,6 @@ export function createHistoryView(
     renderedHistoryTab = historyTab;
     renderedHistoryConnected = connected;
     renderedBalance = balanceSeconds;
-    renderedPending = pendingFocus;
-    renderedPendingKey = pendingKey;
     panel.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button) => {
       const active = button.dataset.tab === historyTab;
       button.classList.toggle("active", active);
@@ -140,27 +137,6 @@ export function createHistoryView(
     else if (!history)
       list.innerHTML = '<p class="empty-state">Loading your sessions…</p>';
     else if (historyTab === "recent") {
-      const pending = Object.entries(pendingFocus ?? {});
-      const pendingMarkup = pending.length
-        ? `<section class="history-pending" aria-label="Pending focus">
-            <div class="history-pending-heading">
-              <strong>Pending focus</strong>
-              <details>
-                <summary aria-label="Recording rules" title="Recording rules">i</summary>
-                <p>Focus of at least 15 seconds is saved per subject. When it reaches 5 minutes,
-                  History records the total with the last session’s mode.</p>
-              </details>
-            </div>
-            ${pending.map(([subject, seconds]) => {
-              const name = escape(subjectLabel(subject));
-              return `<div class="history-pending-row">
-                <div><span>${name}</span><strong>${duration(seconds)} / 5m</strong></div>
-                <progress aria-label="${name} pending focus" value="${seconds}" max="${HISTORY_THRESHOLD_SECONDS}"></progress>
-                <small>${duration(HISTORY_THRESHOLD_SECONDS - seconds)} more to record a session</small>
-              </div>`;
-            }).join("")}
-          </section>`
-        : "";
       const sessions = history.sessions.length
         ? history.sessions
             .map((session) => {
@@ -181,7 +157,7 @@ export function createHistoryView(
             })
             .join("")
         : '<p class="empty-state">No recorded sessions yet.</p>';
-      list.innerHTML = pendingMarkup + sessions;
+      list.innerHTML = sessions;
     } else
       list.innerHTML = history.summary.length
         ? history.summary

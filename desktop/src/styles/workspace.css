@@ -896,6 +896,7 @@
 }
 
 .history-heading {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1012,9 +1013,7 @@
   padding: 12px 14px;
 }
 
-.history-time-zone,
-.history-session-meta,
-.history-pending small {
+.history-session-meta {
   color: var(--muted);
   font-size: 11px;
 }
@@ -1036,68 +1035,42 @@
   color: var(--accent);
 }
 
-.history-pending {
-  padding: 12px 14px;
-  border: 1px solid var(--accent-line);
-  border-radius: 12px;
-  background: var(--accent-soft);
-  font-size: 12px;
-}
-
-.history-pending-heading,
-.history-pending-row > div {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.history-pending-heading {
-  position: relative;
-}
-
-.history-pending-heading summary {
+.history-recording-rules summary {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   place-items: center;
   cursor: pointer;
   list-style: none;
-  border: 1px solid var(--accent-line);
-  border-radius: 50%;
-  color: var(--accent);
-}
-
-.history-pending-heading details p {
-  position: absolute;
-  inset: 100% 0 auto;
-  z-index: 1;
-  margin: 4px 0 0;
-  padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.history-pending-row {
-  margin-top: 10px;
-}
-
-.history-pending-row > div {
-  justify-content: space-between;
-  overflow-wrap: anywhere;
-}
-
-.history-pending-row strong {
+.history-recording-rules[open] summary {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
   color: var(--accent);
-  white-space: nowrap;
 }
 
-.history-pending-row progress {
-  display: block;
-  width: 100%;
-  height: 6px;
-  margin: 5px 0;
-  accent-color: var(--accent);
+.history-recording-rules-content {
+  position: absolute;
+  inset: calc(100% + 8px) auto auto 0;
+  z-index: 1;
+  width: min(270px, 100%);
+  padding: 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+}
+
+.history-recording-rules-content p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 .session-dot {
