@@ -1073,6 +1073,7 @@
   border-radius: 10px;
   background: var(--surface);
   font-size: 12px;
+  user-select: none;
 }
 
 .history-recording-rules-content p {
