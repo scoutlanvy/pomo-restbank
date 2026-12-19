@@ -143,7 +143,7 @@ export function createHistoryView(
               const date = historyDateFormat.format(new Date(session.recorded_at));
               const mode = session.mode === "manual" ? "Manual" : "Pomodoro";
               const dot = subjectColor(session.subject);
-              return `<div class="history-row history-recent-row">
+              return `<div class="history-row">
                 <i class="session-dot" style="background:${dot}" aria-hidden="true"></i>
                 <div>
                   <strong>${escape(subjectLabel(session.subject))}</strong>

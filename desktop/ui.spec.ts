@@ -122,6 +122,21 @@ test("History explains recording rules without listing pending focus", async ({ 
   const history = page.locator("#history-panel");
   const rules = history.getByText("When focus appears in History");
   const rulesToggle = history.getByLabel("Recording rules");
+  const recent = history.getByRole("button", { name: "Recent", exact: true });
+  const subjects = history.getByRole("button", { name: "Subjects", exact: true });
+  const recentBounds = (await recent.boundingBox())!;
+  const subjectsBounds = (await subjects.boundingBox())!;
+  const tabY = recentBounds.y + recentBounds.height / 2;
+  await page.mouse.move(recentBounds.x + 2, tabY);
+  await page.mouse.down();
+  await page.mouse.move(subjectsBounds.x + subjectsBounds.width - 2, tabY, { steps: 8 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+  await subjects.click();
+  await expect(subjects).toHaveAttribute("aria-pressed", "true");
+  await recent.click();
+  await expect(recent).toHaveAttribute("aria-pressed", "true");
+
   await expect(history.getByText("WIB", { exact: true })).toHaveCount(0);
   await expect(history.getByRole("progressbar")).toHaveCount(0);
   await expect(rules).toBeHidden();

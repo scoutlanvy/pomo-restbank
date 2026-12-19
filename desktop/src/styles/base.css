@@ -59,6 +59,13 @@ body {
   color: var(--text);
   min-width: 360px;
   min-height: 100dvh;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]) {
+  user-select: text;
 }
 
 #app {
