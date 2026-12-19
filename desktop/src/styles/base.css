@@ -61,6 +61,17 @@ body {
   min-height: 100dvh;
 }
 
+body,
+dialog {
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]) {
+  user-select: text;
+}
+
 #app {
   min-height: 100dvh;
   display: flex;

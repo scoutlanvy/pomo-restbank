@@ -5,11 +5,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  user-select: none;
-}
-
-.timer-panel :is(input, textarea, [contenteditable], #compact-history-preview) {
-  user-select: text;
 }
 
 .section-top {
@@ -554,7 +549,6 @@
   text-transform: uppercase;
   color: var(--muted);
   cursor: ns-resize;
-  user-select: none;
   touch-action: none;
 }
 
@@ -896,6 +890,7 @@
 }
 
 .history-heading {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1012,6 +1007,70 @@
   padding: 12px 14px;
 }
 
+.history-session-meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.history-session-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 3px;
+}
+
+.history-session-meta .history-mode-badge {
+  margin-top: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--accent-line);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.history-recording-rules summary {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  cursor: pointer;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+}
+
+.history-recording-rules summary svg {
+  color: inherit;
+}
+
+.history-recording-rules[open] summary {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.history-recording-rules-content {
+  --rules-width: 260px;
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: clamp(0px, 100% - var(--rules-width), 76px);
+  z-index: 1;
+  width: min(var(--rules-width), 100%);
+  padding: 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.history-recording-rules-content p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 .session-dot {
   width: 8px;
   height: 8px;
@@ -1027,6 +1086,25 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text);
+}
+
+.history-duration[data-exact-duration] {
+  position: relative;
+}
+
+.history-duration[data-exact-duration]:is(:hover, :focus-visible)::after {
+  content: attr(data-exact-duration);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 4px);
+  transform: translateY(-50%);
+  z-index: 1;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .history-row {

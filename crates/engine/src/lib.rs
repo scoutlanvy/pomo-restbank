@@ -274,7 +274,7 @@ impl Engine {
             }
         }
     }
-    pub async fn history(&self) -> Result<ServerMessage, String> {
+        pub async fn history(&self) -> Result<ServerMessage, String> {
         let rt = self.runtime.lock().await;
         let rows = sqlx::query("SELECT session_json FROM study_sessions ORDER BY position DESC")
             .fetch_all(&rt.pool)

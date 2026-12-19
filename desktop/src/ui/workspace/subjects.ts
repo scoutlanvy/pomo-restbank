@@ -208,8 +208,13 @@ export function createSubjects(
   }
 
   function confirmRemoval(name: string) {
+    const pending = getState().pending_focus?.[name] ?? 0;
+    const pendingWarning = pending > 0
+      ? `<p>${pending} seconds of pending focus will be lost.</p>`
+      : "";
     dialog.open("Remove this subject?", `
       <p>Remove <strong>${escape(name)}</strong> from the list? Its history and saved progress will be kept.</p>
+      ${pendingWarning}
       <div class="dialog-actions">
         <button class="secondary" id="cancel-delete">Cancel</button>
         <button class="primary danger" id="confirm-delete">Remove subject</button>

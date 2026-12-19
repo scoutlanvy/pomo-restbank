@@ -16,6 +16,19 @@ const duration = (n: number) =>
       ? `${Math.floor(n / 60)}m ${String(n % 60).padStart(2, "0")}s`
       : `${Math.floor(n / 3600)}h ${Math.floor(n / 60) % 60}m`;
 
+function recentDuration(seconds: number) {
+  const exact = seconds < 3600
+    ? duration(seconds)
+    : `${duration(seconds)} ${String(seconds % 60).padStart(2, "0")}s`;
+  const minutes = Math.round(seconds / 60);
+  const rounded = seconds < 60 ? exact
+    : minutes < 60 ? `${minutes}m`
+    : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  return rounded === exact
+    ? `<strong class="history-duration">${rounded}</strong>`
+    : `<strong class="history-duration" tabindex="0" aria-label="${exact}" data-exact-duration="${exact}">${rounded}</strong>`;
+}
+
 export function createHistoryView(
   workspace: HTMLElement,
   loadHistory: () => Promise<void>,
@@ -41,6 +54,14 @@ export function createHistoryView(
             <div class="history-title">
               ${icon("history")}
               <h2>History</h2>
+              <details class="history-recording-rules">
+                <summary aria-label="Recording rules">${icon("info")}</summary>
+                <div class="history-recording-rules-content">
+                  <strong>When focus appears in History</strong>
+                  <p>Focus of 15s or more is saved.</p>
+                  <p>History records each subject at 5m.</p>
+                </div>
+              </details>
             </div>
             <div class="history-controls">
               <div class="history-tabs">
@@ -115,8 +136,8 @@ export function createHistoryView(
         '<p class="empty-state">Reconnect to load your history.</p>';
     else if (!history)
       list.innerHTML = '<p class="empty-state">Loading your sessions…</p>';
-    else if (historyTab === "recent")
-      list.innerHTML = history.sessions.length
+    else if (historyTab === "recent") {
+      const sessions = history.sessions.length
         ? history.sessions
             .map((session) => {
               const date = historyDateFormat.format(new Date(session.recorded_at));
@@ -124,13 +145,20 @@ export function createHistoryView(
               const dot = subjectColor(session.subject);
               return `<div class="history-row">
                 <i class="session-dot" style="background:${dot}" aria-hidden="true"></i>
-                <div><strong>${escape(subjectLabel(session.subject))}</strong><span>${escape(date)} WIB · ${mode}</span></div>
-                <strong class="history-duration">${duration(session.duration_seconds)}</strong>
+                <div>
+                  <strong>${escape(subjectLabel(session.subject))}</strong>
+                  <div class="history-session-meta">
+                    <time datetime="${escape(session.recorded_at)}">${escape(date)}</time>
+                    <span class="history-mode-badge">${mode}</span>
+                  </div>
+                </div>
+                ${recentDuration(session.duration_seconds)}
               </div>`;
             })
             .join("")
-        : '<p class="empty-state">Your first session starts a story.<br>Finish a timer to see it here.</p>';
-    else
+        : '<p class="empty-state">No recorded sessions yet.</p>';
+      list.innerHTML = sessions;
+    } else
       list.innerHTML = history.summary.length
         ? history.summary
             .map((s) => {

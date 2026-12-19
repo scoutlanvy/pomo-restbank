@@ -90,6 +90,12 @@ test("Settings exposes shortcuts in a keyboard-accessible tab", async ({ page })
   await expect(panel.locator("dt")).toHaveText(["Pause / Resume", "Stop", "History"]);
   await expect(panel.locator("kbd")).toHaveText(["Space", "S", "H"]);
 
+  const settingsTitle = page.getByRole("heading", { name: "Settings", exact: true });
+  await settingsTitle.dblclick();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+  await panel.getByText("Pause / Resume", { exact: true }).dblclick();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
     await page.setViewportSize({ width: 390, height: 560 });
@@ -109,6 +115,116 @@ test("Settings exposes shortcuts in a keyboard-accessible tab", async ({ page })
     type: "reset",
   });
 });
+test("History explains recording rules without listing pending focus", async ({ page }) => {
+  await mock(page);
+  await updateState(page, { subject: "English", pending_focus: { English: 22 } });
+  await page.locator("#history-toggle").click();
+  await page.evaluate(async () => {
+    await (window as any).__TAURI_INTERNALS__.invoke("plugin:event|emit", {
+      event: "restbank:history",
+      payload: { type: "history", sessions: [], summary: [] },
+    });
+  });
+  const history = page.locator("#history-panel");
+  const rules = history.getByText("When focus appears in History");
+  const rulesToggle = history.getByLabel("Recording rules");
+  const recent = history.getByRole("button", { name: "Recent", exact: true });
+  const subjects = history.getByRole("button", { name: "Subjects", exact: true });
+  const recentBounds = (await recent.boundingBox())!;
+  const subjectsBounds = (await subjects.boundingBox())!;
+  const tabY = recentBounds.y + recentBounds.height / 2;
+  await page.mouse.move(recentBounds.x + 2, tabY);
+  await page.mouse.down();
+  await page.mouse.move(subjectsBounds.x + subjectsBounds.width - 2, tabY, { steps: 8 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+  await subjects.click();
+  await expect(subjects).toHaveAttribute("aria-pressed", "true");
+  await recent.click();
+  await expect(recent).toHaveAttribute("aria-pressed", "true");
+
+  await expect(history.getByText("WIB", { exact: true })).toHaveCount(0);
+  await expect(history.getByRole("progressbar")).toHaveCount(0);
+  await expect(rules).toBeHidden();
+  await expect(rulesToggle.locator("svg circle")).toHaveCount(1);
+  await rulesToggle.click();
+  await expect(rules).toBeVisible();
+  await expect(history.getByText("Focus of 15s or more is saved.")).toBeVisible();
+  await expect(history.getByText("History records each subject at 5m.")).toBeVisible();
+  await expect(history.getByText("History records each subject at 5m.")).toHaveCSS("user-select", "none");
+  const headingBounds = (await history.locator(".history-heading").boundingBox())!;
+  const popoverBounds = (await history.locator(".history-recording-rules-content").boundingBox())!;
+  expect(popoverBounds.x).toBeGreaterThanOrEqual(headingBounds.x);
+  expect(popoverBounds.x + popoverBounds.width).toBeLessThanOrEqual(headingBounds.x + headingBounds.width);
+  await rulesToggle.press("Enter");
+  await expect(rules).toBeHidden();
+  await expect(page.locator("#history-list .history-row")).toHaveCount(0);
+  await page.locator("#delete-subject").click();
+  await expect(page.getByRole("dialog")).toContainText("22 seconds of pending focus will be lost.");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await updateState(page, { pending_focus: {} });
+  await page.evaluate(async () => {
+    await (window as any).__TAURI_INTERNALS__.invoke("plugin:event|emit", {
+      event: "restbank:history",
+      payload: {
+        type: "history",
+        sessions: [{
+          subject: "English",
+          duration_seconds: 300,
+          mode: "manual",
+          recorded_at: "2026-12-18T00:00:00Z",
+        }],
+        summary: [{ subject: "English", duration_seconds: 300, count: 1 }],
+      },
+    });
+  });
+  await expect(history.locator(".history-row")).toHaveCount(1);
+  await expect(history.locator(".history-duration")).toHaveText("5m");
+  await expect(page.locator(".history-mode-badge")).toHaveText("Manual");
+  await page.locator("#delete-subject").click();
+  await expect(page.getByRole("dialog")).not.toContainText("pending focus");
+});
+
+test("Recent rounds minutes and reveals exact durations with keyboard focus", async ({ page }) => {
+  await mock(page);
+  await page.locator("#history-toggle").click();
+  await page.evaluate(async () => {
+    await (window as any).__TAURI_INTERNALS__.invoke("plugin:event|emit", {
+      event: "restbank:history",
+      payload: {
+        type: "history",
+        sessions: [329, 330, 30, 1].map((duration_seconds) => ({
+          subject: "Umum",
+          duration_seconds,
+          mode: "manual",
+          recorded_at: "2026-12-18T00:00:00Z",
+        })),
+        summary: [],
+      },
+    });
+  });
+  const durations = page.locator("#history-list .history-duration");
+  await expect(durations).toHaveText(["5m", "6m", "30s", "1s"]);
+  const subject = page.locator("#history-list").getByText("General", { exact: true }).first();
+  const bounds = (await subject.boundingBox())!;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(bounds.x + 1, y);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width - 1, y, { steps: 6 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+
+  await page.locator('[data-tab="summary"]').focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(durations.first()).toBeFocused();
+  await expect(durations.first()).toHaveAttribute("aria-label", "5m 29s");
+  expect(await durations.first().evaluate(
+    (element) => getComputedStyle(element, "::after").content,
+  )).toBe('"5m 29s"');
+});
+
 test("timer text stays unselected after dragging or selecting all", async ({ page }) => {
   await mock(page);
   const countdown = page.locator("#countdown");
@@ -425,7 +541,12 @@ test("dialog padding preserves drafts while backdrop and Escape dismiss", async 
 }) => {
   await mock(page);
   await page.locator("#add-subject").click();
-  await page.locator("#new-subject").fill("Draft subject");
+  const subject = page.locator("#new-subject");
+  await subject.fill("Draft subject");
+  await subject.press("Control+a");
+  expect(await subject.evaluate((field: HTMLInputElement) =>
+    field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0),
+  )).toBe("Draft subject");
   const box = (await page.locator("#modal").boundingBox())!;
   await page.mouse.click(box.x + 6, box.y + 6);
   await expect(page.locator("#modal")).toBeVisible();
