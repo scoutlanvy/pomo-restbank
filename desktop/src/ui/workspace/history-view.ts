@@ -58,8 +58,8 @@ export function createHistoryView(
                 <summary aria-label="Recording rules">${icon("info")}</summary>
                 <div class="history-recording-rules-content">
                   <strong>When focus appears in History</strong>
-                  <p>Focus of 15 seconds or more is saved per subject. When a subject reaches
-                    5 minutes, History records the total with the last session’s mode.</p>
+                  <p>Focus of 15s or more is saved.</p>
+                  <p>History records each subject at 5m.</p>
                 </div>
               </details>
             </div>

@@ -128,7 +128,12 @@ test("History explains recording rules without listing pending focus", async ({ 
   await expect(rulesToggle.locator("svg circle")).toHaveCount(1);
   await rulesToggle.click();
   await expect(rules).toBeVisible();
-  await expect(history.getByText(/15 seconds or more/)).toContainText("5 minutes");
+  await expect(history.getByText("Focus of 15s or more is saved.")).toBeVisible();
+  await expect(history.getByText("History records each subject at 5m.")).toBeVisible();
+  const headingBounds = (await history.locator(".history-heading").boundingBox())!;
+  const popoverBounds = (await history.locator(".history-recording-rules-content").boundingBox())!;
+  expect(popoverBounds.x).toBeGreaterThanOrEqual(headingBounds.x);
+  expect(popoverBounds.x + popoverBounds.width).toBeLessThanOrEqual(headingBounds.x + headingBounds.width);
   await rulesToggle.press("Enter");
   await expect(rules).toBeHidden();
   await expect(page.locator("#history-list .history-row")).toHaveCount(0);
