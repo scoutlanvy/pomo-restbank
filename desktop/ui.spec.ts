@@ -121,13 +121,15 @@ test("History explains recording rules without listing pending focus", async ({ 
   });
   const history = page.locator("#history-panel");
   const rules = history.getByText("When focus appears in History");
+  const rulesToggle = history.getByLabel("Recording rules");
   await expect(history.getByText("WIB", { exact: true })).toHaveCount(0);
   await expect(history.getByRole("progressbar")).toHaveCount(0);
   await expect(rules).toBeHidden();
-  await history.getByLabel("Recording rules").click();
+  await expect(rulesToggle.locator("svg circle")).toHaveCount(1);
+  await rulesToggle.click();
   await expect(rules).toBeVisible();
   await expect(history.getByText(/15 seconds or more/)).toContainText("5 minutes");
-  await history.getByLabel("Recording rules").click();
+  await rulesToggle.press("Enter");
   await expect(rules).toBeHidden();
   await expect(page.locator("#history-list .history-row")).toHaveCount(0);
   await page.locator("#delete-subject").click();

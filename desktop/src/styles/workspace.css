@@ -1045,8 +1045,10 @@
   border: 1px solid var(--line);
   border-radius: 7px;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+}
+
+.history-recording-rules summary svg {
+  color: inherit;
 }
 
 .history-recording-rules[open] summary {

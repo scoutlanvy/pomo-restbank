@@ -55,7 +55,7 @@ export function createHistoryView(
               ${icon("history")}
               <h2>History</h2>
               <details class="history-recording-rules">
-                <summary aria-label="Recording rules">i</summary>
+                <summary aria-label="Recording rules">${icon("info")}</summary>
                 <div class="history-recording-rules-content">
                   <strong>When focus appears in History</strong>
                   <p>Focus of 15 seconds or more is saved per subject. When a subject reaches
