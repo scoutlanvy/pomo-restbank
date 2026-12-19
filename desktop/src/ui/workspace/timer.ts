@@ -17,11 +17,15 @@ const primaryAction: Record<Status, string> = {
   alarm: "stop_alarm",
 };
 
-export const formatTime = (n: number) => {
-  n = Math.max(0, Math.floor(n));
-  return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
-    .map((v) => String(v).padStart(2, "0"))
+export const formatTime = (seconds: number, { compact = false } = {}) => {
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutesAndSeconds = [Math.floor(total / 60) % 60, total % 60]
+    .map((value) => String(value).padStart(2, "0"))
     .join(":");
+
+  if (compact) return hours > 0 ? `${hours}:${minutesAndSeconds}` : minutesAndSeconds;
+  return `${String(hours).padStart(2, "0")}:${minutesAndSeconds}`;
 };
 
 function focusProgress(state: State) {
@@ -95,7 +99,7 @@ export function createTimer({
       ? Math.max(0, state.timer.remaining_seconds - elapsed)
       : state.mode === "manual" ? manualSeconds() : state.focus_seconds - progress;
 
-    setText(workspace.querySelector("#countdown"), formatTime(remaining));
+    setText(workspace.querySelector("#countdown"), formatTime(remaining, { compact: true }));
     const ring = workspace.querySelector<SVGCircleElement>(".ring-fill");
     if (ring) {
       const fraction = state.timer

@@ -52,7 +52,7 @@ test("minimal timer stays usable in both themes and narrow window", async ({
 }) => {
   await mock(page);
   await expect.poll(() => page.evaluate(() => (window as any)._native.theme)).toBe("light");
-  await expect(page.locator("#countdown")).toHaveText("00:25:00");
+  await expect(page.locator("#countdown")).toHaveText("25:00");
   await page.screenshot({
     path: join(tmpdir(), "pomo-restbank-ui-light.png"),
     fullPage: true,
@@ -232,7 +232,7 @@ test("timer text stays unselected after dragging or selecting all", async ({ pag
 
   for (const compact of [false, true]) {
     if (compact) await enterCompact(page);
-    await expect(countdown).toHaveText("00:25:00");
+    await expect(countdown).toHaveText("25:00");
     await countdown.scrollIntoViewIfNeeded();
     const bounds = (await countdown.boundingBox())!;
     const y = bounds.y + bounds.height / 2;
@@ -243,7 +243,7 @@ test("timer text stays unselected after dragging or selecting all", async ({ pag
     expect(await selectedText()).toBe("");
 
     await page.keyboard.press("Control+a");
-    expect(await selectedText()).not.toContain("00:25:00");
+    expect(await selectedText()).not.toContain("25:00");
     expect(await selectedText()).not.toContain("Start focus");
     await page.evaluate(() => window.getSelection()?.removeAllRanges());
   }
@@ -452,6 +452,28 @@ const focusTimer = (remaining = 100) => ({
   return_to_choice: false,
 });
 
+test("countdown displays hours only when needed in full and compact views", async ({ page }) => {
+  await mock(page);
+  const countdown = page.locator("#countdown");
+  await expect(countdown).toHaveText("25:00");
+
+  const timer = {
+    ...focusTimer(3600),
+    phase: "manual",
+    total_seconds: 3600,
+    counts_toward_pomodoro: false,
+  };
+  await updateState(page, { mode: "manual", status: "paused", timer });
+  await expect(countdown).toHaveText("1:00:00");
+  await updateState(page, { timer: { ...timer, remaining_seconds: 3599 } });
+  await expect(countdown).toHaveText("59:59");
+
+  await enterCompact(page);
+  await expect(countdown).toHaveText("59:59");
+  await updateState(page, { timer });
+  await expect(countdown).toHaveText("1:00:00");
+});
+
 test("tick preserves keyboard focus and animates the existing ring", async ({
   page,
 }) => {
@@ -496,7 +518,7 @@ test("tick preserves keyboard focus and animates the existing ring", async ({
       .locator(".ring-fill")
       .evaluate((ring) => getComputedStyle(ring).transitionDuration),
   ).toBe("0.45s");
-  await expect(page.locator("#countdown")).toHaveText("00:01:39");
+  await expect(page.locator("#countdown")).toHaveText("01:39");
   // Hold the authoritative remainder while the CSS transition settles.
   await updateState(page, { status: "paused" });
   await expect
@@ -660,7 +682,7 @@ test("manual zero is rejected locally and countdown zero waits for authority", a
     status: "running",
     timer: focusTimer(1),
   });
-  await expect(page.locator("#countdown")).toHaveText("00:00:00", {
+  await expect(page.locator("#countdown")).toHaveText("00:00", {
     timeout: 3000,
   });
   await expect(page.locator("#estimate")).toHaveText("Waiting for server");
