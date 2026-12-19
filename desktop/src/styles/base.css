@@ -59,6 +59,10 @@ body {
   color: var(--text);
   min-width: 360px;
   min-height: 100dvh;
+}
+
+body,
+dialog {
   user-select: none;
 }
 

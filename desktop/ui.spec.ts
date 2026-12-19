@@ -90,6 +90,12 @@ test("Settings exposes shortcuts in a keyboard-accessible tab", async ({ page })
   await expect(panel.locator("dt")).toHaveText(["Pause / Resume", "Stop", "History"]);
   await expect(panel.locator("kbd")).toHaveText(["Space", "S", "H"]);
 
+  const settingsTitle = page.getByRole("heading", { name: "Settings", exact: true });
+  await settingsTitle.dblclick();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+  await panel.getByText("Pause / Resume", { exact: true }).dblclick();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
     await page.setViewportSize({ width: 390, height: 560 });
@@ -535,7 +541,12 @@ test("dialog padding preserves drafts while backdrop and Escape dismiss", async 
 }) => {
   await mock(page);
   await page.locator("#add-subject").click();
-  await page.locator("#new-subject").fill("Draft subject");
+  const subject = page.locator("#new-subject");
+  await subject.fill("Draft subject");
+  await subject.press("Control+a");
+  expect(await subject.evaluate((field: HTMLInputElement) =>
+    field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0),
+  )).toBe("Draft subject");
   const box = (await page.locator("#modal").boundingBox())!;
   await page.mouse.click(box.x + 6, box.y + 6);
   await expect(page.locator("#modal")).toBeVisible();
