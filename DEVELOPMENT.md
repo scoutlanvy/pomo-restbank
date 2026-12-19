@@ -45,7 +45,7 @@ npm test
 
 The **About** version in `npm run dev` follows the highest reachable stable version tag from the active commit with a `-dev` suffix (for example, `1.0.0-dev`). Without a tag, it falls back to the base config version. Restart `npm run dev` after creating a new tag.
 
-Official releases (`npm run release`) require exactly one version tag on `HEAD` without a `-dev` suffix; tracked configuration files are not modified. Release builds use a persistent per-repository Temp cache (`pomo-restbank-release-cache-<hash>`, optionally overridden via `CARGO_TARGET_DIR`). Default output goes to `dist/<tag>/`; an explicit output argument is used verbatim without extra subfolders. Do not run two releases concurrently in the same checkout.
+Official releases (`npm run release`) require exactly one version tag on `HEAD` without a `-dev` suffix; tracked configuration files are not modified. Development, local installer builds, and official releases default to the repository's `target/` directory. Cargo stores each profile in its own subdirectory. Set `CARGO_TARGET_DIR` to use a different location. Default release output goes to `dist/<tag>/`; an explicit output argument is used verbatim without extra subfolders. Do not run two releases concurrently in the same checkout.
 
 Release output contains only:
 - Installer: `Pomo-Restbank-<version>-setup.exe`

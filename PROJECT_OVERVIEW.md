@@ -70,7 +70,7 @@ Rust uses `PlaySoundW` for Windows audio. PCM16 tick samples are scaled 0–400%
 
 ## Isolated desktop development
 
-`npm run dev` (or `npm --prefix desktop run dev`) runs `scripts/dev.mjs`, which launches the local Tauri CLI through Node without shell argument interpolation. A hash of the repository path selects a stable OS-temp development root containing `data/`, `appdata/`, and `target/`. The wrapper sets `LOCALAPPDATA` to its isolated `appdata/` directory, passes an explicit `--data-dir`, and overrides `CARGO_TARGET_DIR` with its project-owned build cache. Data persists across restarts but is disposable if Temp is cleared. The runtime `POMO_RESTBANK_DEV` marker adds `[DEV]` to the native window title only in debug builds.
+`npm run dev` (or `npm --prefix desktop run dev`) runs `scripts/dev.mjs`, which launches the local Tauri CLI through Node without shell argument interpolation. A hash of the repository path selects a stable OS-temp development root containing `data/` and `appdata/`. The wrapper sets `LOCALAPPDATA` to its isolated `appdata/` directory and passes an explicit `--data-dir`. Cargo uses the repository's `target/` unless `CARGO_TARGET_DIR` is set. Data persists across restarts but is disposable if Temp is cleared. The runtime `POMO_RESTBANK_DEV` marker adds `[DEV]` to the native window title only in debug builds.
 
 The dev wrapper passes `desktop/src-tauri/tauri.dev.conf.json` as a CLI configuration overlay, overriding `productName`, `identifier`, and `bundle.icon` with `icons/dev.ico` (a purple variant of the clock icon with a yellow DEV badge). Tauri `beforeDevCommand` and the Playwright web server use `dev:frontend` to start Vite without recursively launching desktop development.
 
@@ -80,7 +80,7 @@ Domain tests cover arithmetic and transitions. Engine tests use temporary SQLite
 
 `scripts/build.mjs` (via `npm run release`) resolves exactly one `vMAJOR.MINOR.PATCH` Git tag on `HEAD` before compilation via `scripts/release-version.mjs` (covered by `node --test scripts/release-version.test.mjs`). A temporary JSON overlay under `CARGO_TARGET_DIR` is passed to Tauri build using `--config`, providing the runtime application and Windows resource/NSIS version without rewriting tracked manifests.
 
-`scripts/release-paths.mjs` resolves a stable repository-specific OS-temp Cargo cache (unless `CARGO_TARGET_DIR` is explicitly set) and the output directory under ignored `dist/<tag>/`. Release packaging produces:
+`scripts/release-paths.mjs` defaults to the repository's `target/` for local installer and release builds, with `CARGO_TARGET_DIR` as an override. The default release output is `dist/<tag>/`. Release packaging produces:
 - `Pomo-Restbank-<version>-setup.exe` (NSIS installer),
 - `Pomo-Restbank-<version>-portable.zip` (uncompressed ZIP containing `pomo-restbank.exe`, `PETUNJUK.md`, and `LICENSE`), and
 - `SHA256SUMS.txt`.
