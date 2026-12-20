@@ -757,6 +757,25 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   padding-top: 20px;
 }
 
+.developer-balance-row,
+.developer-balance-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.developer-balance-row {
+  justify-content: space-between;
+  margin: 16px 0;
+}
+
+#dev-balance-value {
+  display: block;
+  margin-top: 4px;
+  font-size: 24px;
+}
+
 h3 {
   font-size: 13px;
   font-weight: 650;

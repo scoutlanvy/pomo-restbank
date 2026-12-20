@@ -3,6 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 import type { View } from "../ipc-types";
 import { pendingFeedbackMarkup, type Commands } from "./commands";
 import type { Dialog } from "./dialog";
+import { setText } from "./dom";
+import { formatBank } from "./workspace/timer";
 
 type SettingsOptions = {
   dialog: Dialog;
@@ -40,6 +42,16 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
       unavailable,
     );
     content.querySelector<HTMLElement>("#preferences-hint")!.hidden = !unavailable;
+    if (import.meta.env.DEV) {
+      const state = view.snapshot?.state;
+      const devUnavailable = unavailable || view.backend !== "local";
+      setText(content.querySelector("#dev-balance-value"), formatBank(state?.balance_seconds ?? 0));
+      commands.lockControl(content.querySelector<HTMLButtonElement>("#dev-add-balance")!, devUnavailable);
+      commands.lockControl(
+        content.querySelector<HTMLButtonElement>("#dev-reset-balance")!,
+        devUnavailable || !state?.balance_seconds,
+      );
+    }
   }
 
   function syncView() {
@@ -83,6 +95,14 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
       });
     });
     selectTab("settings-timer");
+    if (import.meta.env.DEV) {
+      content.querySelector("#dev-add-balance")!.addEventListener("click", () => {
+        void commands.send({ type: "dev_add_break_balance" });
+      });
+      content.querySelector("#dev-reset-balance")!.addEventListener("click", () => {
+        void commands.send({ type: "dev_reset_break_balance" });
+      });
+    }
 
     const versionLabel = content.querySelector("#application-version")!;
     void applicationVersion.then((version) => {
@@ -253,6 +273,24 @@ function settingsMarkup(view: View, editable: boolean) {
     </div>
     <div id="settings-application" class="settings-panel" role="tabpanel" aria-labelledby="settings-application-tab" hidden>
     ${applicationSettingsMarkup(view)}
+    ${import.meta.env.DEV ? `
+    <section class="settings-section developer-tools" aria-labelledby="developer-tools-heading">
+      <h3 id="developer-tools-heading">Developer tools · DEV only</h3>
+      <p class="muted">Test balance is saved in your local DEV data.</p>
+      <div class="developer-balance-row">
+        <div>
+          <span class="muted">Break balance</span>
+          <strong id="dev-balance-value" aria-live="polite"></strong>
+        </div>
+        <div class="developer-balance-actions">
+          <button id="dev-add-balance" type="button" class="secondary"
+            aria-label="Add 60 minutes of test balance (DEV)">+60m</button>
+          <button id="dev-reset-balance" type="button" class="secondary"
+            aria-label="Reset test balance (DEV)">Reset</button>
+        </div>
+      </div>
+      <p class="hint">Stop the timer to add or reset test balance. Available with the local backend.</p>
+    </section>` : ""}
     <section class="settings-section" aria-label="About">
       <h3>About</h3>
       <p>Pomo Restbank</p>

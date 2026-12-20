@@ -5,7 +5,7 @@ import type { Dialog } from "../dialog";
 import { setMarkup, setText } from "../dom";
 import { icon, subjectLabel } from "../markup";
 import { createSubjects } from "./subjects";
-import { createTimer, formatTime } from "./timer";
+import { createTimer, formatBank } from "./timer";
 import { workspaceMarkup } from "./workspace-markup";
 
 const primaryLabel: Record<Status, string> = {
@@ -93,14 +93,6 @@ export function createWorkspace({
   }
 
   function bindBreakControls() {
-    if (import.meta.env.DEV) {
-      workspace.querySelector("#dev-add-balance")?.addEventListener("click", () => {
-        void commands.send({ type: "dev_add_break_balance" });
-      });
-      workspace.querySelector("#dev-reset-balance")?.addEventListener("click", () => {
-        void commands.send({ type: "dev_reset_break_balance" });
-      });
-    }
     workspace.querySelector("#break-5m")!.addEventListener("click", () => {
       const state = getState();
       const seconds = Math.min(300, state.balance_seconds);
@@ -198,19 +190,6 @@ export function createWorkspace({
     const balance = formatBank(state.balance_seconds);
     setText(workspace.querySelector("#balance-value"), balance);
     setText(workspace.querySelector("#compact-balance"), balance);
-    if (import.meta.env.DEV) {
-      const addBalance = workspace.querySelector<HTMLButtonElement>("#dev-add-balance")!;
-      commands.lockControl(
-        addBalance,
-        !commands.available() || getView().backend !== "local" || state.status !== "idle",
-      );
-      const resetBalance = workspace.querySelector<HTMLButtonElement>("#dev-reset-balance")!;
-      commands.lockControl(
-        resetBalance,
-        !commands.available() || getView().backend !== "local" || state.status !== "idle" ||
-          state.balance_seconds === 0,
-      );
-    }
 
     const quick5m = workspace.querySelector<HTMLButtonElement>("#break-5m")!;
     commands.lockControl(quick5m, unavailable || state.balance_seconds < 300);
@@ -375,13 +354,6 @@ export function createWorkspace({
   }
 
   return { render, acceptSnapshot: timer.acceptSnapshot, updateCountdown: timer.updateCountdown };
-}
-
-function formatBank(seconds: number) {
-  const n = Math.max(0, Math.floor(seconds));
-  if (n % 60 === 0) return `${n / 60} menit`;
-  if (n < 60) return `${n} detik`;
-  return formatTime(n, { compact: true });
 }
 
 function connectionName(view: View) {

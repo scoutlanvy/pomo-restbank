@@ -28,6 +28,13 @@ export const formatTime = (seconds: number, { compact = false } = {}) => {
   return `${String(hours).padStart(2, "0")}:${minutesAndSeconds}`;
 };
 
+export function formatBank(seconds: number) {
+  const n = Math.max(0, Math.floor(seconds));
+  if (n % 60 === 0) return `${n / 60} menit`;
+  if (n < 60) return `${n} detik`;
+  return formatTime(n, { compact: true });
+}
+
 function focusProgress(state: State) {
   const timer = state.timer?.phase === "focus" ? state.timer : state.timer?.suspended_focus;
   if (timer && timer.remaining_seconds > 0) return state.focus_seconds - timer.remaining_seconds;

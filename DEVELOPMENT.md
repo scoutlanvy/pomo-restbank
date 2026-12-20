@@ -17,7 +17,7 @@ To stop: choose **Quit** from the system tray or Settings, then press `Ctrl+C` i
 
 ## Main Commands
 
-In local DEV mode, the Break bank `+60m` button adds one hour of test credit while the timer is idle. Open Custom afterward to test the Hours field. The adjacent `Reset` button clears the break balance while idle. Test credit persists in the isolated development database. Restart `npm run dev` after backend changes. Production builds omit these controls.
+In local DEV mode, open Settings → Application → Developer tools. The `+60m` button adds one hour of test credit while the timer is idle, and `Reset` clears the break balance. The displayed balance updates after each command. Close Settings and open Custom to test the Hours field. Test credit persists in the isolated development database. Restart `npm run dev` after backend changes. Production builds omit these controls.
 
 Run from the repository root:
 

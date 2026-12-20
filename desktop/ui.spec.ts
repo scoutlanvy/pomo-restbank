@@ -617,15 +617,22 @@ test("settings controls follow latest state without losing draft preferences", a
 
 test("DEV balance control submits credit only for an idle local timer", async ({ page }) => {
   await mock(page, { backend: "local" });
+  await expect(page.locator(".bank-bar #dev-add-balance")).toHaveCount(0);
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("tab", { name: "Application", exact: true }).click();
   const addBalance = page.getByRole("button", { name: "Add 60 minutes of test balance (DEV)" });
   await addBalance.click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "dev_add_break_balance",
   });
   await updateState(page, { balance_seconds: 3898 });
+  await expect(page.locator("#dev-balance-value")).toHaveText("1:04:58");
+  await page.keyboard.press("Escape");
   await page.locator("#break-choose").click();
   await expect(page.locator("#break-hours")).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("tab", { name: "Application", exact: true }).click();
   const resetBalance = page.getByRole("button", { name: "Reset test balance (DEV)" });
   await resetBalance.click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
@@ -633,6 +640,7 @@ test("DEV balance control submits credit only for an idle local timer", async ({
   });
   await updateState(page, { balance_seconds: 0 });
   await expect(resetBalance).toBeDisabled();
+  await expect(page.locator("#dev-balance-value")).toHaveText("0 menit");
   await expect(page.locator("#balance-value")).toHaveText("0 menit");
   await updateState(page, { balance_seconds: 300 });
   await updateState(page, { status: "running" });
