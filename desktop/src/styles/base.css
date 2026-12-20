@@ -902,6 +902,10 @@ output {
   gap: 12px;
 }
 
+.break-form .form-grid > label:only-child {
+  grid-column: 1 / -1;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;

@@ -110,6 +110,7 @@ export function createWorkspace({
 
   function chooseBreak() {
     const balance = getState().balance_seconds;
+    const showHours = balance >= 3600;
     const defaultMinutes = Math.min(5, Math.floor(balance / 60));
     dialog.open("Choose your break", `
       <div class="break-balance-pill">
@@ -118,10 +119,11 @@ export function createWorkspace({
       </div>
       <form id="break-form" class="break-form">
         <div class="form-grid">
-          <label>
+          ${showHours ? `<label>
             Hours
-            <input id="break-hours" inputmode="numeric" type="number" min="0" max="99" value="0" required>
-          </label>
+            <input id="break-hours" inputmode="numeric" type="number" min="0"
+                   max="${Math.min(99, Math.floor(balance / 3600))}" value="0" required>
+          </label>` : ""}
           <label>
             Minutes
             <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59"
@@ -143,7 +145,7 @@ export function createWorkspace({
     form.querySelector("#cancel-break")!.addEventListener("click", () => dialog.close());
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const hours = form.querySelector<HTMLInputElement>("#break-hours")!.value;
+      const hours = form.querySelector<HTMLInputElement>("#break-hours")?.value ?? "0";
       const minutes = form.querySelector<HTMLInputElement>("#break-minutes")!.value;
       const total = Number(hours) * 3600 + Number(minutes) * 60;
       if (total < 1 || total > balance) {

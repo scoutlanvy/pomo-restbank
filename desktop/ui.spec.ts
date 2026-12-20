@@ -1474,6 +1474,8 @@ for (const [seconds, label] of [
   [40, "40 detik"],
   [220, "03:40"],
   [300, "5 menit"],
+  [3599, "59:59"],
+  [3600, "60 menit"],
   [3900, "65 menit"],
   [3942, "1:05:42"],
 ] as const) {
@@ -1487,6 +1489,18 @@ for (const [seconds, label] of [
     if (seconds >= 60) {
       await page.locator("#break-choose").click();
       await expect(page.locator(".break-balance-pill strong")).toHaveText(label);
+      await expect(page.locator("#break-hours")).toHaveCount(seconds >= 3600 ? 1 : 0);
+      await page.locator("#break-minutes").fill("1");
+      if (seconds >= 3600) {
+        await page.locator("#break-hours").fill("1");
+        await page.locator("#break-minutes").fill("0");
+      }
+      await page.getByRole("button", { name: "Start break", exact: true }).click();
+      expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
+        type: "start_break",
+        seconds: seconds >= 3600 ? 3600 : 60,
+      });
+      await page.locator("#break-choose").click();
       await page.getByRole("button", { name: "Cancel", exact: true }).click();
     }
     if (seconds > 0) {
