@@ -111,7 +111,6 @@ export function createWorkspace({
   function chooseBreak() {
     const balance = getState().balance_seconds;
     const defaultMinutes = Math.min(5, Math.floor(balance / 60));
-    const defaultSeconds = balance < 60 ? balance : 0;
     dialog.open("Choose your break", `
       <div class="break-balance-pill">
         <span>Available balance:</span>
@@ -128,11 +127,6 @@ export function createWorkspace({
             <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59"
                    value="${defaultMinutes}" required>
           </label>
-          <label>
-            Seconds
-            <input id="break-seconds" inputmode="numeric" type="number" min="0" max="59"
-                   value="${defaultSeconds}" required>
-          </label>
         </div>
         <div class="dialog-actions">
           <button class="secondary" type="button" id="cancel-break">Cancel</button>
@@ -141,9 +135,7 @@ export function createWorkspace({
       </form>
     `);
     const form = dialog.content.querySelector("#break-form")!;
-    const focusInput = form.querySelector<HTMLInputElement>(
-      balance < 60 ? "#break-seconds" : "#break-minutes",
-    )!;
+    const focusInput = form.querySelector<HTMLInputElement>("#break-minutes")!;
     const currentValue = focusInput.value;
     focusInput.focus();
     focusInput.value = "";
@@ -153,8 +145,7 @@ export function createWorkspace({
       event.preventDefault();
       const hours = form.querySelector<HTMLInputElement>("#break-hours")!.value;
       const minutes = form.querySelector<HTMLInputElement>("#break-minutes")!.value;
-      const seconds = form.querySelector<HTMLInputElement>("#break-seconds")!.value;
-      const total = Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+      const total = Number(hours) * 3600 + Number(minutes) * 60;
       if (total < 1 || total > balance) {
         dialog.setError("Choose a positive duration within your balance.");
         return;
@@ -207,7 +198,7 @@ export function createWorkspace({
 
     const choose = workspace.querySelector<HTMLButtonElement>("#break-choose")!;
     setText(choose, "Custom");
-    commands.lockControl(choose, unavailable);
+    commands.lockControl(choose, unavailable || state.balance_seconds < 60);
   }
 
   function render(historyVisible: boolean) {

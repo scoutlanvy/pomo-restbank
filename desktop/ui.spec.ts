@@ -619,17 +619,17 @@ test("local validation survives updates and clears when corrected", async ({
   page,
 }) => {
   await mock(page);
-  await page.locator("#balance-toggle").click();
   await page.locator("#break-choose").click();
+  await expect(page.getByRole("spinbutton", { name: "Seconds" })).toHaveCount(0);
   await page.locator("#break-minutes").fill("6");
-  await page.locator("#break-form button").click();
+  await page.getByRole("button", { name: "Start break" }).click();
   await page.evaluate(() => (window as any)._update({}));
   await expect(page.locator("#dialog-error")).toHaveText(
     "Choose a positive duration within your balance.",
   );
   await page.locator("#break-minutes").fill("2");
   await expect(page.locator("#dialog-error")).toBeEmpty();
-  await page.locator("#break-form button").click();
+  await page.getByRole("button", { name: "Start break" }).click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "start_break",
     seconds: 120,
