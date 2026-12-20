@@ -9,7 +9,7 @@ Aplikasi timer Pomodoro & belajar native untuk Windows yang dibangun dengan **Ta
 ## Fitur Utama
 
 - **Pomodoro & Break Bank** — Selesaikan target fokus 25 menit untuk mendapatkan saldo istirahat 5, 5, 5, lalu 15 menit. Gunakan 5 menit, seluruh saldo, atau durasi kustom kapan saja; melewati break (*Skip & bank rest*) mengembalikan sisa waktu ke saldo.
-- **Timer Manual** — Hitung mundur kustom (`00:00:01`–`99:59:59`) dengan opsi apakah sesi manual ikut dihitung ke progres Pomodoro.
+- **Timer Manual** — Atur hitung mundur dalam jam dan menit (1 menit hingga 99 jam 59 menit) dengan opsi untuk menghitung sesi manual ke progres Pomodoro.
 - **Subjek & Riwayat** — Kelompokkan sesi berdasarkan subjek, pantau progres gabungan atau per subjek, dan lihat riwayat sesi terakhir.
 - **Tampilan Penuh & Compact** — Beralih mudah antara tampilan penuh dan jendela ringkas (*compact*), lengkap dengan tema terang dan gelap.
 - **100% Lokal & Offline** — Langsung siap pakai dengan database SQLite bawaan tanpa server terpisah, akun, atau port jaringan.

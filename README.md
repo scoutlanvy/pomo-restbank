@@ -9,7 +9,7 @@ A native Windows Pomodoro & study timer built with **Tauri 2**, **Rust**, and **
 ## Features
 
 - **Pomodoro & Break Bank** — Complete 25-minute focus targets to earn 5, 5, 5, then 15 minutes of break credit. Use 5m, all balance, or a custom duration anytime; skipping a break returns unused time to your bank.
-- **Manual Timer** — Run custom countdowns (`00:00:01`–`99:59:59`) with an optional switch to count completed or stopped sessions toward your Pomodoro progress.
+- **Manual Timer** — Set a countdown in hours and minutes (1 minute to 99 hours 59 minutes) with an optional switch to count completed or stopped sessions toward your Pomodoro progress.
 - **Subjects & History** — Organize focus sessions by subject, track per-subject or shared progress, and review your recent session history.
 - **Full & Compact Views** — Switch seamlessly between the full desktop layout and a compact always-focused timer window, in both light and dark themes.
 - **100% Local & Offline** — Runs out of the box with built-in SQLite storage; no separate server, account, or network port required.

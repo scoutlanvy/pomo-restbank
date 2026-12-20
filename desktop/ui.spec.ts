@@ -258,23 +258,22 @@ test("manual input commits valid values, restores invalid values and sends total
     w._view.snapshot.state.mode = "manual";
     return w._update({});
   });
+  const hours = page.getByRole("textbox", { name: "Hours", exact: true });
   const minutes = page.getByRole("textbox", { name: "Minutes", exact: true });
+  await expect(page.getByRole("textbox", { name: "Seconds", exact: true })).toHaveCount(0);
+  await hours.fill("01");
   await minutes.click();
   await minutes.press("Control+a");
   await minutes.pressSequentially("12");
   await expect(minutes).toHaveValue("12");
   await minutes.press("Enter");
-  await page.getByRole("textbox", { name: "Seconds", exact: true }).fill("99");
-  await page
-    .getByRole("textbox", { name: "Seconds", exact: true })
-    .press("Enter");
-  await expect(
-    page.getByRole("textbox", { name: "Seconds", exact: true }),
-  ).toHaveValue("00");
+  await minutes.fill("99");
+  await minutes.press("Enter");
+  await expect(minutes).toHaveValue("12");
   await page.getByRole("button", { name: "Start timer" }).click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "start",
-    seconds: 720,
+    seconds: 4320,
   });
 });
 test("disconnected client disables commands while keeping connection settings available", async ({

@@ -47,7 +47,7 @@ type TimerOptions = {
 export function createTimer({
   workspace, getView, commands, dialogOpen, showError,
 }: TimerOptions) {
-  const manual = [0, 0, 0];
+  const manual = [0, 0];
   let snapshotArrived = performance.now();
   let lastSnapshotKey = "";
   let spaceHeld = false;
@@ -83,7 +83,7 @@ export function createTimer({
   }
 
   function manualSeconds() {
-    return manual[0] * 3600 + manual[1] * 60 + manual[2];
+    return manual[0] * 3600 + manual[1] * 60;
   }
 
   function updateCountdown() {
@@ -152,10 +152,9 @@ export function createTimer({
   }
 
   function setManualSeconds(total: number) {
-    const clamped = Math.max(0, Math.min(99 * 3600 + 59 * 60 + 59, Math.floor(total)));
-    manual[0] = Math.floor(clamped / 3600);
-    manual[1] = Math.floor(clamped / 60) % 60;
-    manual[2] = clamped % 60;
+    const minutes = Math.max(0, Math.min(99 * 60 + 59, Math.floor(total / 60)));
+    manual[0] = Math.floor(minutes / 60);
+    manual[1] = minutes % 60;
     for (let index = 0; index < manual.length; index++) {
       const input = workspace.querySelector<HTMLInputElement>(`#duration-${index}`);
       if (input) input.value = String(manual[index]).padStart(2, "0");
@@ -235,7 +234,7 @@ export function createTimer({
     if (
       state.status === "idle" && state.mode === "manual" && manual.every((value) => value === 0)
     ) {
-      showError("Enter a duration from 00:00:01 to 99:59:59.");
+      showError("Enter a duration of at least 1 minute.");
       return;
     }
     void commands.send(state.status === "idle"

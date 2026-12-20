@@ -4,7 +4,7 @@ export function workspaceMarkup(
   manual: readonly number[],
   pendingFeedback: string,
 ) {
-  const durationFields = ["Hours", "Minutes", "Seconds"]
+  const durationFields = ["Hours", "Minutes"]
     .map((name, i) => {
       const value = String(manual[i]).padStart(2, "0");
       return `<label class="duration-tile">
