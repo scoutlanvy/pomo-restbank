@@ -132,6 +132,8 @@ pub enum Command {
     #[cfg(debug_assertions)]
     DevAddBreakBalance,
     #[cfg(debug_assertions)]
+    DevAddFiveMinutes,
+    #[cfg(debug_assertions)]
     DevResetBreakBalance,
 }
 
@@ -560,6 +562,11 @@ impl State {
             Command::DevAddBreakBalance => {
                 self.require_idle()?;
                 self.balance_seconds = self.balance_seconds.saturating_add(3600);
+            }
+            #[cfg(debug_assertions)]
+            Command::DevAddFiveMinutes => {
+                self.require_idle()?;
+                self.balance_seconds = self.balance_seconds.saturating_add(300);
             }
             #[cfg(debug_assertions)]
             Command::DevResetBreakBalance => {

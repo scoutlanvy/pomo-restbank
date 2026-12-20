@@ -621,6 +621,11 @@ test("DEV balance control submits credit only for an idle local timer", async ({
   await page.getByRole("button", { name: "Open settings" }).click();
   await page.getByRole("tab", { name: "Application", exact: true }).click();
   const addBalance = page.getByRole("button", { name: "Add 60 minutes of test balance (DEV)" });
+  const addFive = page.getByRole("button", { name: "Add 5 minutes of test balance (DEV)" });
+  await addFive.click();
+  expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
+    type: "dev_add_five_minutes",
+  });
   await addBalance.click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "dev_add_break_balance",
@@ -645,6 +650,7 @@ test("DEV balance control submits credit only for an idle local timer", async ({
   await updateState(page, { balance_seconds: 300 });
   await updateState(page, { status: "running" });
   await expect(addBalance).toBeDisabled();
+  await expect(addFive).toBeDisabled();
   await expect(resetBalance).toBeDisabled();
   await updateState(page, { status: "idle" });
   await page.evaluate(() => (window as any)._update({ backend: "server" }));

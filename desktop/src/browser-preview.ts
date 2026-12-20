@@ -36,8 +36,9 @@ export function installBrowserPreview() {
   function command(command: Command) {
     switch (command.type) {
       case "dev_add_break_balance":
+      case "dev_add_five_minutes":
         if (state.status !== "idle") throw new Error("Stop the timer before adding test balance.");
-        state.balance_seconds += 3600;
+        state.balance_seconds += command.type === "dev_add_five_minutes" ? 300 : 3600;
         break;
       case "dev_reset_break_balance":
         if (state.status !== "idle") throw new Error("Stop the timer before resetting test balance.");

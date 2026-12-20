@@ -14,6 +14,8 @@ fn development_balance_adds_an_hour_only_while_idle() {
     state.apply(&Command::Reset, NOW).unwrap();
     state.apply(&Command::DevResetBreakBalance, NOW).unwrap();
     assert_eq!(state.balance_seconds, 0);
+    state.apply(&Command::DevAddFiveMinutes, NOW).unwrap();
+    assert_eq!(state.balance_seconds, 300);
     state.validate().unwrap();
 }
 

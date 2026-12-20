@@ -815,7 +815,8 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   padding: 9px 16px;
 }
 
-#dev-add-balance {
+#dev-add-balance,
+#dev-add-five-minutes {
   color: var(--accent);
   background: var(--accent-soft);
   border-color: var(--accent-line);

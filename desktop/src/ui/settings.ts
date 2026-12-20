@@ -47,6 +47,7 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
       const devUnavailable = unavailable || view.backend !== "local";
       setText(content.querySelector("#dev-balance-value"), formatBank(state?.balance_seconds ?? 0));
       commands.lockControl(content.querySelector<HTMLButtonElement>("#dev-add-balance")!, devUnavailable);
+      commands.lockControl(content.querySelector<HTMLButtonElement>("#dev-add-five-minutes")!, devUnavailable);
       commands.lockControl(
         content.querySelector<HTMLButtonElement>("#dev-reset-balance")!,
         devUnavailable || !state?.balance_seconds,
@@ -98,6 +99,9 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
     if (import.meta.env.DEV) {
       content.querySelector("#dev-add-balance")!.addEventListener("click", () => {
         void commands.send({ type: "dev_add_break_balance" });
+      });
+      content.querySelector("#dev-add-five-minutes")!.addEventListener("click", () => {
+        void commands.send({ type: "dev_add_five_minutes" });
       });
       content.querySelector("#dev-reset-balance")!.addEventListener("click", () => {
         void commands.send({ type: "dev_reset_break_balance" });
@@ -286,6 +290,8 @@ function settingsMarkup(view: View, editable: boolean) {
           <strong id="dev-balance-value" aria-live="polite"></strong>
         </div>
         <div class="developer-balance-actions">
+          <button id="dev-add-five-minutes" type="button" class="secondary"
+            aria-label="Add 5 minutes of test balance (DEV)">+5m</button>
           <button id="dev-add-balance" type="button" class="secondary"
             aria-label="Add 60 minutes of test balance (DEV)">+60m</button>
           <button id="dev-reset-balance" type="button" class="secondary"

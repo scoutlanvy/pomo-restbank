@@ -78,7 +78,7 @@ async fn send_command(
     #[cfg(debug_assertions)]
     if matches!(
         &command,
-        Command::DevAddBreakBalance | Command::DevResetBreakBalance
+        Command::DevAddBreakBalance | Command::DevAddFiveMinutes | Command::DevResetBreakBalance
     )
         && (std::env::var("POMO_RESTBANK_DEV").as_deref() != Ok("1")
             || inner.view.backend != Backend::Local)
