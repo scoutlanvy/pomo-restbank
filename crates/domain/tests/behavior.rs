@@ -1,5 +1,17 @@
 use restbank_domain::*;
 const NOW: &str = "2026-11-07T10:00:00+00:00";
+#[cfg(debug_assertions)]
+#[test]
+fn development_balance_adds_an_hour_only_while_idle() {
+    let mut state = State::new(false);
+    state.balance_seconds = 298;
+    state.apply(&Command::DevAddBreakBalance, NOW).unwrap();
+    assert_eq!(state.balance_seconds, 3898);
+    state.apply(&Command::Start { seconds: 0 }, NOW).unwrap();
+    assert!(state.apply(&Command::DevAddBreakBalance, NOW).is_err());
+    assert_eq!(state.balance_seconds, 3898);
+}
+
 fn run(s: &mut State, seconds: u32) -> Vec<Session> {
     (0..seconds).flat_map(|_| s.tick(NOW)).collect()
 }

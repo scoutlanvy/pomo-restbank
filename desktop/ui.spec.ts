@@ -615,6 +615,24 @@ test("settings controls follow latest state without losing draft preferences", a
   ).toMatchObject({ type: "save_settings", tick_volume: 250 });
 });
 
+test("DEV balance control submits credit only for an idle local timer", async ({ page }) => {
+  await mock(page, { backend: "local" });
+  const addBalance = page.getByRole("button", { name: "Add 60 minutes of test balance (DEV)" });
+  await addBalance.click();
+  expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
+    type: "dev_add_break_balance",
+  });
+  await updateState(page, { balance_seconds: 3898 });
+  await page.locator("#break-choose").click();
+  await expect(page.locator("#break-hours")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await updateState(page, { status: "running" });
+  await expect(addBalance).toBeDisabled();
+  await updateState(page, { status: "idle" });
+  await page.evaluate(() => (window as any)._update({ backend: "server" }));
+  await expect(addBalance).toBeDisabled();
+});
+
 test("local validation survives updates and clears when corrected", async ({
   page,
 }) => {

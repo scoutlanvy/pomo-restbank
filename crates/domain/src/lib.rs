@@ -129,6 +129,8 @@ pub enum Command {
         name: String,
     },
     RetryStorage,
+    #[cfg(debug_assertions)]
+    DevAddBreakBalance,
 }
 
 impl State {
@@ -551,6 +553,11 @@ impl State {
                 self.subjects.retain(|s| s != name);
                 self.pending_focus.remove(name);
                 self.subject = "Umum".into();
+            }
+            #[cfg(debug_assertions)]
+            Command::DevAddBreakBalance => {
+                self.require_idle()?;
+                self.balance_seconds = self.balance_seconds.saturating_add(3600);
             }
             Command::RetryStorage => return Err("Storage retry is handled by the server.".into()),
         }

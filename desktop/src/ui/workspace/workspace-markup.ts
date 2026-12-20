@@ -117,6 +117,8 @@ export function workspaceMarkup(
       </div>
       <div id="bank-actions-slot">
         <div class="break-actions">
+          ${import.meta.env.DEV ? `<button id="dev-add-balance" class="bank-pill"
+            title="Add 60 minutes of test balance (DEV only)" aria-label="Add 60 minutes of test balance (DEV)">+60m</button>` : ""}
           <button id="break-5m" class="bank-pill">5m</button>
           <button id="break-all" class="bank-pill bank-pill-primary">Use all</button>
           <button id="break-choose" class="bank-pill">Custom</button>

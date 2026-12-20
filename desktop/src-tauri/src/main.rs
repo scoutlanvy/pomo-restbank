@@ -75,6 +75,13 @@ async fn send_command(
         return Err("Application is closing.".into());
     }
     let mut inner = client.inner.lock().await;
+    #[cfg(debug_assertions)]
+    if matches!(&command, Command::DevAddBreakBalance)
+        && (std::env::var("POMO_RESTBANK_DEV").as_deref() != Ok("1")
+            || inner.view.backend != Backend::Local)
+    {
+        return Err("Test balance is only available in local development mode.".into());
+    }
     if inner.pending.is_some() {
         return Err("A command is pending. Wait for its result or press Retry.".into());
     }
