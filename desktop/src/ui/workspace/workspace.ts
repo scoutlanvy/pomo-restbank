@@ -114,7 +114,7 @@ export function createWorkspace({
     dialog.open("Choose your break", `
       <div class="break-balance-pill">
         <span>Available balance:</span>
-        <strong>${formatTime(balance, { compact: true })}</strong>
+        <strong>${formatBank(balance)}</strong>
       </div>
       <form id="break-form" class="break-form">
         <div class="form-grid">
@@ -356,8 +356,9 @@ export function createWorkspace({
 
 function formatBank(seconds: number) {
   const n = Math.max(0, Math.floor(seconds));
-  if (n >= 3600) return `${Math.floor(n / 3600)}h ${Math.floor(n / 60) % 60}m`;
-  return `${Math.floor(n / 60)}m ${String(n % 60).padStart(2, "0")}s`;
+  if (n % 60 === 0) return `${n / 60} menit`;
+  if (n < 60) return `${n} detik`;
+  return formatTime(n, { compact: true });
 }
 
 function connectionName(view: View) {

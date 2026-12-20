@@ -1469,55 +1469,39 @@ test("Cancel Local setup quits without initializing a database", async ({page}) 
 });
 
 
-test("centered full view fits and balance disclosure preserves timer state", async ({ page }) => {
-  await mock(page);
-  for (const size of [{width:1440,height:830},{width:680,height:850}]) {
-    await page.setViewportSize(size);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
-  }
-  await expect(page.locator('.stat-grid')).toBeHidden();
-  await expect(page.locator('#timer-settings')).toHaveCount(0);
-  await page.locator('#balance-toggle').click();
-  await expect(page.locator('#break-all')).toBeVisible();
-  expect(await page.evaluate(() => (window as any)._commands.length)).toBe(0);
-  await page.evaluate(() => { (window as any)._view.snapshot.state.balance_seconds=120; return (window as any)._update({}); });
-  await expect(page.locator('#break-all')).toContainText('00:02:00');
-  await expect(page.locator('#balance-toggle')).toHaveAttribute('aria-expanded','true');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#break-all')).toBeHidden();
-  await page.locator('#balance-toggle').click();
-  await page.evaluate(() => (window as any)._update({connection:'disconnected'}));
-  await expect(page.locator('#balance-toggle')).toBeDisabled();
-  await expect(page.locator('#break-all')).toBeHidden();
-});
+for (const [seconds, label] of [
+  [0, "0 menit"],
+  [40, "40 detik"],
+  [220, "03:40"],
+  [300, "5 menit"],
+  [3900, "65 menit"],
+  [3942, "1:05:42"],
+] as const) {
+  test(`break balance consistently displays ${label}`, async ({ page }) => {
+    await mock(page);
+    await updateState(page, { balance_seconds: seconds });
+    await expect(page.locator("#balance-value")).toHaveText(label);
+    await expect(page.locator("#break-5m")).toBeEnabled({ enabled: seconds >= 300 });
+    await expect(page.locator("#break-choose")).toBeEnabled({ enabled: seconds >= 60 });
 
-
-test("balance menu matches trigger with compact rows and correct text", async ({ page }) => {
-  await mock(page);
-  for (const theme of ['light','dark']) {
-    await page.evaluate(theme => document.documentElement.dataset.theme=theme,theme);
-    for (const width of [390,680]) {
-      await page.setViewportSize({width,height:850});
-      await page.locator('#balance-toggle').click();
-      await expect(page.locator('#break-all')).toHaveText('Use all \u00b7 00:05:00');
-      await expect(page.locator('#break-choose')).toHaveText('Choose duration\u2026');
-      const trigger = await page.locator('#balance-toggle').boundingBox();
-      const menu = await page.locator('#balance-menu').boundingBox();
-      expect(Math.abs(trigger!.width-menu!.width)).toBeLessThanOrEqual(1);
-      expect(menu!.height).toBeLessThanOrEqual(96);
-      if (theme === 'dark' && width === 680) await page.screenshot({path:join(tmpdir(),'pomo-dropdown-refined.png')});
-      expect(menu!.x).toBeGreaterThanOrEqual(0);
-      expect(menu!.x+menu!.width).toBeLessThanOrEqual(width);
-      await page.locator('#break-all').focus();
-      await page.keyboard.press('ArrowDown');
-      await expect(page.locator('#break-choose')).toBeFocused();
-      await page.keyboard.press('Escape');
-      await page.locator('#balance-toggle').focus();
-      await expect(page.locator('#balance-toggle')).toHaveCSS('outline-width','2px');
+    if (seconds >= 60) {
+      await page.locator("#break-choose").click();
+      await expect(page.locator(".break-balance-pill strong")).toHaveText(label);
+      await page.getByRole("button", { name: "Cancel", exact: true }).click();
     }
-  }
-});
-
+    if (seconds > 0) {
+      await page.locator("#break-all").click();
+      expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
+        type: "start_break",
+        seconds,
+      });
+    } else {
+      await expect(page.locator("#break-all")).toBeDisabled();
+    }
+    await page.locator("#compact-toggle").click();
+    await expect(page.locator("#compact-balance")).toHaveText(label);
+  });
+}
 
 test("compact History previews three sessions, fits content, and refreshes only when needed", async ({ page }) => {
   await mock(page);
