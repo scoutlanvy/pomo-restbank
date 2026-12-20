@@ -452,7 +452,7 @@ dialog::backdrop {
 }
 
 .settings-tabs [aria-selected="true"] {
-  background: var(--panel);
+  background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
   box-shadow: 0 1px 4px #0000000d;
@@ -478,6 +478,14 @@ dialog:has(.settings-tabs) .dialog-heading {
 
 .settings-panel .settings-section {
   margin-top: 0;
+}
+
+dialog:has(.settings-tabs) {
+  width: 560px;
+}
+
+#settings-application > .settings-section + .settings-section {
+  margin-top: 24px;
 }
 
 .settings-shortcuts {
@@ -757,6 +765,14 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   padding-top: 20px;
 }
 
+.settings-panel .developer-tools {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+}
+
+.developer-tools-heading,
 .developer-balance-row,
 .developer-balance-actions {
   display: flex;
@@ -765,15 +781,60 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   flex-wrap: wrap;
 }
 
+.developer-tools-heading {
+  justify-content: space-between;
+}
+
+.developer-tools-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.developer-tools-badge {
+  padding: 4px 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .developer-balance-row {
   justify-content: space-between;
-  margin: 16px 0;
+  margin: 24px 0;
+}
+
+.developer-balance-actions {
+  gap: 8px;
+}
+
+.developer-balance-actions button {
+  min-width: 80px;
+  min-height: 40px;
+  padding: 9px 16px;
+}
+
+#dev-add-balance {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+#dev-reset-balance {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 7%, var(--field));
+  border-color: color-mix(in srgb, var(--danger) 20%, var(--line));
+}
+
+.settings-panel .developer-tools > .hint {
+  margin-bottom: 0;
 }
 
 #dev-balance-value {
   display: block;
   margin-top: 4px;
-  font-size: 24px;
+  font-size: 28px;
 }
 
 h3 {

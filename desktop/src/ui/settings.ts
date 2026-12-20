@@ -275,7 +275,10 @@ function settingsMarkup(view: View, editable: boolean) {
     ${applicationSettingsMarkup(view)}
     ${import.meta.env.DEV ? `
     <section class="settings-section developer-tools" aria-labelledby="developer-tools-heading">
-      <h3 id="developer-tools-heading">Developer tools · DEV only</h3>
+      <div class="developer-tools-heading">
+        <h3 id="developer-tools-heading">Developer tools</h3>
+        <span class="developer-tools-badge">DEV only</span>
+      </div>
       <p class="muted">Test balance is saved in your local DEV data.</p>
       <div class="developer-balance-row">
         <div>
