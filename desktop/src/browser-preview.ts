@@ -39,6 +39,10 @@ export function installBrowserPreview() {
         if (state.status !== "idle") throw new Error("Stop the timer before adding test balance.");
         state.balance_seconds += 3600;
         break;
+      case "dev_reset_break_balance":
+        if (state.status !== "idle") throw new Error("Stop the timer before resetting test balance.");
+        state.balance_seconds = 0;
+        break;
       case "select":
         if (command.mode === "manual" || command.mode === "pomodoro") state.mode = command.mode;
         if (typeof command.subject === "string") state.subject = command.subject;

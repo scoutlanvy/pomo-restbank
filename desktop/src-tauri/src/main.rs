@@ -76,7 +76,10 @@ async fn send_command(
     }
     let mut inner = client.inner.lock().await;
     #[cfg(debug_assertions)]
-    if matches!(&command, Command::DevAddBreakBalance)
+    if matches!(
+        &command,
+        Command::DevAddBreakBalance | Command::DevResetBreakBalance
+    )
         && (std::env::var("POMO_RESTBANK_DEV").as_deref() != Ok("1")
             || inner.view.backend != Backend::Local)
     {

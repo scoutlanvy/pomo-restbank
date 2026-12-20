@@ -97,6 +97,9 @@ export function createWorkspace({
       workspace.querySelector("#dev-add-balance")?.addEventListener("click", () => {
         void commands.send({ type: "dev_add_break_balance" });
       });
+      workspace.querySelector("#dev-reset-balance")?.addEventListener("click", () => {
+        void commands.send({ type: "dev_reset_break_balance" });
+      });
     }
     workspace.querySelector("#break-5m")!.addEventListener("click", () => {
       const state = getState();
@@ -200,6 +203,12 @@ export function createWorkspace({
       commands.lockControl(
         addBalance,
         !commands.available() || getView().backend !== "local" || state.status !== "idle",
+      );
+      const resetBalance = workspace.querySelector<HTMLButtonElement>("#dev-reset-balance")!;
+      commands.lockControl(
+        resetBalance,
+        !commands.available() || getView().backend !== "local" || state.status !== "idle" ||
+          state.balance_seconds === 0,
       );
     }
 

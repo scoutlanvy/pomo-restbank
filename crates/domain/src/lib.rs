@@ -131,6 +131,8 @@ pub enum Command {
     RetryStorage,
     #[cfg(debug_assertions)]
     DevAddBreakBalance,
+    #[cfg(debug_assertions)]
+    DevResetBreakBalance,
 }
 
 impl State {
@@ -558,6 +560,11 @@ impl State {
             Command::DevAddBreakBalance => {
                 self.require_idle()?;
                 self.balance_seconds = self.balance_seconds.saturating_add(3600);
+            }
+            #[cfg(debug_assertions)]
+            Command::DevResetBreakBalance => {
+                self.require_idle()?;
+                self.balance_seconds = 0;
             }
             Command::RetryStorage => return Err("Storage retry is handled by the server.".into()),
         }

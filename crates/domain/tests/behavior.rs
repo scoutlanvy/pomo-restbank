@@ -9,7 +9,12 @@ fn development_balance_adds_an_hour_only_while_idle() {
     assert_eq!(state.balance_seconds, 3898);
     state.apply(&Command::Start { seconds: 0 }, NOW).unwrap();
     assert!(state.apply(&Command::DevAddBreakBalance, NOW).is_err());
+    assert!(state.apply(&Command::DevResetBreakBalance, NOW).is_err());
     assert_eq!(state.balance_seconds, 3898);
+    state.apply(&Command::Reset, NOW).unwrap();
+    state.apply(&Command::DevResetBreakBalance, NOW).unwrap();
+    assert_eq!(state.balance_seconds, 0);
+    state.validate().unwrap();
 }
 
 fn run(s: &mut State, seconds: u32) -> Vec<Session> {

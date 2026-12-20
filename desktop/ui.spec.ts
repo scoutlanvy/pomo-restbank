@@ -626,11 +626,22 @@ test("DEV balance control submits credit only for an idle local timer", async ({
   await page.locator("#break-choose").click();
   await expect(page.locator("#break-hours")).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  const resetBalance = page.getByRole("button", { name: "Reset test balance (DEV)" });
+  await resetBalance.click();
+  expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
+    type: "dev_reset_break_balance",
+  });
+  await updateState(page, { balance_seconds: 0 });
+  await expect(resetBalance).toBeDisabled();
+  await expect(page.locator("#balance-value")).toHaveText("0 menit");
+  await updateState(page, { balance_seconds: 300 });
   await updateState(page, { status: "running" });
   await expect(addBalance).toBeDisabled();
+  await expect(resetBalance).toBeDisabled();
   await updateState(page, { status: "idle" });
   await page.evaluate(() => (window as any)._update({ backend: "server" }));
   await expect(addBalance).toBeDisabled();
+  await expect(resetBalance).toBeDisabled();
 });
 
 test("local validation survives updates and clears when corrected", async ({
