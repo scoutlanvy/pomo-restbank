@@ -115,7 +115,7 @@ export function createWorkspace({
     dialog.open("Choose your break", `
       <div class="break-balance-pill">
         <span>Available balance:</span>
-        <strong>${formatTime(balance)}</strong>
+        <strong>${formatTime(balance, { compact: true })}</strong>
       </div>
       <form id="break-form" class="break-form">
         <div class="form-grid">
