@@ -96,17 +96,18 @@ export function createWorkspace({
     if (import.meta.env.DEV) {
       const trigger = workspace.querySelector<HTMLButtonElement>("#dev-tools-trigger")!;
       const popup = workspace.querySelector<HTMLElement>("#dev-tools-popup")!;
-      trigger.addEventListener("click", () => {
-        popup.togglePopover();
+      trigger.popoverTargetElement = popup;
+      trigger.popoverTargetAction = "toggle";
+      popup.addEventListener("toggle", () => {
+        const open = popup.matches(":popover-open");
+        trigger.setAttribute("aria-expanded", String(open));
+        if (!open) return;
         const rect = trigger.getBoundingClientRect();
         popup.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - popup.offsetWidth - 8))}px`;
         popup.style.top = `${Math.max(8, rect.top - popup.offsetHeight - 8)}px`;
-        if (popup.matches(":popover-open") && trigger.matches(":focus-visible")) {
+        if (trigger.matches(":focus-visible")) {
           popup.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
         }
-      });
-      popup.addEventListener("toggle", () => {
-        trigger.setAttribute("aria-expanded", String(popup.matches(":popover-open")));
       });
       popup.addEventListener("keydown", (event) => {
         if (event.key === "Escape") trigger.focus();

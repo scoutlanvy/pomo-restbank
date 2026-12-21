@@ -619,6 +619,11 @@ test("DEV balance control submits credit only for an idle local timer", async ({
   await mock(page, { backend: "local" });
   await expect(page.locator(".bank-bar #dev-add-balance")).toHaveCount(0);
   const trigger = page.getByRole("button", { name: "DEV tools", exact: true });
+  await trigger.click();
+  await expect(page.locator("#dev-tools-popup")).toBeVisible();
+  await trigger.click();
+  await expect(page.locator("#dev-tools-popup")).toBeHidden();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.focus();
   await trigger.press("Enter");
   await expect(page.locator("#dev-tools-popup")).toBeVisible();
