@@ -768,21 +768,20 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
 .developer-tools {
   position: fixed;
   margin: 0;
-  width: 330px;
+  width: 350px;
   max-width: calc(100vw - 16px);
   max-height: calc(100dvh - 16px);
   overflow: auto;
   color: var(--text);
-  padding: 20px;
+  text-align: left;
+  padding: 20px 20px 10px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--field);
+  background: var(--surface);
   box-shadow: var(--shadow);
 }
 
-.developer-tools-heading,
-.developer-balance-row,
-.developer-balance-actions {
+.developer-tools-heading {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -796,31 +795,37 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
 .developer-tools-heading h3 {
   margin: 0;
   font-size: 16px;
+  line-height: 20px;
 }
 
 .developer-tools-badge {
-  padding: 4px 8px;
-  border: 1px solid var(--accent-line);
-  border-radius: 7px;
-  background: var(--accent-soft);
   color: var(--accent);
   font-size: 11px;
   font-weight: 600;
 }
 
 .developer-balance-row {
-  justify-content: space-between;
-  margin: 24px 0;
+  margin: 20px 0 22px;
+}
+
+.developer-balance-row .muted {
+  display: block;
+  font-size: 12px;
+  line-height: 14px;
 }
 
 .developer-balance-actions {
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.07fr;
+  gap: 12px;
 }
 
 .developer-balance-actions button {
-  min-width: 80px;
-  min-height: 40px;
-  padding: 9px 16px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 8px;
+  border-radius: 8px;
+  font-size: 12px;
 }
 
 #dev-add-balance,
@@ -836,14 +841,22 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   border-color: color-mix(in srgb, var(--danger) 20%, var(--line));
 }
 
-.developer-tools > .hint {
-  margin-bottom: 0;
+.developer-tools-notes {
+  margin-top: 24px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.developer-tools-notes p {
+  margin: 0;
 }
 
 #dev-balance-value {
   display: block;
-  margin-top: 4px;
-  font-size: 28px;
+  margin-top: 6px;
+  font-size: 26px;
+  line-height: 32px;
 }
 
 h3 {

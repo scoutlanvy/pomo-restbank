@@ -133,22 +133,22 @@ export function workspaceMarkup(
         <h3 id="developer-tools-heading">Developer tools</h3>
         <span class="developer-tools-badge">DEV only</span>
       </div>
-      <p class="muted">Test balance is saved in your local DEV data.</p>
       <div class="developer-balance-row">
-        <div>
-          <span class="muted">Break balance</span>
-          <strong id="dev-balance-value" aria-live="polite"></strong>
-        </div>
-        <div class="developer-balance-actions">
+        <span class="muted">Break balance</span>
+        <strong id="dev-balance-value" aria-live="polite"></strong>
+      </div>
+      <div class="developer-balance-actions">
           <button id="dev-add-five-minutes" type="button" class="secondary"
             aria-label="Add 5 minutes of test balance (DEV)">+5m</button>
           <button id="dev-add-balance" type="button" class="secondary"
             aria-label="Add 60 minutes of test balance (DEV)">+60m</button>
           <button id="dev-reset-balance" type="button" class="secondary"
             aria-label="Reset test balance (DEV)">Reset</button>
-        </div>
       </div>
-      <p class="hint">Stop the timer to add or reset test balance. Available with the local backend.</p>
+      <div class="developer-tools-notes">
+        <p>Available while the timer is stopped.</p>
+        <p>Saved in local DEV data.</p>
+      </div>
     </div>` : ""}
     <div class="compact-footer compact-only">
       <span>Break balance <strong id="compact-balance"></strong></span>
