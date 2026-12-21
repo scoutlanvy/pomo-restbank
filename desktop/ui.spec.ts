@@ -618,10 +618,14 @@ test("settings controls follow latest state without losing draft preferences", a
 test("DEV balance control submits credit only for an idle local timer", async ({ page }) => {
   await mock(page, { backend: "local" });
   await expect(page.locator(".bank-bar #dev-add-balance")).toHaveCount(0);
-  await page.getByRole("button", { name: "DEV tools", exact: true }).click();
+  const trigger = page.getByRole("button", { name: "DEV tools", exact: true });
+  await trigger.focus();
+  await trigger.press("Enter");
   await expect(page.locator("#dev-tools-popup")).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
   const addBalance = page.getByRole("button", { name: "Add 60 minutes of test balance (DEV)" });
   const addFive = page.getByRole("button", { name: "Add 5 minutes of test balance (DEV)" });
+  await expect(addFive).toBeFocused();
   await addFive.click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "dev_add_five_minutes",
@@ -634,6 +638,8 @@ test("DEV balance control submits credit only for an idle local timer", async ({
   await expect(page.locator("#dev-balance-value")).toHaveText("1:04:58");
   await page.keyboard.press("Escape");
   await expect(page.locator("#dev-tools-popup")).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await page.locator("#break-choose").click();
   await expect(page.locator("#break-hours")).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();

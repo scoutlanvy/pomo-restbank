@@ -829,6 +829,18 @@
   color: var(--accent);
   font-size: 10px;
   font-weight: 600;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+#dev-tools-trigger:hover,
+#dev-tools-trigger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 20%, var(--accent-soft));
+  border-color: var(--accent);
+}
+
+#dev-tools-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .timer-panel[data-has-balance="false"] .bank-label {

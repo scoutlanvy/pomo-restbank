@@ -786,9 +786,6 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-.developer-tools-heading {
   justify-content: space-between;
 }
 
@@ -826,6 +823,16 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   padding: 9px 8px;
   border-radius: 8px;
   font-size: 12px;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
+}
+
+.developer-tools:popover-open {
+  animation: dialog-enter 120ms ease-out;
+}
+
+.developer-tools button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 #dev-add-balance,
@@ -839,6 +846,20 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 7%, var(--field));
   border-color: color-mix(in srgb, var(--danger) 20%, var(--line));
+}
+
+.developer-balance-actions :is(#dev-add-balance, #dev-add-five-minutes):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 20%, var(--accent-soft));
+  border-color: var(--accent);
+}
+
+.developer-balance-actions #dev-reset-balance:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 16%, var(--field));
+  border-color: var(--danger);
+}
+
+.developer-balance-actions button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .developer-tools-notes {
