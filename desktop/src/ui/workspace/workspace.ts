@@ -5,7 +5,7 @@ import type { Dialog } from "../dialog";
 import { setMarkup, setText } from "../dom";
 import { icon, subjectLabel } from "../markup";
 import { createSubjects } from "./subjects";
-import { createTimer, formatBank } from "./timer";
+import { createTimer, formatBank, formatTime } from "./timer";
 import { workspaceMarkup } from "./workspace-markup";
 
 const primaryLabel: Record<Status, string> = {
@@ -110,20 +110,19 @@ export function createWorkspace({
 
   function chooseBreak() {
     const balance = getState().balance_seconds;
-    const showHours = balance >= 3600;
     const defaultMinutes = Math.min(5, Math.floor(balance / 60));
     dialog.open("Choose your break", `
       <div class="break-balance-pill">
         <span>Available balance:</span>
-        <strong>${formatBank(balance)}</strong>
+        <strong>${formatTime(balance, { compact: true })}</strong>
       </div>
       <form id="break-form" class="break-form">
         <div class="form-grid">
-          ${showHours ? `<label>
+          <label>
             Hours
             <input id="break-hours" inputmode="numeric" type="number" min="0"
-                   max="${Math.min(99, Math.floor(balance / 3600))}" value="0" required>
-          </label>` : ""}
+                   max="99" value="0" required>
+          </label>
           <label>
             Minutes
             <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59"
@@ -145,7 +144,7 @@ export function createWorkspace({
     form.querySelector("#cancel-break")!.addEventListener("click", () => dialog.close());
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const hours = form.querySelector<HTMLInputElement>("#break-hours")?.value ?? "0";
+      const hours = form.querySelector<HTMLInputElement>("#break-hours")!.value;
       const minutes = form.querySelector<HTMLInputElement>("#break-minutes")!.value;
       const total = Number(hours) * 3600 + Number(minutes) * 60;
       if (total < 1 || total > balance) {
