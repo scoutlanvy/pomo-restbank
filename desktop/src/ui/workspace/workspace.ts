@@ -121,21 +121,40 @@ export function createWorkspace({
           <label>
             Hours
             <input id="break-hours" inputmode="numeric" type="number" min="0"
-                   max="99" value="0" required>
+                   max="${Math.min(99, Math.floor(balance / 3600))}" value="0"
+                   aria-describedby="break-duration-error" ${balance < 3600 ? "disabled" : ""} required>
           </label>
           <label>
             Minutes
             <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59"
-                   value="${defaultMinutes}" required>
+                   value="${defaultMinutes}" aria-describedby="break-duration-error" required>
           </label>
         </div>
+        <p id="break-duration-error" class="error-text" aria-live="polite"></p>
         <div class="dialog-actions">
           <button class="secondary" type="button" id="cancel-break">Cancel</button>
           <button class="primary break-submit" type="submit">Start break</button>
         </div>
       </form>
     `);
-    const form = dialog.content.querySelector("#break-form")!;
+    const form = dialog.content.querySelector<HTMLFormElement>("#break-form")!;
+    const hoursInput = form.querySelector<HTMLInputElement>("#break-hours")!;
+    const minutesInput = form.querySelector<HTMLInputElement>("#break-minutes")!;
+    const submit = form.querySelector<HTMLButtonElement>(".break-submit")!;
+
+    function validateDuration() {
+      const total = Number(hoursInput.value) * 3600 + Number(minutesInput.value) * 60;
+      const valid = form.checkValidity() && Number.isInteger(total) && total > 0 &&
+        total <= getState().balance_seconds;
+      setText(form.querySelector("#break-duration-error"), valid
+        ? "" : "Choose a positive duration within your balance.");
+      submit.disabled = !valid;
+      minutesInput.setAttribute("aria-invalid", String(!valid));
+      return valid ? total : null;
+    }
+
+    form.addEventListener("input", validateDuration);
+    validateDuration();
     const focusInput = form.querySelector<HTMLInputElement>("#break-minutes")!;
     const currentValue = focusInput.value;
     focusInput.focus();
@@ -144,13 +163,8 @@ export function createWorkspace({
     form.querySelector("#cancel-break")!.addEventListener("click", () => dialog.close());
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const hours = form.querySelector<HTMLInputElement>("#break-hours")!.value;
-      const minutes = form.querySelector<HTMLInputElement>("#break-minutes")!.value;
-      const total = Number(hours) * 3600 + Number(minutes) * 60;
-      if (total < 1 || total > balance) {
-        dialog.setError("Choose a positive duration within your balance.");
-        return;
-      }
+      const total = validateDuration();
+      if (total === null) return;
       dialog.close();
       void commands.send({ type: "start_break", seconds: total });
     });

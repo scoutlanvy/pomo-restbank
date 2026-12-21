@@ -665,13 +665,13 @@ test("local validation survives updates and clears when corrected", async ({
   await page.locator("#break-choose").click();
   await expect(page.getByRole("spinbutton", { name: "Seconds" })).toHaveCount(0);
   await page.locator("#break-minutes").fill("6");
-  await page.getByRole("button", { name: "Start break" }).click();
+  await expect(page.getByRole("button", { name: "Start break" })).toBeDisabled();
   await page.evaluate(() => (window as any)._update({}));
-  await expect(page.locator("#dialog-error")).toHaveText(
+  await expect(page.locator("#break-duration-error")).toHaveText(
     "Choose a positive duration within your balance.",
   );
   await page.locator("#break-minutes").fill("2");
-  await expect(page.locator("#dialog-error")).toBeEmpty();
+  await expect(page.locator("#break-duration-error")).toBeEmpty();
   await page.getByRole("button", { name: "Start break" }).click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "start_break",
@@ -1537,6 +1537,7 @@ for (const [seconds, label] of [
       }[seconds];
       await expect(page.locator(".break-balance-pill strong")).toHaveText(dialogBalance!);
       await expect(page.locator("#break-hours")).toBeVisible();
+      await expect(page.locator("#break-hours")).toBeEnabled({ enabled: seconds >= 3600 });
       await page.locator("#break-minutes").fill("1");
       if (seconds >= 3600) {
         await page.locator("#break-hours").fill("1");

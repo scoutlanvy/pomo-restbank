@@ -983,6 +983,13 @@ output {
   gap: 12px;
 }
 
+.break-form input:disabled {
+  color: var(--muted);
+  background: var(--surface);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .break-form .form-grid > label:only-child {
   grid-column: 1 / -1;
 }
