@@ -93,6 +93,28 @@ export function createWorkspace({
   }
 
   function bindBreakControls() {
+    if (import.meta.env.DEV) {
+      const trigger = workspace.querySelector<HTMLButtonElement>("#dev-tools-trigger")!;
+      const popup = workspace.querySelector<HTMLElement>("#dev-tools-popup")!;
+      trigger.addEventListener("click", () => {
+        popup.togglePopover();
+        const rect = trigger.getBoundingClientRect();
+        popup.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - popup.offsetWidth - 8))}px`;
+        popup.style.top = `${Math.max(8, rect.top - popup.offsetHeight - 8)}px`;
+      });
+      popup.addEventListener("toggle", () => {
+        trigger.setAttribute("aria-expanded", String(popup.matches(":popover-open")));
+      });
+      for (const [id, type] of [
+        ["dev-add-five-minutes", "dev_add_five_minutes"],
+        ["dev-add-balance", "dev_add_break_balance"],
+        ["dev-reset-balance", "dev_reset_break_balance"],
+      ]) {
+        popup.querySelector(`#${id}`)!.addEventListener("click", () => {
+          void commands.send({ type });
+        });
+      }
+    }
     workspace.querySelector("#break-5m")!.addEventListener("click", () => {
       const state = getState();
       const seconds = Math.min(300, state.balance_seconds);
@@ -203,6 +225,17 @@ export function createWorkspace({
     const balance = formatBank(state.balance_seconds);
     setText(workspace.querySelector("#balance-value"), balance);
     setText(workspace.querySelector("#compact-balance"), balance);
+    if (import.meta.env.DEV) {
+      const unavailable = !commands.available() || getView().backend !== "local" ||
+        state.status !== "idle";
+      setText(workspace.querySelector("#dev-balance-value"), balance);
+      for (const id of ["dev-add-five-minutes", "dev-add-balance", "dev-reset-balance"]) {
+        commands.lockControl(
+          workspace.querySelector<HTMLButtonElement>(`#${id}`)!,
+          unavailable || (id === "dev-reset-balance" && state.balance_seconds === 0),
+        );
+      }
+    }
 
     const quick5m = workspace.querySelector<HTMLButtonElement>("#break-5m")!;
     commands.lockControl(quick5m, unavailable || state.balance_seconds < 300);

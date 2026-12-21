@@ -814,6 +814,23 @@
   color: color-mix(in srgb, var(--break) 68%, var(--text));
 }
 
+.bank-label-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#dev-tools-trigger {
+  padding: 4px 7px;
+  border: 1px solid var(--accent-line);
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+}
+
 .timer-panel[data-has-balance="false"] .bank-label {
   color: var(--muted);
 }

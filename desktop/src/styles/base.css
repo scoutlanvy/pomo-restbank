@@ -765,11 +765,19 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   padding-top: 20px;
 }
 
-.settings-panel .developer-tools {
+.developer-tools {
+  position: fixed;
+  margin: 0;
+  width: 330px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  color: var(--text);
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--field);
+  box-shadow: var(--shadow);
 }
 
 .developer-tools-heading,
@@ -828,7 +836,7 @@ dialog:has(.settings-tabs) .settings-panel[hidden] {
   border-color: color-mix(in srgb, var(--danger) 20%, var(--line));
 }
 
-.settings-panel .developer-tools > .hint {
+.developer-tools > .hint {
   margin-bottom: 0;
 }
 

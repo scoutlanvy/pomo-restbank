@@ -111,7 +111,9 @@ export function workspaceMarkup(
       <div class="bank-info">
         <span class="bank-icon" aria-hidden="true">${icon("cup")}</span>
         <div class="bank-text">
-          <span class="bank-label">Break bank</span>
+          <div class="bank-label-row"><span class="bank-label">Break bank</span>
+            ${import.meta.env.DEV ? '<button id="dev-tools-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="dev-tools-popup">DEV tools</button>' : ''}
+          </div>
           <strong id="balance-value"></strong>
         </div>
       </div>
@@ -125,6 +127,29 @@ export function workspaceMarkup(
       <button id="skip-bank" class="bank-pill bank-pill-primary" hidden>Skip &amp; bank rest</button>
       <span id="bank-manual-note" class="bank-manual-note" hidden>Available in Pomodoro mode</span>
     </div>
+    ${import.meta.env.DEV ? `
+    <div id="dev-tools-popup" class="developer-tools" popover="auto" role="dialog" aria-labelledby="developer-tools-heading">
+      <div class="developer-tools-heading">
+        <h3 id="developer-tools-heading">Developer tools</h3>
+        <span class="developer-tools-badge">DEV only</span>
+      </div>
+      <p class="muted">Test balance is saved in your local DEV data.</p>
+      <div class="developer-balance-row">
+        <div>
+          <span class="muted">Break balance</span>
+          <strong id="dev-balance-value" aria-live="polite"></strong>
+        </div>
+        <div class="developer-balance-actions">
+          <button id="dev-add-five-minutes" type="button" class="secondary"
+            aria-label="Add 5 minutes of test balance (DEV)">+5m</button>
+          <button id="dev-add-balance" type="button" class="secondary"
+            aria-label="Add 60 minutes of test balance (DEV)">+60m</button>
+          <button id="dev-reset-balance" type="button" class="secondary"
+            aria-label="Reset test balance (DEV)">Reset</button>
+        </div>
+      </div>
+      <p class="hint">Stop the timer to add or reset test balance. Available with the local backend.</p>
+    </div>` : ""}
     <div class="compact-footer compact-only">
       <span>Break balance <strong id="compact-balance"></strong></span>
       <button id="compact-detail-toggle" class="text-button"
