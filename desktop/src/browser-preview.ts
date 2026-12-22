@@ -12,7 +12,7 @@ export function installBrowserPreview() {
         shared_progress: 0, per_subject_progress: {},
         settings: { focus_scope: "shared", tick_sound: false, tick_volume: 100 },
         subjects: ["Umum", "English", "Programming"], focus_seconds: 1500,
-        alarm_id: null,
+        short_break: 300, long_break: 900, alarm_id: null,
       },
       server_time_ms: Date.now(), storage_error: null, preview: false,
     },

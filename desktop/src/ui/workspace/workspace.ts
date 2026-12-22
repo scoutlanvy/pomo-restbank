@@ -5,7 +5,7 @@ import type { Dialog } from "../dialog";
 import { setMarkup, setText } from "../dom";
 import { icon, subjectLabel } from "../markup";
 import { createSubjects } from "./subjects";
-import { createTimer, formatBank, formatTime } from "./timer";
+import { createTimer, formatBank, formatDuration, formatTime } from "./timer";
 import { workspaceMarkup } from "./workspace-markup";
 
 const primaryLabel: Record<Status, string> = {
@@ -293,13 +293,14 @@ export function createWorkspace({
     setText(workspace.querySelector("#phase-pill span"), phasePillLabel);
 
     const cycleStrip = workspace.querySelector<HTMLElement>("#cycle-strip")!;
+    const cycleIndex = state.cycle_position;
+    const longBreak = formatDuration(state.long_break);
     cycleStrip.hidden = manual;
     if (!manual) {
-      const cycleIndex = state.cycle_position;
       setText(cycleStrip.querySelector(".cycle-label"), `Cycle ${cycleIndex + 1} of 4`);
       setText(
         cycleStrip.querySelector(".cycle-bonus"),
-        cycleIndex === 3 ? "+15m long break" : "+15m bonus at 4",
+        cycleIndex === 3 ? `+${longBreak} long break` : `+${longBreak} break at 4`,
       );
       cycleStrip.querySelectorAll<HTMLElement>(".cycle-segments i").forEach((seg, index) => {
         seg.className = index < cycleIndex ? "done"
@@ -313,14 +314,14 @@ export function createWorkspace({
         : onBreak ? "Make room to recharge"
           : status === "paused" ? "Ready when you are"
             : "One thing at a time";
-    const rewardMin = state.cycle_position === 3 ? 15 : 5;
-    const targetMin = Math.round(state.focus_seconds / 60);
+    const reward = cycleIndex === 3 ? longBreak : formatDuration(state.short_break);
+    const target = formatTime(state.focus_seconds, { compact: true });
     const caption = status === "alarm" ? "Session complete"
       : status === "choice" ? "Choose your next step"
         : status === "paused" ? "Paused"
           : onBreak ? "Resting"
             : manual ? "Manual session"
-              : `${targetMin}:00 target · +${rewardMin}m reward`;
+              : `${target} target · +${reward} reward`;
     setText(workspace.querySelector(".section-top .eyebrow"), title);
     setText(workspace.querySelector(".timer-caption"), caption);
     setMarkup(workspace.querySelector(".phase-icon")!, icon(onBreak ? "cup" : "clock"));

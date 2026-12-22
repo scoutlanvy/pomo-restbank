@@ -31,6 +31,8 @@ export type State = {
   };
   subjects: string[];
   focus_seconds: number;
+  short_break: number;
+  long_break: number;
   alarm_id: string | null;
 };
 type Snapshot = {

@@ -35,6 +35,13 @@ export function formatBank(seconds: number) {
   return formatTime(n, { compact: true });
 }
 
+export function formatDuration(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  if (minutes === 0) return `${remainder}s`;
+  return remainder === 0 ? `${minutes}m` : `${minutes}m ${String(remainder).padStart(2, "0")}s`;
+}
+
 function focusProgress(state: State) {
   const timer = state.timer?.phase === "focus" ? state.timer : state.timer?.suspended_focus;
   if (timer && timer.remaining_seconds > 0) return state.focus_seconds - timer.remaining_seconds;
@@ -59,13 +66,6 @@ export function createTimer({
   let lastSnapshotKey = "";
   let spaceHeld = false;
   let saveToastTimer: number | undefined;
-
-  function formatSavedDuration(seconds: number) {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    if (mins === 0) return `${secs}s`;
-    return secs === 0 ? `${mins}m` : `${mins}m ${String(secs).padStart(2, "0")}s`;
-  }
 
   function showSaveToast(message: string) {
     const toast = workspace.querySelector<HTMLElement>("#save-toast");
@@ -256,7 +256,7 @@ export function createTimer({
     });
     updateCountdown();
     if (progress) {
-      const duration = formatSavedDuration(progress.duration_seconds);
+      const duration = formatDuration(progress.duration_seconds);
       showSaveToast(`Saved ${duration} to ${subjectLabel(progress.subject)}`);
     }
   }
