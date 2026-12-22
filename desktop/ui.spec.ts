@@ -47,20 +47,28 @@ window._update=async (partial)=>{window._view={...window._view,...partial};await
   await page.goto("/");
   await expect(page.locator("#settings")).toBeVisible();
 }
+
+async function setColorTheme(page: Page, theme: "light" | "dark") {
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("tab", { name: "Application" }).click();
+  await page.getByLabel("Color theme").selectOption(theme);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  await page.keyboard.press("Escape");
+}
 test("minimal timer stays usable in both themes and narrow window", async ({
   page,
 }) => {
   await mock(page);
-  await expect.poll(() => page.evaluate(() => (window as any)._native.theme)).toBe("light");
+  await expect.poll(() => page.evaluate(() => (window as any)._native?.theme)).toBe("light");
   await expect(page.locator("#countdown")).toHaveText("25:00");
   await page.screenshot({
     path: join(tmpdir(), "pomo-restbank-ui-light.png"),
     fullPage: true,
   });
-  await page.getByRole("button", { name: "Toggle color theme" }).click();
+  await setColorTheme(page, "dark");
   await expect.poll(() => page.evaluate(() => (window as any)._native.theme)).toBe("dark");
   await page.reload();
-  await expect.poll(() => page.evaluate(() => (window as any)._native.theme)).toBe("dark");
+  await expect.poll(() => page.evaluate(() => (window as any)._native?.theme)).toBe("dark");
   await page.screenshot({
     path: join(tmpdir(), "pomo-restbank-ui-dark.png"),
     fullPage: true,
@@ -73,6 +81,7 @@ test("minimal timer stays usable in both themes and narrow window", async ({
   ).toBeTruthy();
   await expect(page.getByRole("button", { name: "Start focus" })).toBeEnabled();
 });
+
 test("Full toolbar stays inside the card and reuses its controls in Compact", async ({ page }) => {
   await mock(page);
   const toolbar = page.locator(".timer-toolbar-slot .workspace-controls");
@@ -1694,7 +1703,7 @@ test("compact History previews three sessions, fits content, and refreshes only 
   await page.setViewportSize({ width: 390, height });
   await expect.poll(() => page.locator("#compact-details").evaluate(el => innerHeight - el.getBoundingClientRect().bottom)).toBe(16);
   await page.screenshot({ path: join(tmpdir(), "pomo-restbank-history-preview-light.png"), fullPage: true });
-  await page.evaluate(() => document.querySelector<HTMLButtonElement>("#theme")!.click());
+  await setColorTheme(page, "dark");
   await page.screenshot({ path: join(tmpdir(), "pomo-restbank-history-preview-dark.png"), fullPage: true });
   await page.locator("#compact-history").focus();
   const requests = await page.evaluate(() => (window as any)._historyRequests);
@@ -1788,10 +1797,10 @@ test("compact locks manual resizing and maximize, Details still fits, and Full v
 test("Details prepares content before native resize and retains pointer/keyboard focus without flashing", async ({ page }) => {
   await mock(page);
   await expect.poll(() => page.evaluate(() => (window as any)._native.webviewBackground)).toBe('#f5f5f8');
-  await page.getByRole('button', { name: 'Toggle color theme' }).click();
-  await expect.poll(() => page.evaluate(() => (window as any)._native.background)).toBe('#14151e');
-  await expect.poll(() => page.evaluate(() => (window as any)._native.webviewBackground)).toBe('#14151e');
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(20, 21, 30)');
+  await setColorTheme(page, "dark");
+  await expect.poll(() => page.evaluate(() => (window as any)._native.background)).toBe('#0f1117');
+  await expect.poll(() => page.evaluate(() => (window as any)._native.webviewBackground)).toBe('#0f1117');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(15, 17, 23)');
   await enterCompact(page);
   await page.evaluate(() => { (window as any)._native.resizeLayouts = []; });
   await page.locator('#compact-detail-toggle').click();
