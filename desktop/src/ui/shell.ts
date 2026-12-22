@@ -5,27 +5,30 @@ import { escape, icon } from "./markup";
 
 export function mountShell(root: HTMLElement) {
   root.innerHTML = `
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Pomo Restbank home">
-        <span class="brandmark">${icon("cup")}</span><span>Pomo <strong>Restbank</strong></span>
-      </a>
-      <div class="header-actions">
-        <button class="icon-button" id="history-toggle" aria-label="Toggle history" title="History (H)">${icon("history")}</button>
-        <button class="icon-button" id="compact-toggle" disabled
-                aria-label="Enter compact mode" title="Compact mode">${icon("compact")}</button>
-        <button class="icon-button" id="theme" aria-label="Toggle color theme" title="Toggle theme">${icon("sun")}</button>
-        <button class="icon-button" id="settings" aria-label="Open settings" title="Settings">${icon("settings")}</button>
-      </div>
-    </header>
     <main>
       <div id="banner" role="status" aria-live="polite"></div>
+      <div id="workspace-controls-fallback">
+        <div class="workspace-controls" role="group" aria-label="Workspace controls">
+          <div class="workspace-view-controls">
+            <button class="icon-button" id="history-toggle" aria-label="Toggle history" title="History (H)">
+              ${icon("history")}<span class="workspace-control-label">History</span>
+            </button>
+            <button class="icon-button" id="compact-toggle" disabled
+                    aria-label="Enter compact mode" title="Compact mode">
+              <span class="workspace-control-icon">${icon("compact")}</span>
+              <span class="workspace-control-label">Compact</span>
+            </button>
+          </div>
+          <button class="icon-button" id="theme" aria-label="Toggle color theme" title="Toggle theme">${icon("sun")}</button>
+          <button class="icon-button" id="settings" aria-label="Open settings" title="Settings">
+            ${icon("settings")}<span class="workspace-control-label">Settings</span>
+          </button>
+        </div>
+      </div>
       <div id="workspace"></div>
     </main>
     <dialog id="modal"><div id="modal-content"></div></dialog>
   `;
-  root.querySelector(".brand")!.addEventListener("click", (event) => {
-    event.preventDefault();
-  });
   setupTheme(root.querySelector("#theme")!);
 
   const banner = root.querySelector<HTMLDivElement>("#banner")!;
