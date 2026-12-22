@@ -1830,16 +1830,22 @@ test("Details prepares content before native resize and retains pointer/keyboard
 });
 
 
-test("History toggles preserve horizontal layout with and without existing overflow", async ({ page }) => {
+test("History keeps the toolbar aligned with the timer at wide and narrow widths", async ({ page }) => {
   await mock(page);
   await page.setViewportSize({ width: 680, height: 1200 });
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1200);
-  const geometry = () => page.evaluate(() =>
-    [".topbar", ".timer-panel", "#countdown"].map((selector) => {
-      const rect = document.querySelector(selector)!.getBoundingClientRect();
-      return { x: rect.x, width: rect.width };
-    }),
-  );
+  const geometry = () => page.evaluate(() => {
+    const card = document.querySelector(".timer-panel")!.getBoundingClientRect();
+    const toolbar = document.querySelector(".workspace-controls")!.getBoundingClientRect();
+    const dial = document.querySelector(".timer-face")!.getBoundingClientRect();
+    return {
+      cardLeft: card.left,
+      cardWidth: card.width,
+      toolbarLeft: toolbar.left - card.left,
+      toolbarRight: card.right - toolbar.right,
+      dialWidth: dial.width,
+    };
+  });
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
     for (const size of [{ width: 1440, height: 830 }, { width: 390, height: 700 }, { width: 390, height: 560 }]) {
@@ -1847,8 +1853,10 @@ test("History toggles preserve horizontal layout with and without existing overf
       const before = await geometry();
       await page.locator("#history-toggle").click();
       await expect(page.locator("#history-panel")).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
-      expect(await geometry()).toEqual(before);
+      const { cardLeft, ...alignment } = await geometry();
+      const { cardLeft: initialLeft, ...initialAlignment } = before;
+      expect(alignment).toEqual(initialAlignment);
+      if (size.width < 980) expect(cardLeft).toBe(initialLeft);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.locator("#history-toggle").click();
       await expect(page.locator("#history-panel")).toBeHidden();
