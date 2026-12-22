@@ -45,7 +45,7 @@ window._update=async (partial)=>{window._view={...window._view,...partial};await
     await route.fulfill({ response, body: bootstrap + original });
   });
   await page.goto("/");
-  await expect(page.locator(".brand")).toContainText("Restbank");
+  await expect(page.locator("#settings")).toBeVisible();
 }
 test("minimal timer stays usable in both themes and narrow window", async ({
   page,
@@ -1139,7 +1139,7 @@ test("compact details share DOM and commands, restore bounds and keep history lo
     position: (window as any)._native.position,
   }));
   await enterCompact(page);
-  await expect(page.locator(".topbar")).toBeHidden();
+  await expect(page.locator(".timer-toolbar-slot")).toBeHidden();
   await expect(page.locator("#compact-details")).toBeHidden();
   await expect(page.locator("#compact-toggle")).toBeVisible();
   const bottomGap = await page.locator(".compact-footer").evaluate(
@@ -1192,7 +1192,7 @@ test("compact details share DOM and commands, restore bounds and keep history lo
   await page.locator("#primary").click();
   expect(await page.evaluate(() => (window as any)._commands)).toHaveLength(2);
   await page.reload();
-  await expect(page.locator(".brand")).toBeVisible();
+  await expect(page.locator(".timer-toolbar-slot #settings")).toBeVisible();
   await expect(page.locator("#compact-details")).toBeHidden();
 });
 
@@ -1249,7 +1249,7 @@ test("failed native resize rolls back without committing the view or sending com
   await expect(page.locator("#banner")).toContainText(
     "Could not change the window layout",
   );
-  await expect(page.locator(".brand")).toBeVisible();
+  await expect(page.locator(".timer-toolbar-slot #settings")).toBeVisible();
   expect(await page.evaluate(() => (window as any)._native.size)).toEqual({
     width: 680,
     height: 850,
