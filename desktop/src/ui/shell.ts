@@ -3,30 +3,34 @@ import type { View } from "../ipc-types";
 import type { Commands } from "./commands";
 import { escape, icon } from "./markup";
 
+export type Theme = "dark" | "light";
+
 export function mountShell(root: HTMLElement) {
   root.innerHTML = `
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Pomo Restbank home">
-        <span class="brandmark">${icon("cup")}</span><span>Pomo <strong>Restbank</strong></span>
-      </a>
-      <div class="header-actions">
-        <button class="icon-button" id="history-toggle" aria-label="Toggle history" title="History (H)">${icon("history")}</button>
-        <button class="icon-button" id="compact-toggle" disabled
-                aria-label="Enter compact mode" title="Compact mode">${icon("compact")}</button>
-        <button class="icon-button" id="theme" aria-label="Toggle color theme" title="Toggle theme">${icon("sun")}</button>
-        <button class="icon-button" id="settings" aria-label="Open settings" title="Settings">${icon("settings")}</button>
-      </div>
-    </header>
     <main>
       <div id="banner" role="status" aria-live="polite"></div>
+      <div id="workspace-controls-fallback">
+        <div class="workspace-controls" role="group" aria-label="Workspace controls">
+          <div class="workspace-view-controls">
+            <button class="icon-button" id="history-toggle" aria-label="Toggle history" title="History (H)">
+              ${icon("history")}<span class="workspace-control-label">History</span>
+            </button>
+            <button class="icon-button" id="compact-toggle" disabled
+                    aria-label="Enter compact mode" title="Compact mode">
+              <span class="workspace-control-icon">${icon("compact")}</span>
+              <span class="workspace-control-label">Compact</span>
+            </button>
+          </div>
+          <button class="icon-button" id="settings" aria-label="Open settings" title="Settings">
+            ${icon("settings")}<span class="workspace-control-label">Settings</span>
+          </button>
+        </div>
+      </div>
       <div id="workspace"></div>
     </main>
     <dialog id="modal"><div id="modal-content"></div></dialog>
   `;
-  root.querySelector(".brand")!.addEventListener("click", (event) => {
-    event.preventDefault();
-  });
-  setupTheme(root.querySelector("#theme")!);
+  const theme = setupTheme();
 
   const banner = root.querySelector<HTMLDivElement>("#banner")!;
   let renderedBanner: string | undefined;
@@ -57,23 +61,20 @@ export function mountShell(root: HTMLElement) {
     modal: root.querySelector<HTMLDialogElement>("#modal")!,
     settingsButton: root.querySelector<HTMLButtonElement>("#settings")!,
     historyButton: root.querySelector<HTMLButtonElement>("#history-toggle")!,
+    theme,
     renderBanner,
   };
 }
 
-function setupTheme(button: Element) {
+function setupTheme() {
   const saved = localStorage.getItem("restbank:theme");
-  let theme: "dark" | "light" = saved === "dark" || saved === "light"
+  let theme: Theme = saved === "dark" || saved === "light"
     ? saved
     : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   let nativeThemeUpdate = Promise.resolve();
 
   function applyTheme() {
     document.documentElement.dataset.theme = theme;
-    button.setAttribute(
-      "title",
-      theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
-    );
     const selected = theme;
     // Serialize native updates so rapid toggles keep the final selected theme.
     nativeThemeUpdate = nativeThemeUpdate
@@ -86,9 +87,13 @@ function setupTheme(button: Element) {
   }
 
   applyTheme();
-  button.addEventListener("click", () => {
-    theme = theme === "dark" ? "light" : "dark";
-    applyTheme();
-    localStorage.setItem("restbank:theme", theme);
-  });
+  return {
+    get current() { return theme; },
+    select(selected: Theme) {
+      if (selected === theme) return;
+      theme = selected;
+      applyTheme();
+      localStorage.setItem("restbank:theme", theme);
+    },
+  };
 }

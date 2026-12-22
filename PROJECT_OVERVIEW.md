@@ -50,7 +50,7 @@ The TypeScript entry point subscribes to Tauri view and history events, then coo
 
 Keyboard shortcuts: `Space` invokes Start Focus in Idle Pomodoro mode and the primary action for Running, Paused, and Alarm states (Pause, Resume, and Stop Alarm); `S` stops an active timer; `H` toggles the History panel in full view. Held/repeated presses issue at most one command until release; inputs, interactive controls, and open dialogs retain their normal keyboard behavior. Idle Manual and Choice do not start timers through `Space`.
 
-The frontend applies the saved light/dark theme (or the initial system preference) to both the document and the native Tauri window/WebView background at startup and on theme toggles, using narrowly scoped Tauri window permissions so the Windows title bar and resize surfaces follow the UI. Native failures are logged without interrupting timer controls.
+The frontend applies the saved light/dark theme (or the initial system preference) to both the document and the native Tauri window/WebView background. Changing **Color theme** in **Settings → Application** applies immediately. Native failures are logged without interrupting timer controls.
 
 The main view centers a countdown ring with mode/subject selection, Pause/Resume/Reset, an anchored balance popover with explicit break choices, and optional History. Settings uses a native HTML dialog with Escape/cancel semantics. Custom subject popover supports per-row right-click Remove, preserves selection while context menu is open, and returns to the list on Escape. Text from subject/history data is escaped before rendering. The CSP prevents arbitrary remote UI scripts.
 
@@ -60,7 +60,7 @@ Dialogs dismiss on Escape, close/cancel, or an actual click outside their bounds
 
 Command submission locks controls immediately, including the IPC handoff before a pending ID arrives. Pending-only locks retain normal opacity and hover styling and expose `aria-busy`; genuine state/storage restrictions keep their disabled appearance. Pending feedback is keyed by profile and command ID, delayed 300 ms, and cancelled on resolution or replacement without tick resets.
 
-Full workspace layout uses a 560px card, a height-aware ring capped at 260px, and an integrated full-width balance disclosure between the timer/manual editor and primary actions. History has a 24px separation above its divider, and full view reserves root scrollbar space with `scrollbar-gutter: stable` so opening or closing History preserves horizontal card and header positions. The full-view footer follows content with normal spacing rather than being pinned to the viewport bottom.
+Full view places History, Compact, and Settings in the timer card toolbar. At wide window sizes, the toolbar follows the timer card when it moves alongside History. Narrow layouts reserve root scrollbar space with `scrollbar-gutter: stable` so opening History below the timer preserves horizontal alignment. Compact reuses the layout toggle and Settings as icon buttons in its status row.
 
 Compact mode is an explicit, session-local full/compact layout state with a Details disclosure, not a responsive breakpoint or separate window. The same countdown DOM, native IPC, and command handlers are reused; detail controls are moved only on layout transitions. Compact Details reuses break controls and previews up to three recent sessions with a **View all** action that restores full view and opens the Recent sessions tab. Full view is the startup default and Details closes on entry; always-on-top is not implemented.
 

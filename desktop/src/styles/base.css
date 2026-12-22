@@ -215,52 +215,30 @@ svg {
 }
 
 /* Application shell and shared surfaces */
-.topbar {
-  width: 100%;
-  height: 64px;
-  padding: 0 40px;
-  border-bottom: 1px solid var(--line);
+.workspace-controls,
+.workspace-view-controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
+  gap: 4px;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.2px;
+.workspace-control-icon {
+  display: inline-flex;
 }
 
-.brand strong {
-  font-weight: 700;
+#workspace-controls-fallback {
+  align-self: center;
+  width: min(100%, 520px);
+  margin-bottom: 12px;
 }
 
-.brandmark {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  color: var(--accent);
+#workspace-controls-fallback .workspace-controls {
+  justify-content: flex-end;
 }
 
-.brandmark svg {
-  width: 16px;
-  height: 16px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+#workspace-controls-fallback:empty,
+#workspace-controls-fallback .workspace-view-controls {
+  display: none;
 }
 
 main {
@@ -898,7 +876,8 @@ h3 {
   line-height: 1.6;
 }
 
-form label {
+form label,
+.application-theme {
   display: block;
   font-size: 12px;
   margin: 15px 0;
@@ -906,7 +885,8 @@ form label {
 }
 
 form input:not([type="checkbox"]):not([type="range"]),
-form select {
+form select,
+.application-theme select {
   display: block;
   width: 100%;
   margin-top: 7px;

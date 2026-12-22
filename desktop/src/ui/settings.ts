@@ -3,15 +3,17 @@ import { invoke } from "@tauri-apps/api/core";
 import type { View } from "../ipc-types";
 import { pendingFeedbackMarkup, type Commands } from "./commands";
 import type { Dialog } from "./dialog";
+import type { Theme } from "./shell";
 
 type SettingsOptions = {
   dialog: Dialog;
   commands: Commands;
   getView: () => View;
   showError: (error: string) => void;
+  theme: { current: Theme; select: (selected: Theme) => void };
 };
 
-export function createSettings({ dialog, commands, getView, showError }: SettingsOptions) {
+export function createSettings({ dialog, commands, getView, showError, theme }: SettingsOptions) {
   const { content, element } = dialog;
   let pendingSave: { form: HTMLFormElement; revision: number } | null = null;
   const applicationVersion = getVersion().catch((error) => {
@@ -61,7 +63,7 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
   function open() {
     pendingSave = null;
     const view = getView();
-    dialog.open("Settings", settingsMarkup(view, canEdit()));
+    dialog.open("Settings", settingsMarkup(view, canEdit(), theme.current));
     const tabs = Array.from(content.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     function selectTab(id: string) {
       tabs.forEach((tab) => {
@@ -128,6 +130,10 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
   }
 
   function bindApplicationPreferences() {
+    const themeSelect = content.querySelector<HTMLSelectElement>("#theme")!;
+    themeSelect.addEventListener("change", () => {
+      theme.select(themeSelect.value === "dark" ? "dark" : "light");
+    });
     const form = content.querySelector<HTMLFormElement>("#application-preferences")!;
     form.querySelector("#quit-application")!.addEventListener("click", quit);
     form.addEventListener("submit", async (event) => {
@@ -146,10 +152,17 @@ export function createSettings({ dialog, commands, getView, showError }: Setting
   return { open, render, syncView };
 }
 
-function applicationSettingsMarkup(view: View) {
+function applicationSettingsMarkup(view: View, theme: Theme) {
   return `
     <div class="settings-section">
       <h3>Application</h3>
+      <label class="application-theme">
+        Color theme
+        <select id="theme">
+          <option value="light" ${theme === "light" ? "selected" : ""}>Light</option>
+          <option value="dark" ${theme === "dark" ? "selected" : ""}>Dark</option>
+        </select>
+      </label>
       <form id="application-preferences">
         <label>
           When clicking the window's close button
@@ -177,7 +190,7 @@ function applicationSettingsMarkup(view: View) {
   `;
 }
 
-function settingsMarkup(view: View, editable: boolean) {
+function settingsMarkup(view: View, editable: boolean, theme: Theme) {
   const settings = view.snapshot?.state.settings;
   const disabled = editable ? "" : "disabled";
   const alarmDuration = settings?.alarm_sound_seconds ?? 30;
@@ -252,7 +265,7 @@ function settingsMarkup(view: View, editable: boolean) {
     </div>
     </div>
     <div id="settings-application" class="settings-panel" role="tabpanel" aria-labelledby="settings-application-tab" hidden>
-    ${applicationSettingsMarkup(view)}
+    ${applicationSettingsMarkup(view, theme)}
     <section class="settings-section" aria-label="About">
       <h3>About</h3>
       <p>Pomo Restbank</p>

@@ -44,7 +44,7 @@ const commands = createCommands({
   showError,
   render,
 });
-const settings = createSettings({ dialog, commands, getView, showError });
+const settings = createSettings({ dialog, commands, getView, showError, theme: shell.theme });
 const layout = createCompactLayout({
   workspace,
   windowLayout,
@@ -97,7 +97,9 @@ void boot();
 function render() {
   layout.syncButtons();
   shell.renderBanner(view, localError, commands);
+  if (!view.snapshot) layout.placeToolbar();
   workspaceView.render(historyVisible);
+  if (view.snapshot) layout.placeToolbar();
   if (view.snapshot) renderHistory();
   settings.render();
   commands.renderFeedback();

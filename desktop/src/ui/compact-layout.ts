@@ -23,7 +23,8 @@ export function createCompactLayout({
 }: CompactLayoutOptions) {
   const root = document.documentElement;
   const toggle = document.querySelector<HTMLButtonElement>("#compact-toggle")!;
-  const headerActions = document.querySelector<HTMLElement>(".header-actions")!;
+  const toolbar = document.querySelector<HTMLElement>(".workspace-controls")!;
+  const toolbarFallback = toolbar.parentElement!;
   let compact = false;
   let details = false;
   let stagedDetails: boolean | null = null;
@@ -35,6 +36,14 @@ export function createCompactLayout({
   const sizeObserver = new ResizeObserver(scheduleFit);
   sizeObserver.observe(workspace);
   sizeObserver.observe(document.querySelector("#banner")!);
+
+  function placeToolbar() {
+    const slot = hasSnapshot()
+      ? workspace.querySelector(compact ? ".section-top" : ".timer-toolbar-slot")
+      : null;
+    const destination = slot ?? toolbarFallback;
+    if (toolbar.parentElement !== destination) destination.append(toolbar);
+  }
 
   async function change(nextCompact: boolean, nextDetails = false, showHistory = false) {
     if (changing || (nextCompact && !hasSnapshot())) return;
@@ -67,10 +76,6 @@ export function createCompactLayout({
       details = nextCompact && nextDetails;
       root.dataset.layout = compact ? "compact" : "full";
       root.dataset.details = String(details);
-      const destination = compact
-        ? workspace.querySelector(".section-top")
-        : document.querySelector(".topbar");
-      destination?.append(headerActions);
       lastHeight = detailsHeight ?? null;
       onChange(showHistory);
     } catch (error) {
@@ -84,11 +89,10 @@ export function createCompactLayout({
       changing = false;
       syncButtons();
       scheduleFit();
-      if (restoreFocus) {
-        if (focused?.isConnected && focused.getClientRects().length) focused.focus();
-        else toggle.focus();
-      } else {
-        (document.activeElement as HTMLElement | null)?.blur?.();
+      if (focused?.isConnected && focused.getClientRects().length) {
+        focused.focus({ preventScroll: true });
+      } else if (restoreFocus) {
+        toggle.focus({ preventScroll: true });
       }
     }
   }
@@ -98,7 +102,7 @@ export function createCompactLayout({
     toggle.classList.toggle("layout-lock", changing);
     toggle.setAttribute("aria-label", compact ? "Return to full view" : "Enter compact mode");
     toggle.title = compact ? "Full view" : "Compact mode";
-    setMarkup(toggle, icon(compact ? "expand" : "compact"));
+    setMarkup(toggle.querySelector(".workspace-control-icon")!, icon(compact ? "expand" : "compact"));
     workspace.querySelectorAll<HTMLButtonElement>("#compact-detail-toggle, #compact-history")
       .forEach((button) => {
         button.disabled = false;
@@ -181,6 +185,7 @@ export function createCompactLayout({
       return changing;
     },
     change,
+    placeToolbar,
     syncButtons,
     renderDetails,
   };
