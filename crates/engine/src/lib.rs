@@ -238,6 +238,9 @@ impl Engine {
     /// One durable timer second. Exposed for deterministic integration tests.
     pub async fn tick(&self) {
         let mut rt = self.runtime.lock().await;
+        self.tick_locked(&mut rt).await;
+    }
+    async fn tick_locked(&self, rt: &mut Runtime) {
         if rt.state.status != Status::Running || rt.storage_error.is_some() {
             return;
         }
@@ -250,41 +253,42 @@ impl Engine {
         }
         let _ = self.events.send(rt.snapshot());
     }
+    async fn clock_step(&self, previous: Instant) -> Instant {
+        let mut rt = self.runtime.lock().await;
+        let now = Instant::now();
+        if now < rt.next_tick {
+            return now;
+        }
+
+        // Preserve the deadline for ordinary scheduler jitter without replaying overdue ticks.
+        let next = rt.next_tick + Duration::from_secs(1);
+        rt.next_tick = if next > now {
+            next
+        } else {
+            now + Duration::from_secs(1)
+        };
+        if now.duration_since(previous) > Duration::from_secs(3) && rt.state.status == Status::Running
+        {
+            let mut candidate = rt.state.clone();
+            candidate.status = Status::Paused;
+            candidate.revision += 1;
+            if rt.persist(&candidate, &[], None).await.is_ok() {
+                rt.state = candidate;
+            } else {
+                rt.block_storage();
+            }
+            let _ = self.events.send(rt.snapshot());
+        } else {
+            self.tick_locked(&mut rt).await;
+        }
+        now
+    }
     pub async fn run_clock(self) {
         let mut previous = Instant::now();
         loop {
             let deadline = self.runtime.lock().await.next_tick;
             tokio::time::sleep_until(deadline).await;
-            let now = Instant::now();
-            let gap = now.duration_since(previous);
-            previous = now;
-            let mut rt = self.runtime.lock().await;
-            if gap > Duration::from_secs(3) && rt.state.status == Status::Running {
-                let mut candidate = rt.state.clone();
-                candidate.status = Status::Paused;
-                candidate.revision += 1;
-                if rt.persist(&candidate, &[], None).await.is_ok() {
-                    rt.state = candidate;
-                } else {
-                    rt.block_storage();
-                }
-                let _ = self.events.send(rt.snapshot());
-            }
-            let due = now >= rt.next_tick;
-            if due {
-                // Preserve the deadline for ordinary scheduler jitter, without
-                // replaying multiple ticks after slow I/O or a suspended host.
-                let next = rt.next_tick + Duration::from_secs(1);
-                rt.next_tick = if next > now {
-                    next
-                } else {
-                    now + Duration::from_secs(1)
-                };
-            }
-            drop(rt);
-            if due {
-                self.tick().await;
-            }
+            previous = self.clock_step(previous).await;
         }
     }
         pub async fn history(&self) -> Result<ServerMessage, String> {

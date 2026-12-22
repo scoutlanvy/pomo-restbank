@@ -6,7 +6,14 @@ use crate::{
 use restbank_domain::{Command, Mode, Status};
 use restbank_protocol::{CommandRequest, ServerMessage};
 use sqlx::{Connection, SqliteConnection};
-use std::path::Path;
+use std::{
+    future::{Future, poll_fn},
+    path::Path,
+    pin::pin,
+    task::Poll,
+    time::Duration,
+};
+use tokio::time::Instant;
 use uuid::Uuid;
 async fn command(engine: &Engine, command: Command) {
     let request = CommandRequest {
@@ -64,6 +71,44 @@ async fn pending_focus_survives_restart_and_records_once_at_the_threshold() {
     assert!(engine.snapshot().await.state.pending_focus.is_empty());
     engine.close().await.unwrap();
 }
+
+#[tokio::test]
+async fn overdue_tick_does_not_cut_into_a_queued_resume() {
+    let temp = tempfile::tempdir().unwrap();
+    let engine = source(temp.path()).await;
+    command(&engine, Command::Start { seconds: 0 }).await;
+    command(&engine, Command::Pause).await;
+
+    let mut runtime = engine.runtime.lock().await;
+    let previous = Instant::now();
+    runtime.next_tick = previous - Duration::from_millis(1);
+    let expected_seconds = runtime.state.timer.as_ref().unwrap().remaining_seconds;
+    let request = CommandRequest {
+        command_id: Uuid::new_v4(),
+        client_id: Uuid::new_v4(),
+        expected_revision: runtime.state.revision,
+        command: Command::Resume,
+    };
+    let mut clock = pin!(engine.clock_step(previous));
+    let mut resume = pin!(engine.command(&request));
+    // Queue the clock first and Resume second on the same runtime mutex.
+    poll_fn(|cx| {
+        assert!(clock.as_mut().poll(cx).is_pending());
+        assert!(resume.as_mut().poll(cx).is_pending());
+        Poll::Ready(())
+    })
+    .await;
+    drop(runtime);
+
+    let (_, result) = tokio::join!(clock, resume);
+    assert!(matches!(result, ServerMessage::Result { ok: true, .. }));
+    let resumed = engine.snapshot().await.state;
+    assert_eq!(resumed.status, Status::Running);
+    assert_eq!(resumed.tick_sequence, 0);
+    assert_eq!(resumed.timer.unwrap().remaining_seconds, expected_seconds);
+    engine.close().await.unwrap();
+}
+
 #[tokio::test]
 async fn import_copies_history_balance_progress_settings_and_recovers_paused_without_touching_source()
  {
