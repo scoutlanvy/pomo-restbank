@@ -50,7 +50,7 @@ The TypeScript entry point subscribes to Tauri view and history events, then coo
 
 Keyboard shortcuts: `Space` invokes Start Focus in Idle Pomodoro mode and the primary action for Running, Paused, and Alarm states (Pause, Resume, and Stop Alarm); `S` stops an active timer; `H` toggles the History panel in full view. Held/repeated presses issue at most one command until release; inputs, interactive controls, and open dialogs retain their normal keyboard behavior. Idle Manual and Choice do not start timers through `Space`.
 
-The frontend applies the saved light/dark theme (or the initial system preference) to both the document and the native Tauri window/WebView background at startup and on theme toggles, using narrowly scoped Tauri window permissions so the Windows title bar and resize surfaces follow the UI. Native failures are logged without interrupting timer controls.
+The frontend applies the saved light/dark theme (or the initial system preference) to both the document and the native Tauri window/WebView background. Changing **Color theme** in **Settings → Application** applies immediately. Native failures are logged without interrupting timer controls.
 
 The main view centers a countdown ring with mode/subject selection, Pause/Resume/Reset, an anchored balance popover with explicit break choices, and optional History. Settings uses a native HTML dialog with Escape/cancel semantics. Custom subject popover supports per-row right-click Remove, preserves selection while context menu is open, and returns to the list on Escape. Text from subject/history data is escaped before rendering. The CSP prevents arbitrary remote UI scripts.
 
