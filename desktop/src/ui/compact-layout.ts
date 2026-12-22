@@ -89,11 +89,10 @@ export function createCompactLayout({
       changing = false;
       syncButtons();
       scheduleFit();
-      if (restoreFocus) {
-        if (focused?.isConnected && focused.getClientRects().length) focused.focus();
-        else toggle.focus();
-      } else {
-        (document.activeElement as HTMLElement | null)?.blur?.();
+      if (focused?.isConnected && focused.getClientRects().length) {
+        focused.focus({ preventScroll: true });
+      } else if (restoreFocus) {
+        toggle.focus({ preventScroll: true });
       }
     }
   }
