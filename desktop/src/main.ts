@@ -44,7 +44,7 @@ const commands = createCommands({
   showError,
   render,
 });
-const settings = createSettings({ dialog, commands, getView, showError });
+const settings = createSettings({ dialog, commands, getView, showError, theme: shell.theme });
 const layout = createCompactLayout({
   workspace,
   windowLayout,

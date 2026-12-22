@@ -211,7 +211,6 @@
 
 :root[data-layout="compact"] .timer-toolbar-slot,
 :root[data-layout="compact"] .workspace-control-label,
-:root[data-layout="compact"] #theme,
 :root[data-layout="compact"] #history-toggle,
 :root[data-layout="compact"] #minimal-toggle,
 :root[data-layout="compact"] .card-toolbar,

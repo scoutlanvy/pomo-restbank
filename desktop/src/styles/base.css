@@ -876,7 +876,8 @@ h3 {
   line-height: 1.6;
 }
 
-form label {
+form label,
+.application-theme {
   display: block;
   font-size: 12px;
   margin: 15px 0;
@@ -884,7 +885,8 @@ form label {
 }
 
 form input:not([type="checkbox"]):not([type="range"]),
-form select {
+form select,
+.application-theme select {
   display: block;
   width: 100%;
   margin-top: 7px;

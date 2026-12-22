@@ -3,6 +3,8 @@ import type { View } from "../ipc-types";
 import type { Commands } from "./commands";
 import { escape, icon } from "./markup";
 
+export type Theme = "dark" | "light";
+
 export function mountShell(root: HTMLElement) {
   root.innerHTML = `
     <main>
@@ -19,7 +21,6 @@ export function mountShell(root: HTMLElement) {
               <span class="workspace-control-label">Compact</span>
             </button>
           </div>
-          <button class="icon-button" id="theme" aria-label="Toggle color theme" title="Toggle theme">${icon("sun")}</button>
           <button class="icon-button" id="settings" aria-label="Open settings" title="Settings">
             ${icon("settings")}<span class="workspace-control-label">Settings</span>
           </button>
@@ -29,7 +30,7 @@ export function mountShell(root: HTMLElement) {
     </main>
     <dialog id="modal"><div id="modal-content"></div></dialog>
   `;
-  setupTheme(root.querySelector("#theme")!);
+  const theme = setupTheme();
 
   const banner = root.querySelector<HTMLDivElement>("#banner")!;
   let renderedBanner: string | undefined;
@@ -60,23 +61,20 @@ export function mountShell(root: HTMLElement) {
     modal: root.querySelector<HTMLDialogElement>("#modal")!,
     settingsButton: root.querySelector<HTMLButtonElement>("#settings")!,
     historyButton: root.querySelector<HTMLButtonElement>("#history-toggle")!,
+    theme,
     renderBanner,
   };
 }
 
-function setupTheme(button: Element) {
+function setupTheme() {
   const saved = localStorage.getItem("restbank:theme");
-  let theme: "dark" | "light" = saved === "dark" || saved === "light"
+  let theme: Theme = saved === "dark" || saved === "light"
     ? saved
     : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   let nativeThemeUpdate = Promise.resolve();
 
   function applyTheme() {
     document.documentElement.dataset.theme = theme;
-    button.setAttribute(
-      "title",
-      theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
-    );
     const selected = theme;
     // Serialize native updates so rapid toggles keep the final selected theme.
     nativeThemeUpdate = nativeThemeUpdate
@@ -89,9 +87,13 @@ function setupTheme(button: Element) {
   }
 
   applyTheme();
-  button.addEventListener("click", () => {
-    theme = theme === "dark" ? "light" : "dark";
-    applyTheme();
-    localStorage.setItem("restbank:theme", theme);
-  });
+  return {
+    get current() { return theme; },
+    select(selected: Theme) {
+      if (selected === theme) return;
+      theme = selected;
+      applyTheme();
+      localStorage.setItem("restbank:theme", theme);
+    },
+  };
 }
