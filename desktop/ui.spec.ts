@@ -73,6 +73,34 @@ test("minimal timer stays usable in both themes and narrow window", async ({
   ).toBeTruthy();
   await expect(page.getByRole("button", { name: "Start focus" })).toBeEnabled();
 });
+test("Full toolbar stays inside the card and reuses its controls in Compact", async ({ page }) => {
+  await mock(page);
+  const toolbar = page.locator(".timer-toolbar-slot .workspace-controls");
+  const compactToggle = page.locator("#compact-toggle");
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect(toolbar).toBeVisible();
+  await expect(toolbar).toHaveText(/History\s+Compact\s+Settings/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const original = await compactToggle.elementHandle();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#history-toggle")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#history-panel")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#history-panel")).toBeHidden();
+  await page.keyboard.press("Tab");
+  await expect(compactToggle).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".section-top .workspace-controls")).toBeVisible();
+  await expect(compactToggle).toBeFocused();
+  await expect(page.locator("#history-toggle")).toBeHidden();
+  await expect(page.locator("#settings")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(toolbar).toBeVisible();
+  await expect(compactToggle).toBeFocused();
+  expect(await compactToggle.evaluate((node, before) => node === before, original)).toBe(true);
+});
+
 test("Settings exposes shortcuts in a keyboard-accessible tab", async ({ page }) => {
   await mock(page);
   await expect(page.locator("footer")).toHaveCount(0);
