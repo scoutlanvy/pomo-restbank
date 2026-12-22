@@ -37,6 +37,11 @@ pub struct Summary {
     pub count: u64,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ResetProgress {
+    pub subject: String,
+    pub duration_seconds: u32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ServerMessage {
     Snapshot {
@@ -48,6 +53,8 @@ pub enum ServerMessage {
         ok: bool,
         error: Option<String>,
         snapshot: Snapshot,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reset_progress: Option<ResetProgress>,
     },
     History {
         sessions: Vec<Session>,

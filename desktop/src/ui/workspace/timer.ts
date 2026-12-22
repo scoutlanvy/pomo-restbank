@@ -1,4 +1,4 @@
-import type { State, Status, View } from "../../ipc-types";
+import type { ResetProgress, State, Status, View } from "../../ipc-types";
 import type { Commands } from "../commands";
 import { setText } from "../dom";
 import { subjectLabel } from "../markup";
@@ -249,32 +249,33 @@ export function createTimer({
       : { type: primaryAction[state.status] });
   }
 
+  function confirmReset(progress: ResetProgress | null) {
+    manual.fill(0);
+    workspace.querySelectorAll<HTMLInputElement>(".duration-fields input").forEach((input) => {
+      input.value = "00";
+    });
+    updateCountdown();
+    if (progress) {
+      const duration = formatSavedDuration(progress.duration_seconds);
+      showSaveToast(`Saved ${duration} to ${subjectLabel(progress.subject)}`);
+    }
+  }
+
+  function reset() {
+    if (!commands.usable()) return;
+    if (saveToastTimer !== undefined) {
+      window.clearTimeout(saveToastTimer);
+      saveToastTimer = undefined;
+      const toast = workspace.querySelector<HTMLElement>("#save-toast");
+      if (toast) toast.hidden = true;
+    }
+    void commands.send({ type: "reset" });
+  }
+
   function bind() {
     bindDuration();
     workspace.querySelector("#primary")!.addEventListener("click", primary);
-    workspace.querySelector("#reset")!.addEventListener("click", () => {
-      const state = getView().snapshot?.state;
-      const timer = state?.timer;
-      const focus = timer?.phase === "focus" ? timer : timer?.suspended_focus;
-      const savedTimer = focus
-        ?? (timer?.phase === "manual" && timer.counts_toward_pomodoro ? timer : null);
-      let savedMessage: string | null = null;
-      if (savedTimer && savedTimer.remaining_seconds > 0) {
-        const elapsed = savedTimer.total_seconds - savedTimer.remaining_seconds;
-        if (elapsed > 0) {
-          savedMessage = `Saved ${formatSavedDuration(elapsed)} to ${subjectLabel(savedTimer.subject)}`;
-        }
-      }
-
-      manual.fill(0);
-      workspace.querySelectorAll<HTMLInputElement>(".duration-fields input").forEach((input) => {
-        input.value = "00";
-      });
-      updateCountdown();
-      void commands.send({ type: "reset" }).then((sent) => {
-        if (sent && savedMessage) showSaveToast(savedMessage);
-      });
-    });
+    workspace.querySelector("#reset")!.addEventListener("click", reset);
   }
 
   document.addEventListener("keydown", (event) => {
@@ -304,5 +305,5 @@ export function createTimer({
     spaceHeld = false;
   });
 
-  return { manual: manual as readonly number[], acceptSnapshot, updateCountdown, bind };
+  return { manual: manual as readonly number[], acceptSnapshot, updateCountdown, reset, confirmReset, bind };
 }

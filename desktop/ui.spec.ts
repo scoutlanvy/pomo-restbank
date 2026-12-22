@@ -1063,6 +1063,46 @@ test("failed IPC submission unlocks controls without delayed pending feedback", 
   await expect(page.locator("#banner")).toContainText("Simulated IPC failure");
 });
 
+test("Reset shows the saved duration only after the engine confirms it", async ({ page }) => {
+  await mock(page, { backend: "local" });
+  await updateState(page, {
+    status: "paused",
+    timer: { phase: "focus", total_seconds: 1500, remaining_seconds: 1400, subject: "Umum" },
+  });
+  const reset = page.locator("#reset");
+  const toast = page.locator("#save-toast");
+  await page.evaluate(() => { (window as any)._holdCommand = true; });
+  await reset.click();
+  await page.waitForFunction(() => typeof (window as any)._finishCommand === "function");
+  await page.evaluate(async () => {
+    const w = window as any;
+    await w._update({ pending: "reset-request" });
+    w._finishCommand();
+  });
+  await expect(reset).toBeDisabled();
+  await expect(toast).toBeHidden();
+
+  await page.evaluate(() => (window as any)._update({ pending: null, error: "Storage write failed" }));
+  await expect(page.locator("#banner")).toContainText("Storage write failed");
+  await expect(toast).toBeHidden();
+
+  await page.evaluate(() => { (window as any)._holdCommand = false; });
+  await reset.click();
+  await expect.poll(() => page.evaluate(() => (window as any)._commands.length)).toBe(2);
+  await expect(toast).toBeHidden();
+  await updateState(page, { status: "idle", timer: null, shared_progress: 101 });
+  await page.evaluate(async () => {
+    const w = window as any;
+    await w._update({ error: null });
+    await w.__TAURI_INTERNALS__.invoke("plugin:event|emit", {
+      event: "restbank:reset",
+      payload: { subject: "Umum", duration_seconds: 101 },
+    });
+  });
+  await expect(toast).toHaveText("Saved 1m 41s to General");
+  await expect(toast).toBeVisible();
+});
+
 async function enterCompact(page: Page) {
   await page
     .getByRole("button", { name: "Enter compact mode", exact: true })

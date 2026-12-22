@@ -61,6 +61,12 @@ pub struct Timer {
     pub return_to_choice: bool,
     pub suspended_focus: Option<Box<Timer>>,
 }
+impl Timer {
+    fn unfinished_elapsed(&self) -> Option<u32> {
+        let elapsed = self.total_seconds - self.remaining_seconds;
+        (self.remaining_seconds > 0 && elapsed > 0).then_some(elapsed)
+    }
+}
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Session {
     pub session_id: Uuid,
@@ -231,17 +237,29 @@ impl State {
         }
     }
     pub fn target_progress(&self) -> u32 {
-        let focus = self.timer.as_ref().and_then(|t| {
+        self.focus_timer()
+            .filter(|t| t.remaining_seconds > 0)
+            .map_or_else(
+                || self.progress(&self.subject),
+                |t| self.focus_seconds - t.remaining_seconds,
+            )
+    }
+    fn focus_timer(&self) -> Option<&Timer> {
+        self.timer.as_ref().and_then(|t| {
             if t.phase == Phase::Focus {
                 Some(t)
             } else {
                 t.suspended_focus.as_deref()
             }
-        });
-        focus.filter(|t| t.remaining_seconds > 0).map_or_else(
-            || self.progress(&self.subject),
-            |t| self.focus_seconds - t.remaining_seconds,
-        )
+        })
+    }
+    pub fn reset_progress(&self) -> Option<(&str, u32)> {
+        let timer = self.focus_timer().or_else(|| {
+            self.timer.as_ref().filter(|timer| {
+                timer.phase == Phase::Manual && timer.counts_toward_pomodoro
+            })
+        })?;
+        Some((&timer.subject, timer.unfinished_elapsed()?))
     }
     fn set_progress(&mut self, subject: &str, value: u32) {
         match self.settings.focus_scope {
@@ -394,35 +412,19 @@ impl State {
                 self.status = Status::Running;
             }
             Command::Reset => {
-                let focus = self
-                    .timer
-                    .as_ref()
-                    .and_then(|t| {
-                        if t.phase == Phase::Focus {
-                            Some(t)
-                        } else {
-                            t.suspended_focus.as_deref()
-                        }
-                    })
-                    .cloned();
-                if let Some(focus) = focus {
-                    // Completed targets have already been recorded before the alarm.
-                    let elapsed = focus.total_seconds - focus.remaining_seconds;
-                    if elapsed > 0 && focus.remaining_seconds > 0 {
-                        sessions.extend(self.collect_focus(&focus, elapsed, now));
-                        self.set_progress(&focus.subject, self.progress(&focus.subject) + elapsed);
-                    }
+                if let Some(focus) = self.focus_timer().cloned()
+                    && let Some(elapsed) = focus.unfinished_elapsed()
+                {
+                    sessions.extend(self.collect_focus(&focus, elapsed, now));
+                    self.set_progress(&focus.subject, self.progress(&focus.subject) + elapsed);
                 }
                 if let Some(timer) = self.timer.clone()
                     && timer.phase == Phase::Manual
-                    && timer.remaining_seconds > 0
+                    && let Some(elapsed) = timer.unfinished_elapsed()
                 {
-                    let elapsed = timer.total_seconds - timer.remaining_seconds;
-                    if elapsed > 0 {
-                        sessions.extend(self.collect_focus(&timer, elapsed, now));
-                        if timer.counts_toward_pomodoro {
-                            self.credit_manual(&timer.subject, elapsed);
-                        }
+                    sessions.extend(self.collect_focus(&timer, elapsed, now));
+                    if timer.counts_toward_pomodoro {
+                        self.credit_manual(&timer.subject, elapsed);
                     }
                 }
                 self.timer = None;

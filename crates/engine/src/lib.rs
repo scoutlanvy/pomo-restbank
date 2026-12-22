@@ -2,7 +2,7 @@ pub mod migration;
 pub mod preferences;
 use chrono::Utc;
 use restbank_domain::{Command, Session, State, Status};
-use restbank_protocol::{CommandRequest, ServerMessage, Snapshot, Summary};
+use restbank_protocol::{CommandRequest, ResetProgress, ServerMessage, Snapshot, Summary};
 use sqlx::{
     Row, SqlitePool,
     sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
@@ -189,14 +189,14 @@ impl Engine {
     }
     pub async fn command(&self, request: &CommandRequest) -> ServerMessage {
         let mut rt = self.runtime.lock().await;
-        let outcome: Result<(), String> = async {
+        let outcome: Result<Option<ResetProgress>, String> = async {
             let prior = sqlx::query("SELECT request_json FROM command_receipts WHERE command_id=?")
                 .bind(request.command_id.to_string()).fetch_optional(&rt.pool).await.map_err(|_| "Storage unavailable.".to_string())?;
             if let Some(row) = prior {
                 if row.get::<String, _>("request_json") != serde_json::to_string(request).unwrap() {
                     return Err("Command ID was already used for a different request.".into());
                 }
-                return Ok(());
+                return Ok(None);
             }
             if request.expected_revision != rt.state.revision { return Err("State changed on another client. Review the latest state and try again.".into()); }
             if rt.storage_error.is_some() && !matches!(request.command, Command::RetryStorage) { return Err("Storage is blocked. Press Retry first.".into()); }
@@ -208,18 +208,31 @@ impl Engine {
             if rt.persist(&candidate, &sessions, Some(request)).await.is_err() {
                 rt.block_storage(); return Err("Could not save the command. No success was acknowledged; press Retry after fixing storage.".into());
             }
+            let reset_progress = if matches!(request.command, Command::Reset) {
+                rt.state.reset_progress().map(|(subject, duration_seconds)| ResetProgress {
+                    subject: subject.to_owned(),
+                    duration_seconds,
+                })
+            } else {
+                None
+            };
             rt.state = candidate; rt.storage_error = None;
             // Every command starts a fresh running-second interval (no paused fraction is counted).
             rt.next_tick = Instant::now() + Duration::from_secs(1);
-            Ok(())
+            Ok(reset_progress)
         }.await;
         let snapshot = rt.snapshot();
         let _ = self.events.send(snapshot.clone());
+        let (reset_progress, error) = match outcome {
+            Ok(reset_progress) => (reset_progress, None),
+            Err(error) => (None, Some(error)),
+        };
         ServerMessage::Result {
             command_id: request.command_id,
-            ok: outcome.is_ok(),
-            error: outcome.err(),
+            ok: error.is_none(),
+            error,
             snapshot,
+            reset_progress,
         }
     }
     /// One durable timer second. Exposed for deterministic integration tests.

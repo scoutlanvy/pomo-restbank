@@ -67,4 +67,5 @@ type Session = {
 };
 type Summary = { subject: string; duration_seconds: number; count: number };
 export type History = { type: "history"; sessions: Session[]; summary: Summary[] };
+export type ResetProgress = { subject: string; duration_seconds: number };
 export type Command = { type: string; [key: string]: string | number | boolean };

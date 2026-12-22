@@ -146,6 +146,7 @@ async fn receive(client: &Client, app: &tauri::AppHandle, message: ServerMessage
         return;
     }
     let mut inner = client.inner.lock().await;
+    let mut reset = None;
     let incoming = match &message {
         ServerMessage::Snapshot { snapshot, initial } => Some((snapshot.clone(), *initial)),
         ServerMessage::Result {
@@ -153,12 +154,14 @@ async fn receive(client: &Client, app: &tauri::AppHandle, message: ServerMessage
             ok,
             error,
             snapshot,
+            reset_progress,
         } => {
-            if inner
-                .pending
-                .as_ref()
-                .is_some_and(|p| p.command_id == *command_id)
+            if let Some(pending) = &inner.pending
+                && pending.command_id == *command_id
             {
+                if *ok && matches!(pending.command, Command::Reset) {
+                    reset = Some(reset_progress);
+                }
                 inner.pending = None;
                 inner.view.pending = None;
             }
@@ -191,6 +194,9 @@ async fn receive(client: &Client, app: &tauri::AppHandle, message: ServerMessage
     }
     drop(inner);
     publish(client, app).await;
+    if let Some(progress) = reset {
+        let _ = app.emit("restbank:reset", progress);
+    }
 }
 
 async fn local_worker(

@@ -406,7 +406,13 @@ export function createWorkspace({
     setText(contribution, `Count toward Pomodoro: ${counts ? "On" : "Off"}`);
   }
 
-  return { render, acceptSnapshot: timer.acceptSnapshot, updateCountdown: timer.updateCountdown };
+  return {
+    render,
+    acceptSnapshot: timer.acceptSnapshot,
+    updateCountdown: timer.updateCountdown,
+    reset: timer.reset,
+    confirmReset: timer.confirmReset,
+  };
 }
 
 function connectionName(view: View) {

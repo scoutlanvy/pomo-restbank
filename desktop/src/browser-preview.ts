@@ -108,8 +108,10 @@ export function installBrowserPreview() {
       return null;
     }
     if (name === "send_command") {
-      command(payload?.command as Command);
+      const request = payload?.command as Command;
+      command(request);
       await publish();
+      if (request.type === "reset") await emit("restbank:reset", null);
       return null;
     }
     if (name === "request_history") {

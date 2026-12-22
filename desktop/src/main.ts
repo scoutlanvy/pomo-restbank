@@ -1,7 +1,7 @@
 import "./style.css";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { History, View } from "./ipc-types";
+import type { History, ResetProgress, View } from "./ipc-types";
 import { createCommands } from "./ui/commands";
 import { createCompactLayout } from "./ui/compact-layout";
 import { createDialog } from "./ui/dialog";
@@ -88,7 +88,7 @@ window.addEventListener("keydown", (event) => {
     toggleHistory();
   } else if (key === "s" && commands.available() && view.snapshot.state.status !== "idle") {
     event.preventDefault();
-    void commands.send({ type: "reset" });
+    workspaceView.reset();
   }
 });
 setInterval(workspaceView.updateCountdown, 200);
@@ -198,6 +198,9 @@ async function boot() {
   await listen<History>("restbank:history", ({ payload }) => {
     history = payload;
     renderHistory();
+  });
+  await listen<ResetProgress | null>("restbank:reset", ({ payload }) => {
+    workspaceView.confirmReset(payload);
   });
   const initial = await call<View>("get_view");
   if (initial) applyView(initial);

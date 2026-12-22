@@ -300,6 +300,63 @@ async fn shutdown_refuses_to_acknowledge_an_unsaved_pause() {
     engine.close().await.unwrap();
 }
 
+#[tokio::test]
+async fn reset_reports_progress_only_after_storage_commits() {
+    let temp = tempfile::tempdir().unwrap();
+    let engine = source(temp.path()).await;
+    command(&engine, Command::Start { seconds: 0 }).await;
+    engine.tick().await;
+
+    let mut db = SqliteConnection::connect(&format!(
+        "sqlite:{}",
+        temp.path().join("restbank.sqlite3").display()
+    ))
+    .await
+    .unwrap();
+    sqlx::query("CREATE TRIGGER fail_reset BEFORE UPDATE ON workspace BEGIN SELECT RAISE(ABORT,'test reset failure'); END")
+        .execute(&mut db)
+        .await
+        .unwrap();
+
+    let mut request = CommandRequest {
+        command_id: Uuid::new_v4(),
+        client_id: Uuid::new_v4(),
+        expected_revision: engine.snapshot().await.state.revision,
+        command: Command::Reset,
+    };
+    assert!(matches!(
+        engine.command(&request).await,
+        ServerMessage::Result {
+            ok: false,
+            reset_progress: None,
+            ..
+        }
+    ));
+    assert_eq!(engine.snapshot().await.state.shared_progress, 0);
+
+    sqlx::query("DROP TRIGGER fail_reset")
+        .execute(&mut db)
+        .await
+        .unwrap();
+    db.close().await.unwrap();
+    command(&engine, Command::RetryStorage).await;
+    request.command_id = Uuid::new_v4();
+    request.expected_revision = engine.snapshot().await.state.revision;
+    let ServerMessage::Result {
+        ok: true,
+        reset_progress: Some(progress),
+        snapshot,
+        ..
+    } = engine.command(&request).await
+    else {
+        panic!("Expected committed Reset progress");
+    };
+    assert_eq!(progress.subject, "Umum");
+    assert_eq!(progress.duration_seconds, 1);
+    assert_eq!(snapshot.state.shared_progress, 1);
+    engine.close().await.unwrap();
+}
+
 #[test]
 fn a_profile_cannot_open_another_backend_before_quit() {
     let temp = tempfile::tempdir().unwrap();
