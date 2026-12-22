@@ -885,8 +885,7 @@ form label,
 }
 
 form input:not([type="checkbox"]):not([type="range"]),
-form select,
-.application-theme select {
+:is(form, .application-theme) select {
   display: block;
   width: 100%;
   margin-top: 7px;
@@ -897,30 +896,30 @@ form select,
   background: var(--field);
 }
 
-form select:focus-visible {
+:is(form, .application-theme) select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-form select option {
+:is(form, .application-theme) select option {
   color: var(--text);
   background: var(--field);
 }
 
 @supports (appearance: base-select) {
-  form select {
+  :is(form, .application-theme) select {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
 
-  form select,
-  form select::picker(select) {
+  :is(form, .application-theme) select,
+  :is(form, .application-theme) select::picker(select) {
     appearance: base-select;
   }
 
-  form select::picker(select) {
+  :is(form, .application-theme) select::picker(select) {
     max-height: min(240px, 40dvh);
     overflow-y: auto;
     margin-top: 6px;
@@ -932,34 +931,34 @@ form select option {
     box-shadow: var(--shadow);
   }
 
-  form select option {
+  :is(form, .application-theme) select option {
     padding: 10px 12px;
     border-radius: 6px;
     background: transparent;
   }
 
-  form select option:checked {
+  :is(form, .application-theme) select option:checked {
     color: var(--accent);
     background: var(--accent-soft);
   }
 
-  form select option:hover,
-  form select option:focus {
+  :is(form, .application-theme) select option:hover,
+  :is(form, .application-theme) select option:focus {
     background: var(--surface);
   }
 
-  form select:open {
+  :is(form, .application-theme) select:open {
     border-color: var(--accent);
   }
 
-  form select::picker-icon {
+  :is(form, .application-theme) select::picker-icon {
     color: var(--muted);
     transition:
       transform 160ms ease,
       color 160ms ease;
   }
 
-  form select:open::picker-icon {
+  :is(form, .application-theme) select:open::picker-icon {
     transform: rotate(180deg);
     color: var(--accent);
   }

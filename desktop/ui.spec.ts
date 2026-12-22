@@ -82,6 +82,38 @@ test("minimal timer stays usable in both themes and narrow window", async ({
   await expect(page.getByRole("button", { name: "Start focus" })).toBeEnabled();
 });
 
+test("Color theme uses the shared dropdown styles and supports keyboard selection", async ({ page }) => {
+  await mock(page);
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("tab", { name: "Application" }).click();
+  const theme = page.getByLabel("Color theme");
+  const closeBehavior = page.locator("#close-behavior");
+  const expectSelectedStyle = async () => {
+    const selectedBackground = await closeBehavior.locator("option:checked").evaluate(
+      (option) => getComputedStyle(option).backgroundColor,
+    );
+    await expect(theme.locator("option:checked")).toHaveCSS("background-color", selectedBackground);
+  };
+
+  await expect(theme).toHaveCSS("appearance", "base-select");
+  await expectSelectedStyle();
+  await theme.press("Space");
+  await expect(page.locator("#theme:open")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(theme).toHaveValue("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  await expectSelectedStyle();
+  await theme.press("Space");
+  await expect(page.locator("#theme:open")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator("#theme:open")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("Full toolbar stays inside the card and reuses its controls in Compact", async ({ page }) => {
   await mock(page);
   const toolbar = page.locator(".timer-toolbar-slot .workspace-controls");
