@@ -384,7 +384,7 @@
   content: attr(data-tooltip);
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 4px);
+  top: calc(100% + 2px);
   padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -395,7 +395,7 @@
   white-space: nowrap;
   box-shadow: 0 8px 24px #00000038;
   opacity: 0;
-  transform: translate(-50%, 4px);
+  transform: translate(-50%, -4px);
   pointer-events: none;
   transition: opacity 120ms ease, transform 120ms ease;
   z-index: 4;
