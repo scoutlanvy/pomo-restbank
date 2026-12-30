@@ -229,7 +229,6 @@ export function createWorkspace({
       setTotalMinutes(Math.min(5, Math.max(1, getMaxMinutes())));
       positionPopover();
       minutesInput.focus();
-      minutesInput.select();
     });
 
     popup.addEventListener("keydown", (event) => {
