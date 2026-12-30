@@ -130,6 +130,7 @@ export function createSubjects(
     deleteSubject.title = lockedByTimer
       ? "Stop the timer to delete subject"
       : "Delete selected subject";
+    deleteSubject.hidden = state.subject === "Umum" || lockedByTimer;
     commands.lockControl(deleteSubject, unavailable || state.subject === "Umum");
 
     const popup = workspace.querySelector<HTMLElement>("#subject-popup")!;
