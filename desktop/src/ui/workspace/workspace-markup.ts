@@ -120,13 +120,37 @@ export function workspaceMarkup(
       </div>
       <div id="bank-actions-slot">
         <div class="break-actions">
-          <button id="break-5m" class="bank-pill">5m</button>
           <button id="break-all" class="bank-pill bank-pill-primary">Use all</button>
-          <button id="break-choose" class="bank-pill">Custom</button>
+          <button id="break-choose" class="bank-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="break-custom-popup">Custom</button>
         </div>
       </div>
       <button id="skip-bank" class="bank-pill bank-pill-primary" hidden>Skip &amp; bank rest</button>
       <span id="bank-manual-note" class="bank-manual-note" hidden>Available in Pomodoro mode</span>
+    </div>
+    <div id="break-custom-popup" class="break-custom-popup" popover="auto" role="dialog" aria-labelledby="break-custom-heading">
+      <div class="break-custom-head">
+        <span id="break-custom-heading">Custom break</span>
+        <span id="break-custom-max" class="break-custom-max"></span>
+      </div>
+      <form id="break-form" class="break-form">
+        <div class="break-stepper">
+          <button type="button" id="break-step-down" class="break-step-btn" aria-label="Decrease break by 1 minute">−</button>
+          <div class="break-stepper-inputs">
+            <label id="break-hours-wrap" class="break-unit" hidden>
+              <input id="break-hours" inputmode="numeric" type="number" min="0" value="0" aria-label="Hours" aria-describedby="break-duration-error">
+              <span>h</span>
+            </label>
+            <label class="break-unit">
+              <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59" value="5" aria-label="Minutes" aria-describedby="break-duration-error" required>
+              <span>min</span>
+            </label>
+          </div>
+          <button type="button" id="break-step-up" class="break-step-btn" aria-label="Increase break by 1 minute">+</button>
+        </div>
+        <div id="break-preset-chips" class="break-preset-chips" role="group" aria-label="Quick break presets"></div>
+        <p id="break-duration-error" class="error-text break-custom-error" aria-live="polite"></p>
+        <button class="break-custom-submit" type="submit">Start break</button>
+      </form>
     </div>
     ${import.meta.env.DEV ? `
     <div id="dev-tools-popup" class="developer-tools" popover="auto" role="dialog" aria-labelledby="developer-tools-heading">

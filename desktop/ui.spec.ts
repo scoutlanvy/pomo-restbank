@@ -731,7 +731,8 @@ test("DEV balance control submits credit only for an idle local timer", async ({
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await page.locator("#break-choose").click();
   await expect(page.locator("#break-hours")).toBeVisible();
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#break-custom-popup")).toBeHidden();
   await page.getByRole("button", { name: "DEV tools", exact: true }).click();
   const resetBalance = page.getByRole("button", { name: "Reset test balance (DEV)" });
   await resetBalance.click();
@@ -768,14 +769,14 @@ test("local validation survives updates and clears when corrected", async ({
   await page.locator("#break-choose").click();
   await expect(page.getByRole("spinbutton", { name: "Seconds" })).toHaveCount(0);
   await page.locator("#break-minutes").fill("6");
-  await expect(page.getByRole("button", { name: "Start break" })).toBeDisabled();
+  await expect(page.locator(".break-custom-submit")).toBeDisabled();
   await page.evaluate(() => (window as any)._update({}));
   await expect(page.locator("#break-duration-error")).toHaveText(
     "Choose a positive duration within your balance.",
   );
   await page.locator("#break-minutes").fill("2");
   await expect(page.locator("#break-duration-error")).toBeEmpty();
-  await page.getByRole("button", { name: "Start break" }).click();
+  await page.getByRole("button", { name: "Start 2m break" }).click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "start_break",
     seconds: 120,
@@ -1667,30 +1668,30 @@ for (const [seconds, label] of [
     await mock(page);
     await updateState(page, { balance_seconds: seconds });
     await expect(page.locator("#balance-value")).toHaveText(label);
-    await expect(page.locator("#break-5m")).toBeEnabled({ enabled: seconds >= 300 });
+    await expect(page.locator("#break-5m")).toHaveCount(0);
     await expect(page.locator("#break-choose")).toBeEnabled({ enabled: seconds >= 60 });
 
     if (seconds >= 60) {
       await page.locator("#break-choose").click();
-      const dialogBalance = {
-        220: "03:40", 300: "05:00", 3599: "59:59", 3600: "1:00:00",
-        3900: "1:05:00", 3942: "1:05:42",
+      const expectedMax = {
+        220: "max 03:40", 300: "max 05:00", 3599: "max 59:59", 3600: "max 1:00:00",
+        3900: "max 1:05:00", 3942: "max 1:05:42",
       }[seconds];
-      await expect(page.locator(".break-balance-pill strong")).toHaveText(dialogBalance!);
-      await expect(page.locator("#break-hours")).toBeVisible();
-      await expect(page.locator("#break-hours")).toBeEnabled({ enabled: seconds >= 3600 });
+      await expect(page.locator("#break-custom-max")).toHaveText(expectedMax!);
+      await expect(page.locator("#break-hours")).toBeVisible({ visible: seconds >= 3600 });
       await page.locator("#break-minutes").fill("1");
       if (seconds >= 3600) {
         await page.locator("#break-hours").fill("1");
         await page.locator("#break-minutes").fill("0");
       }
-      await page.getByRole("button", { name: "Start break", exact: true }).click();
+      await page.locator(".break-custom-submit").click();
       expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
         type: "start_break",
         seconds: seconds >= 3600 ? 3600 : 60,
       });
       await page.locator("#break-choose").click();
-      await page.getByRole("button", { name: "Cancel", exact: true }).click();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#break-custom-popup")).toBeHidden();
     }
     if (seconds > 0) {
       await page.locator("#break-all").click();
