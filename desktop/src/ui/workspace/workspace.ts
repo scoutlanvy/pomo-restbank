@@ -135,6 +135,7 @@ export function createWorkspace({
     const trigger = workspace.querySelector<HTMLButtonElement>("#break-choose")!;
     const popup = workspace.querySelector<HTMLElement>("#break-custom-popup")!;
     const form = popup.querySelector<HTMLFormElement>("#break-form")!;
+    const stepper = popup.querySelector<HTMLElement>(".break-stepper")!;
     const display = popup.querySelector<HTMLButtonElement>("#break-duration-display")!;
     const editWrap = popup.querySelector<HTMLElement>("#break-edit-wrap")!;
     const input = popup.querySelector<HTMLInputElement>("#break-minutes")!;
@@ -289,6 +290,14 @@ export function createWorkspace({
       if (editing) setEditing(false);
       setTotalMinutes(currentMinutes + 1);
     });
+    stepper.addEventListener("wheel", (event) => {
+      if (event.deltaY === 0) return;
+      event.preventDefault();
+      const base = editing ? parseDuration(input.value) : currentMinutes;
+      const start = Number.isInteger(base) && base >= 1 ? base : currentMinutes;
+      const step = event.shiftKey ? 5 : 1;
+      setTotalMinutes(start + (event.deltaY < 0 ? step : -step));
+    }, { passive: false });
     chips.addEventListener("click", (event) => {
       const chip = (event.target as Element).closest<HTMLButtonElement>(".break-chip");
       if (!chip || chip.disabled) return;
