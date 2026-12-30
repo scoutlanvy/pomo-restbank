@@ -886,13 +886,13 @@
 
 .bank-pill {
   height: 30px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: 9px;
   font-size: 12px;
   font-weight: 600;
-  background: color-mix(in srgb, var(--break) 12%, transparent);
+  background: color-mix(in srgb, var(--break) 17%, transparent);
   border: 1px solid transparent;
-  color: color-mix(in srgb, var(--break) 75%, var(--text));
+  color: var(--break);
   white-space: nowrap;
 }
 
@@ -901,18 +901,18 @@
 }
 
 .bank-pill:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--break) 20%, transparent);
+  background: color-mix(in srgb, var(--break) 26%, transparent);
   color: var(--break);
 }
 
 .bank-pill-primary {
-  background: color-mix(in srgb, var(--break) 22%, transparent);
+  background: color-mix(in srgb, var(--break) 17%, transparent);
   border-color: transparent;
   color: var(--break);
 }
 
 .bank-pill-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--break) 30%, transparent);
+  background: color-mix(in srgb, var(--break) 26%, transparent);
 }
 
 /* History panel and compact preview */
