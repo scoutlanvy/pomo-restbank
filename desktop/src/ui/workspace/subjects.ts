@@ -70,9 +70,11 @@ export function createSubjects(
       remove.disabled = false;
       menu.hidden = false;
       const menuHeight = menu.offsetHeight || 72;
-      const maxTop = Math.max(4, popup.scrollHeight - menuHeight - 4);
-      menu.style.top = `${Math.min(Math.max(4, row.offsetTop), maxTop)}px`;
-      menu.style.left = `${Math.max(6, popup.clientWidth - 155 - 6)}px`;
+      const visibleTop = popup.scrollTop + 4;
+      const visibleBottom = popup.scrollTop + popup.clientHeight - menuHeight - 4;
+      const clampedTop = Math.min(Math.max(visibleTop, row.offsetTop), Math.max(visibleTop, visibleBottom));
+      menu.style.top = `${clampedTop}px`;
+      menu.style.left = `${Math.max(6, popup.clientWidth - menu.offsetWidth - 6)}px`;
       rename.focus();
     });
     rename.addEventListener("click", () => {
