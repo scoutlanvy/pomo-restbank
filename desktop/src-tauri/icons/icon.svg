@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="tile-bg" x1="24" y1="12" x2="232" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e2436"/>
+      <stop offset="100%" stop-color="#111521"/>
+    </linearGradient>
+    <linearGradient id="tile-rim" x1="128" y1="16" x2="128" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="coin-rim" x1="128" y1="64" x2="128" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9b8eff"/>
+      <stop offset="100%" stop-color="#6958e8"/>
+    </linearGradient>
+    <linearGradient id="coin-face" x1="128" y1="72" x2="128" y2="172" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c6cf6"/>
+      <stop offset="100%" stop-color="#6150df"/>
+    </linearGradient>
+    <linearGradient id="slot-bar" x1="128" y1="136" x2="128" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#42e3a8"/>
+      <stop offset="100%" stop-color="#22b57e"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#070910" flood-opacity="0.45"/>
+    </filter>
+    <filter id="hand-shadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2a206e" flood-opacity="0.35"/>
+    </filter>
+    <clipPath id="coin-slot-clip">
+      <rect x="52" y="40" width="152" height="124"/>
+    </clipPath>
+  </defs>
+
+  <!-- Squircle Tile -->
+  <rect x="10" y="10" width="236" height="236" rx="56" fill="url(#tile-bg)"/>
+  <rect x="16" y="16" width="224" height="224" rx="50" fill="none" stroke="url(#tile-rim)" stroke-width="2"/>
+
+  <!-- Emerald Bank Slot Base -->
+  <g filter="url(#soft-shadow)">
+    <rect x="40" y="136" width="176" height="60" rx="30" fill="url(#slot-bar)"/>
+    <!-- Recessed Dark Slot Opening -->
+    <rect x="58" y="149" width="140" height="18" rx="9" fill="#0d111b"/>
+  </g>
+
+  <!-- Indigo-Violet Time Coin slipping into the slot -->
+  <g clip-path="url(#coin-slot-clip)">
+    <circle cx="128" cy="122" r="57" fill="url(#coin-rim)"/>
+    <circle cx="128" cy="122" r="49" fill="url(#coin-face)"/>
+    <!-- Clock Hands (12 & 2) -->
+    <g filter="url(#hand-shadow)" stroke="#f3f4f8" stroke-width="9.5" stroke-linecap="round">
+      <line x1="128" y1="122" x2="128" y2="85"/>
+      <line x1="128" y1="122" x2="154" y2="107"/>
+    </g>
+    <circle cx="128" cy="122" r="7" fill="#f3f4f8"/>
+  </g>
+
+  <!-- Crisp Front Lip Highlight along slot bottom -->
+  <rect x="64" y="166" width="128" height="2" rx="1" fill="#8df5ce" fill-opacity="0.35"/>
+</svg>
