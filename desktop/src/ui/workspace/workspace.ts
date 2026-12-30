@@ -122,80 +122,150 @@ export function createWorkspace({
         });
       }
     }
-    workspace.querySelector("#break-5m")!.addEventListener("click", () => {
-      const state = getState();
-      const seconds = Math.min(300, state.balance_seconds);
-      if (seconds < 1) return;
-      void commands.send({ type: "start_break", seconds });
-    });
     workspace.querySelector("#break-all")!.addEventListener("click", () => {
       void commands.send({
         type: "start_break",
         seconds: Math.min(getState().balance_seconds, 4294967295),
       });
     });
-    workspace.querySelector("#break-choose")!.addEventListener("click", chooseBreak);
+    setupCustomBreakPopover();
   }
 
-  function chooseBreak() {
-    const balance = getState().balance_seconds;
-    const defaultMinutes = Math.min(5, Math.floor(balance / 60));
-    dialog.open("Choose your break", `
-      <div class="break-balance-pill">
-        <span>Available balance:</span>
-        <strong>${formatTime(balance, { compact: true })}</strong>
-      </div>
-      <form id="break-form" class="break-form">
-        <div class="form-grid">
-          <label>
-            Hours
-            <input id="break-hours" inputmode="numeric" type="number" min="0"
-                   max="${Math.min(99, Math.floor(balance / 3600))}" value="0"
-                   aria-describedby="break-duration-error" ${balance < 3600 ? "disabled" : ""} required>
-          </label>
-          <label>
-            Minutes
-            <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59"
-                   value="${defaultMinutes}" aria-describedby="break-duration-error" required>
-          </label>
-        </div>
-        <p id="break-duration-error" class="error-text" aria-live="polite"></p>
-        <div class="dialog-actions">
-          <button class="secondary" type="button" id="cancel-break">Cancel</button>
-          <button class="primary break-submit" type="submit">Start break</button>
-        </div>
-      </form>
-    `);
-    const form = dialog.content.querySelector<HTMLFormElement>("#break-form")!;
-    const hoursInput = form.querySelector<HTMLInputElement>("#break-hours")!;
-    const minutesInput = form.querySelector<HTMLInputElement>("#break-minutes")!;
-    const submit = form.querySelector<HTMLButtonElement>(".break-submit")!;
+  function setupCustomBreakPopover() {
+    const trigger = workspace.querySelector<HTMLButtonElement>("#break-choose")!;
+    const popup = workspace.querySelector<HTMLElement>("#break-custom-popup")!;
+    const form = popup.querySelector<HTMLFormElement>("#break-form")!;
+    const hoursInput = popup.querySelector<HTMLInputElement>("#break-hours")!;
+    const minutesInput = popup.querySelector<HTMLInputElement>("#break-minutes")!;
+    const chips = popup.querySelector<HTMLElement>("#break-preset-chips")!;
+    const submit = popup.querySelector<HTMLButtonElement>(".break-custom-submit")!;
+    const maxLabel = popup.querySelector<HTMLElement>("#break-custom-max")!;
+    const errorEl = popup.querySelector<HTMLElement>("#break-duration-error")!;
 
-    function validateDuration() {
-      const total = Number(hoursInput.value) * 3600 + Number(minutesInput.value) * 60;
-      const valid = form.checkValidity() && Number.isInteger(total) && total > 0 &&
-        total <= getState().balance_seconds;
-      setText(form.querySelector("#break-duration-error"), valid
-        ? "" : "Choose a positive duration within your balance.");
-      submit.disabled = !valid;
-      minutesInput.setAttribute("aria-invalid", String(!valid));
-      return valid ? total : null;
+    trigger.popoverTargetElement = popup;
+    trigger.popoverTargetAction = "toggle";
+
+    const getMaxMinutes = () => Math.floor(getState().balance_seconds / 60);
+
+    function formatDisplay(totalMinutes: number) {
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      if (h > 0 && m > 0) return `${h}h ${m}m`;
+      if (h > 0) return `${h}h`;
+      return `${m} min`;
     }
 
-    form.addEventListener("input", validateDuration);
-    validateDuration();
-    const focusInput = form.querySelector<HTMLInputElement>("#break-minutes")!;
-    const currentValue = focusInput.value;
-    focusInput.focus();
-    focusInput.value = "";
-    focusInput.value = currentValue;
-    form.querySelector("#cancel-break")!.addEventListener("click", () => dialog.close());
+    function formatBreakLabel(totalMinutes: number) {
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      if (h > 0 && m > 0) return `Start ${h}h ${m}m break`;
+      if (h > 0) return `Start ${h}h break`;
+      return `Start ${m}m break`;
+    }
+
+    function readTotalMinutes() {
+      const h = hoursInput.disabled ? 0 : Number(hoursInput.value);
+      const m = Number(minutesInput.value);
+      if (!Number.isFinite(h) || !Number.isFinite(m)) return NaN;
+      return h * 60 + m;
+    }
+
+    function setTotalMinutes(totalMinutes: number) {
+      const maxMin = getMaxMinutes();
+      const clamped = Math.max(1, Math.min(totalMinutes, maxMin));
+      if (hoursInput.disabled) {
+        hoursInput.value = "0";
+        minutesInput.value = String(clamped);
+      } else {
+        hoursInput.value = String(Math.floor(clamped / 60));
+        minutesInput.value = String(clamped % 60);
+      }
+      syncPopover();
+    }
+
+    function renderChips(maxMin: number, activeMin: number) {
+      const presets = maxMin <= 5 ? [1, 2, 3, 5] : [5, 10, 15, 30];
+      chips.innerHTML = presets.map((m) => {
+        const disabled = m > maxMin ? "disabled" : "";
+        const selected = m === activeMin && m <= maxMin ? " selected" : "";
+        return `<button type="button" class="break-chip${selected}" data-minutes="${m}" ${disabled}>${m}m</button>`;
+      }).join("");
+    }
+
+    function syncPopover() {
+      const balance = getState().balance_seconds;
+      const maxMin = getMaxMinutes();
+      const canUseHours = balance >= 3600;
+      hoursInput.disabled = !canUseHours;
+      hoursInput.max = String(Math.min(99, Math.floor(balance / 3600)));
+      minutesInput.max = "59";
+      setText(maxLabel, `max ${formatDisplay(maxMin)}`);
+
+      const totalMin = readTotalMinutes();
+      const valid = form.checkValidity() && Number.isInteger(totalMin) &&
+        totalMin >= 1 && totalMin * 60 <= balance;
+
+      setText(errorEl, valid ? "" : "Choose a positive duration within your balance.");
+      minutesInput.setAttribute("aria-invalid", String(!valid));
+      submit.disabled = !valid;
+      setText(submit, valid ? formatBreakLabel(totalMin) : "Start break");
+      renderChips(maxMin, valid ? totalMin : -1);
+    }
+
+    function positionPopover() {
+      const rect = trigger.getBoundingClientRect();
+      const left = Math.max(8, Math.min(rect.right - popup.offsetWidth, innerWidth - popup.offsetWidth - 8));
+      const top = Math.max(8, rect.top - popup.offsetHeight - 10);
+      popup.style.left = `${left}px`;
+      popup.style.top = `${top}px`;
+    }
+
+    popup.addEventListener("toggle", () => {
+      const open = popup.matches(":popover-open");
+      trigger.setAttribute("aria-expanded", String(open));
+      if (!open) return;
+      const canUseHours = getState().balance_seconds >= 3600;
+      hoursInput.disabled = !canUseHours;
+      setTotalMinutes(Math.min(5, Math.max(1, getMaxMinutes())));
+      positionPopover();
+    });
+
+    popup.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") trigger.focus();
+    });
+
+    hoursInput.closest(".break-tile")!.addEventListener("wheel", (event) => {
+      if (hoursInput.disabled || (event as WheelEvent).deltaY === 0) return;
+      event.preventDefault();
+      const step = (event as WheelEvent).shiftKey ? 5 : 1;
+      const delta = (event as WheelEvent).deltaY < 0 ? step : -step;
+      const current = readTotalMinutes();
+      setTotalMinutes((Number.isFinite(current) ? current : 0) + delta * 60);
+    }, { passive: false });
+
+    minutesInput.closest(".break-tile")!.addEventListener("wheel", (event) => {
+      if ((event as WheelEvent).deltaY === 0) return;
+      event.preventDefault();
+      const step = (event as WheelEvent).shiftKey ? 5 : 1;
+      const delta = (event as WheelEvent).deltaY < 0 ? step : -step;
+      const current = readTotalMinutes();
+      setTotalMinutes((Number.isFinite(current) ? current : 0) + delta);
+    }, { passive: false });
+
+    chips.addEventListener("click", (event) => {
+      const chip = (event.target as Element).closest<HTMLButtonElement>(".break-chip");
+      if (!chip || chip.disabled) return;
+      setTotalMinutes(Number(chip.dataset.minutes));
+    });
+
+    form.addEventListener("input", syncPopover);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const total = validateDuration();
-      if (total === null) return;
-      dialog.close();
-      void commands.send({ type: "start_break", seconds: total });
+      syncPopover();
+      if (submit.disabled) return;
+      const seconds = readTotalMinutes() * 60;
+      popup.hidePopover();
+      void commands.send({ type: "start_break", seconds });
     });
   }
 
@@ -244,9 +314,6 @@ export function createWorkspace({
       }
     }
 
-    const quick5m = workspace.querySelector<HTMLButtonElement>("#break-5m")!;
-    commands.lockControl(quick5m, unavailable || state.balance_seconds < 300);
-
     const useAll = workspace.querySelector<HTMLButtonElement>("#break-all")!;
     setText(useAll, "Use all");
     commands.lockControl(useAll, unavailable);
@@ -254,6 +321,10 @@ export function createWorkspace({
     const choose = workspace.querySelector<HTMLButtonElement>("#break-choose")!;
     setText(choose, "Custom");
     commands.lockControl(choose, unavailable || state.balance_seconds < 60);
+    const customPopup = workspace.querySelector<HTMLElement>("#break-custom-popup");
+    if (customPopup && customPopup.matches(":popover-open") && (unavailable || state.balance_seconds < 60)) {
+      customPopup.hidePopover();
+    }
   }
 
   function render(historyVisible: boolean) {
