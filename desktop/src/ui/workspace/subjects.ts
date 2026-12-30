@@ -28,8 +28,8 @@ export function createSubjects(
       if (trigger.disabled) return;
       const rect = trigger.getBoundingClientRect();
       const anchor = workspace.querySelector<HTMLElement>(".subject-controls")!.getBoundingClientRect();
-      const width = Math.max(rect.width, 190);
-      const left = Math.max(8, Math.min(anchor.right - width, window.innerWidth - width - 8));
+      const width = Math.max(Math.round(anchor.right - rect.left), 140);
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
       const top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 280));
       popup.style.left = `${left}px`;
       popup.style.width = `${width}px`;
