@@ -136,6 +136,8 @@ export function createWorkspace({
     const popup = workspace.querySelector<HTMLElement>("#break-custom-popup")!;
     const form = popup.querySelector<HTMLFormElement>("#break-form")!;
     const display = popup.querySelector<HTMLButtonElement>("#break-duration-display")!;
+    const editWrap = popup.querySelector<HTMLElement>("#break-edit-wrap")!;
+    const editTip = popup.querySelector<HTMLElement>("#break-edit-tip")!;
     const input = popup.querySelector<HTMLInputElement>("#break-minutes")!;
     const stepDown = popup.querySelector<HTMLButtonElement>("#break-step-down")!;
     const stepUp = popup.querySelector<HTMLButtonElement>("#break-step-up")!;
@@ -193,7 +195,8 @@ export function createWorkspace({
     function setEditing(active: boolean) {
       editing = active;
       display.hidden = active;
-      input.hidden = !active;
+      editWrap.hidden = !active;
+      editTip.hidden = !active;
       if (active) {
         input.value = String(currentMinutes);
         input.focus();
@@ -243,12 +246,14 @@ export function createWorkspace({
       if (!open) {
         editing = false;
         display.hidden = false;
-        input.hidden = true;
+        editWrap.hidden = true;
+        editTip.hidden = true;
         return;
       }
       editing = false;
       display.hidden = false;
-      input.hidden = true;
+      editWrap.hidden = true;
+      editTip.hidden = true;
       setTotalMinutes(Math.min(5, Math.max(1, getMaxMinutes())));
       positionPopover();
     });
@@ -259,6 +264,12 @@ export function createWorkspace({
 
     display.addEventListener("click", () => setEditing(true));
     input.addEventListener("input", syncPopover);
+    // Keep focus stable when clicking popover buttons so blur doesn't shift the submit button.
+    form.addEventListener("mousedown", (event) => {
+      if (editing && (event.target as Element).closest("button")) {
+        event.preventDefault();
+      }
+    });
     input.addEventListener("blur", () => {
       const parsed = parseDuration(input.value);
       if (Number.isInteger(parsed) && parsed >= 1 && parsed * 60 <= getState().balance_seconds) {
