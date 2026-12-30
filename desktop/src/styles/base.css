@@ -123,8 +123,8 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 a:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 75%, transparent);
-  outline-offset: 2px;
+  outline: 3px solid #a69ae9;
+  outline-offset: 3px;
 }
 
 svg {
