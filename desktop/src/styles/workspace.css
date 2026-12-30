@@ -1257,6 +1257,7 @@
   max-height: 410px;
   padding-bottom: 24px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%);
@@ -1289,6 +1290,7 @@
   border-radius: 12px;
   background: var(--surface);
   padding: 12px 14px;
+  min-height: 66px;
 }
 
 .history-session-meta {
