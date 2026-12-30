@@ -196,7 +196,7 @@ export function createWorkspace({
       editing = active;
       display.hidden = active;
       editWrap.hidden = !active;
-      editTip.hidden = !active;
+      editTip.dataset.visible = String(active);
       if (active) {
         input.value = String(currentMinutes);
         input.focus();
@@ -247,13 +247,13 @@ export function createWorkspace({
         editing = false;
         display.hidden = false;
         editWrap.hidden = true;
-        editTip.hidden = true;
+        editTip.dataset.visible = "false";
         return;
       }
       editing = false;
       display.hidden = false;
       editWrap.hidden = true;
-      editTip.hidden = true;
+      editTip.dataset.visible = "false";
       setTotalMinutes(Math.min(5, Math.max(1, getMaxMinutes())));
       positionPopover();
     });

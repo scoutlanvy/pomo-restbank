@@ -143,7 +143,7 @@ export function workspaceMarkup(
           </div>
           <button type="button" id="break-step-up" class="break-step-btn" aria-label="Increase break by 1 minute">+</button>
         </div>
-        <p id="break-edit-tip" class="break-edit-tip" hidden>Tip: type minutes (15) or hours (1h 5m)</p>
+        <p id="break-edit-tip" class="break-edit-tip" data-visible="false">Tip: type minutes (15) or hours (1h 5m)</p>
         <div id="break-preset-chips" class="break-preset-chips" role="group" aria-label="Quick break presets"></div>
         <p id="break-duration-error" class="error-text break-custom-error" aria-live="polite"></p>
         <button class="break-custom-submit" type="submit">Start break</button>
