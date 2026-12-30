@@ -371,6 +371,26 @@
   color: var(--muted);
 }
 
+:root:not([data-layout="compact"]) .cycle-strip {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  row-gap: 9px;
+  padding: 0;
+}
+
+:root:not([data-layout="compact"]) .cycle-segments {
+  order: -1;
+  flex: 0 0 100%;
+  justify-content: center;
+}
+
+:root:not([data-layout="compact"]) .cycle-label::after {
+  content: "·";
+  margin-left: 8px;
+  opacity: 0.65;
+}
+
 .cycle-label {
   font-weight: 500;
   white-space: nowrap;
@@ -456,6 +476,10 @@
   height: 46px;
   font-size: 14px;
   background: var(--surface);
+}
+
+:root:not([data-layout="compact"]) .timer-panel[data-phase="idle"] #reset {
+  display: none;
 }
 
 /* Manual duration console and contribution */
@@ -675,7 +699,7 @@
   white-space: nowrap;
 }
 
-/* Break Bank bar (Concept F) */
+/* Break Bank bar */
 .bank-bar {
   width: 100%;
   display: flex;
@@ -683,21 +707,21 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--break-soft);
-  border: 1px solid var(--break-line);
+  border: 1px solid transparent;
 }
 
 .timer-panel[data-has-balance="false"] .bank-bar {
   background: var(--field);
-  border-color: var(--line);
+  border-color: transparent;
 }
 
 .timer-panel[data-has-balance="false"] .break-actions button:disabled {
-  background: transparent;
-  border-color: var(--line);
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
+  border-color: transparent;
   color: var(--muted);
-  opacity: 0.45;
+  opacity: 0.5;
 }
 
 .save-toast {
@@ -781,24 +805,23 @@
 }
 
 .bank-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--break) 16%, transparent);
+  background: transparent;
   color: var(--break);
   flex-shrink: 0;
 }
 
 .timer-panel[data-has-balance="false"] .bank-icon {
-  background: var(--surface);
+  background: transparent;
   color: var(--muted);
 }
 
 .bank-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
 .bank-text {
@@ -864,32 +887,32 @@
 .bank-pill {
   height: 30px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 9px;
   font-size: 12px;
   font-weight: 600;
-  background: color-mix(in srgb, var(--break) 10%, var(--panel));
-  border: 1px solid var(--break-line);
+  background: color-mix(in srgb, var(--break) 12%, transparent);
+  border: 1px solid transparent;
   color: color-mix(in srgb, var(--break) 75%, var(--text));
   white-space: nowrap;
 }
 
 .bank-pill:disabled:not(.pending-lock) {
-  opacity: 0.58;
+  opacity: 0.5;
 }
 
 .bank-pill:hover:not(:disabled) {
-  border-color: var(--break);
+  background: color-mix(in srgb, var(--break) 20%, transparent);
   color: var(--break);
 }
 
 .bank-pill-primary {
-  background: color-mix(in srgb, var(--break) 22%, var(--panel));
-  border-color: color-mix(in srgb, var(--break) 48%, var(--break-line));
+  background: color-mix(in srgb, var(--break) 22%, transparent);
+  border-color: transparent;
   color: var(--break);
 }
 
 .bank-pill-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--break) 30%, var(--panel));
+  background: color-mix(in srgb, var(--break) 30%, transparent);
 }
 
 /* History panel and compact preview */

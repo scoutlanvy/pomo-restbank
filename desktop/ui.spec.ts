@@ -1014,11 +1014,9 @@ for (const width of [680, 390]) {
           actionBefore,
         );
         await expect(page.locator("#primary")).toHaveCSS("opacity", "1");
-        // Protected Umum removal must remain genuinely disabled and dim.
-        await expect(page.locator("#delete-subject")).toHaveCSS(
-          "opacity",
-          "0.42",
-        );
+        // Protected Umum removal stays disabled and hidden in calm full view.
+        await expect(page.locator("#delete-subject")).toBeHidden();
+        await expect(page.locator("#delete-subject")).toBeDisabled();
         await page.locator("#retry-pending").dispatchEvent("click");
         expect(await page.evaluate(() => (window as any)._retryRequests)).toBe(
           motion === "reduce" ? 2 : 1,
@@ -1956,4 +1954,21 @@ test("alarm duration defaults to 30 seconds and saves the selected duration", as
   await expect.poll(() => page.evaluate(() => (window as any)._commands.at(-1))).toMatchObject({
     type: "save_settings", alarm_sound_seconds: 60,
   });
+});
+
+test("calm full view hides Stop when idle and Delete subject when General or running", async ({ page }) => {
+  await mock(page);
+  await expect(page.locator("#reset")).toBeHidden();
+  await expect(page.locator("#delete-subject")).toBeHidden();
+
+  await updateState(page, { subject: "English" });
+  await expect(page.locator("#delete-subject")).toBeVisible();
+  await expect(page.locator("#delete-subject")).toBeEnabled();
+
+  await updateState(page, {
+    status: "running",
+    timer: { phase: "focus", started_at_ms: Date.now(), remaining_seconds: 1500, target_seconds: 1500, elapsed_seconds: 0 },
+  });
+  await expect(page.locator("#reset")).toBeVisible();
+  await expect(page.locator("#delete-subject")).toBeHidden();
 });
