@@ -976,10 +976,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 8px;
+  padding: 8px 10px;
   border-radius: 12px;
   background: var(--field);
   border: 1px solid var(--line);
+  transition: border-color 120ms ease;
+}
+
+.break-stepper:focus-within {
+  border-color: var(--break);
 }
 
 .break-step-btn {
@@ -991,7 +996,7 @@
   background: var(--surface);
   color: var(--text);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -1000,45 +1005,53 @@
   color: var(--break);
 }
 
-.break-stepper-inputs {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 8px;
+.break-step-btn:disabled {
+  opacity: 0.35;
+}
+
+.break-duration-display {
+  flex: 1;
   min-width: 0;
-}
-
-.break-unit {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.break-unit[hidden] {
-  display: none;
-}
-
-.break-unit input[type="number"] {
-  width: 44px;
-  padding: 2px 4px;
+  padding: 2px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text);
   font-size: 18px;
   font-weight: 700;
-  text-align: center;
   font-variant-numeric: tabular-nums;
-  appearance: textfield;
+  cursor: text;
 }
 
-.break-unit input[type="number"]:focus-visible {
-  outline: 2px solid var(--break);
-  background: var(--panel);
+.break-duration-display:hover {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.break-duration-display:focus-visible {
+  outline: none;
+}
+
+.break-custom-popup .break-form .break-duration-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.break-custom-popup .break-form .break-duration-input:focus-visible {
+  outline: none;
+  border: 0;
+  box-shadow: none;
 }
 
 .break-preset-chips {

@@ -135,9 +135,8 @@ export function createWorkspace({
     const trigger = workspace.querySelector<HTMLButtonElement>("#break-choose")!;
     const popup = workspace.querySelector<HTMLElement>("#break-custom-popup")!;
     const form = popup.querySelector<HTMLFormElement>("#break-form")!;
-    const hoursWrap = popup.querySelector<HTMLElement>("#break-hours-wrap")!;
-    const hoursInput = popup.querySelector<HTMLInputElement>("#break-hours")!;
-    const minutesInput = popup.querySelector<HTMLInputElement>("#break-minutes")!;
+    const display = popup.querySelector<HTMLButtonElement>("#break-duration-display")!;
+    const input = popup.querySelector<HTMLInputElement>("#break-minutes")!;
     const stepDown = popup.querySelector<HTMLButtonElement>("#break-step-down")!;
     const stepUp = popup.querySelector<HTMLButtonElement>("#break-step-up")!;
     const chips = popup.querySelector<HTMLElement>("#break-preset-chips")!;
@@ -148,7 +147,18 @@ export function createWorkspace({
     trigger.popoverTargetElement = popup;
     trigger.popoverTargetAction = "toggle";
 
+    let currentMinutes = 5;
+    let editing = false;
+
     const getMaxMinutes = () => Math.floor(getState().balance_seconds / 60);
+
+    function formatDisplay(totalMinutes: number) {
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      if (h > 0 && m > 0) return `${h}h ${m}m`;
+      if (h > 0) return `${h}h`;
+      return `${m} min`;
+    }
 
     function formatBreakLabel(totalMinutes: number) {
       const h = Math.floor(totalMinutes / 60);
@@ -158,31 +168,45 @@ export function createWorkspace({
       return `Start ${m}m break`;
     }
 
-    function readTotalMinutes() {
-      const hours = hoursWrap.hidden ? 0 : Number(hoursInput.value);
-      const minutes = Number(minutesInput.value);
-      if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return NaN;
-      return hours * 60 + minutes;
+    function parseDuration(raw: string): number {
+      const text = raw.trim().toLowerCase();
+      if (!text) return NaN;
+      if (/^\d+$/.test(text)) return Number(text);
+      const hm = text.match(/^(\d+)\s*:\s*(\d{1,2})$/);
+      if (hm) return Number(hm[1]) * 60 + Number(hm[2]);
+      const hOnly = text.match(/^(\d+)\s*h$/);
+      if (hOnly) return Number(hOnly[1]) * 60;
+      const mOnly = text.match(/^(\d+)\s*m(?:in)?$/);
+      if (mOnly) return Number(mOnly[1]);
+      const hAndM = text.match(/^(\d+)\s*h\s*(\d{1,2})\s*m(?:in)?$/);
+      if (hAndM) return Number(hAndM[1]) * 60 + Number(hAndM[2]);
+      return NaN;
     }
 
     function setTotalMinutes(totalMinutes: number) {
       const maxMin = getMaxMinutes();
-      const clamped = Math.max(1, Math.min(totalMinutes, maxMin));
-      if (hoursWrap.hidden) {
-        hoursInput.value = "0";
-        minutesInput.value = String(clamped);
-      } else {
-        hoursInput.value = String(Math.floor(clamped / 60));
-        minutesInput.value = String(clamped % 60);
+      currentMinutes = Math.max(1, Math.min(totalMinutes, maxMin));
+      input.value = String(currentMinutes);
+      syncPopover();
+    }
+
+    function setEditing(active: boolean) {
+      editing = active;
+      display.hidden = active;
+      input.hidden = !active;
+      if (active) {
+        input.value = String(currentMinutes);
+        input.focus();
+        input.select();
       }
       syncPopover();
     }
 
-    function renderChips(maxMin: number, currentMin: number) {
+    function renderChips(maxMin: number, activeMin: number) {
       const presets = maxMin <= 5 ? [1, 2, 3, 5] : [5, 10, 15, 30];
       chips.innerHTML = presets.map((m) => {
         const disabled = m > maxMin ? "disabled" : "";
-        const selected = m === currentMin && m <= maxMin ? " selected" : "";
+        const selected = m === activeMin && m <= maxMin ? " selected" : "";
         return `<button type="button" class="break-chip${selected}" data-minutes="${m}" ${disabled}>${m}m</button>`;
       }).join("");
     }
@@ -190,25 +214,19 @@ export function createWorkspace({
     function syncPopover() {
       const balance = getState().balance_seconds;
       const maxMin = getMaxMinutes();
-      const showHours = balance >= 3600;
-      hoursWrap.hidden = !showHours;
-      hoursInput.disabled = !showHours;
-      hoursInput.max = String(Math.min(99, Math.floor(balance / 3600)));
-      minutesInput.max = "59";
-      setText(maxLabel, `max ${formatTime(balance, { compact: true })}`);
+      setText(maxLabel, `max ${formatDisplay(maxMin)}`);
 
-      const totalMin = readTotalMinutes();
-      const totalSec = totalMin * 60;
-      const valid = form.checkValidity() && Number.isInteger(totalMin) && totalMin >= 1 &&
-        totalSec <= balance;
+      const parsed = editing ? parseDuration(input.value) : currentMinutes;
+      const valid = Number.isInteger(parsed) && parsed >= 1 && parsed * 60 <= balance;
 
+      setText(display, formatDisplay(currentMinutes));
       setText(errorEl, valid ? "" : "Choose a positive duration within your balance.");
-      minutesInput.setAttribute("aria-invalid", String(!valid));
+      input.setAttribute("aria-invalid", String(!valid));
       submit.disabled = !valid;
-      setText(submit, valid ? formatBreakLabel(totalMin) : "Start break");
-      stepDown.disabled = !Number.isFinite(totalMin) || totalMin <= 1;
-      stepUp.disabled = !Number.isFinite(totalMin) || totalMin >= maxMin;
-      renderChips(maxMin, valid ? totalMin : -1);
+      setText(submit, valid ? formatBreakLabel(parsed) : "Start break");
+      stepDown.disabled = !Number.isFinite(parsed) || parsed <= 1;
+      stepUp.disabled = !Number.isFinite(parsed) || parsed >= maxMin;
+      renderChips(maxMin, valid ? parsed : -1);
     }
 
     function positionPopover() {
@@ -222,43 +240,61 @@ export function createWorkspace({
     popup.addEventListener("toggle", () => {
       const open = popup.matches(":popover-open");
       trigger.setAttribute("aria-expanded", String(open));
-      if (!open) return;
-      const maxMin = getMaxMinutes();
-      const showHours = getState().balance_seconds >= 3600;
-      hoursWrap.hidden = !showHours;
-      hoursInput.disabled = !showHours;
-      const initial = Math.min(5, Math.max(1, maxMin));
-      setTotalMinutes(initial);
+      if (!open) {
+        editing = false;
+        display.hidden = false;
+        input.hidden = true;
+        return;
+      }
+      editing = false;
+      display.hidden = false;
+      input.hidden = true;
+      setTotalMinutes(Math.min(5, Math.max(1, getMaxMinutes())));
       positionPopover();
-      minutesInput.focus();
-      minutesInput.select();
     });
 
     popup.addEventListener("keydown", (event) => {
       if (event.key === "Escape") trigger.focus();
     });
 
+    display.addEventListener("click", () => setEditing(true));
+    input.addEventListener("input", syncPopover);
+    input.addEventListener("blur", () => {
+      const parsed = parseDuration(input.value);
+      if (Number.isInteger(parsed) && parsed >= 1 && parsed * 60 <= getState().balance_seconds) {
+        currentMinutes = parsed;
+      }
+      setEditing(false);
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && editing) {
+        event.stopPropagation();
+        setEditing(false);
+        display.focus();
+      }
+    });
+
     stepDown.addEventListener("click", () => {
-      const current = readTotalMinutes();
-      setTotalMinutes(Number.isFinite(current) ? current - 1 : 1);
+      if (editing) setEditing(false);
+      setTotalMinutes(currentMinutes - 1);
     });
     stepUp.addEventListener("click", () => {
-      const current = readTotalMinutes();
-      setTotalMinutes(Number.isFinite(current) ? current + 1 : 1);
+      if (editing) setEditing(false);
+      setTotalMinutes(currentMinutes + 1);
     });
     chips.addEventListener("click", (event) => {
       const chip = (event.target as Element).closest<HTMLButtonElement>(".break-chip");
       if (!chip || chip.disabled) return;
+      if (editing) setEditing(false);
       setTotalMinutes(Number(chip.dataset.minutes));
     });
-    form.addEventListener("input", syncPopover);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       syncPopover();
       if (submit.disabled) return;
-      const seconds = readTotalMinutes() * 60;
+      const mins = editing ? parseDuration(input.value) : currentMinutes;
       popup.hidePopover();
-      void commands.send({ type: "start_break", seconds });
+      void commands.send({ type: "start_break", seconds: mins * 60 });
     });
   }
 

@@ -135,16 +135,9 @@ export function workspaceMarkup(
       <form id="break-form" class="break-form">
         <div class="break-stepper">
           <button type="button" id="break-step-down" class="break-step-btn" aria-label="Decrease break by 1 minute">−</button>
-          <div class="break-stepper-inputs">
-            <label id="break-hours-wrap" class="break-unit" hidden>
-              <input id="break-hours" inputmode="numeric" type="number" min="0" value="0" aria-label="Hours" aria-describedby="break-duration-error">
-              <span>h</span>
-            </label>
-            <label class="break-unit">
-              <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59" value="5" aria-label="Minutes" aria-describedby="break-duration-error" required>
-              <span>min</span>
-            </label>
-          </div>
+          <button type="button" id="break-duration-display" class="break-duration-display" aria-label="Edit break duration">5 min</button>
+          <input id="break-minutes" class="break-duration-input" inputmode="text" type="text"
+                 value="5" aria-label="Break duration in minutes" aria-describedby="break-duration-error" hidden>
           <button type="button" id="break-step-up" class="break-step-btn" aria-label="Increase break by 1 minute">+</button>
         </div>
         <div id="break-preset-chips" class="break-preset-chips" role="group" aria-label="Quick break presets"></div>
