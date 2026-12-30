@@ -137,7 +137,6 @@ export function createWorkspace({
     const form = popup.querySelector<HTMLFormElement>("#break-form")!;
     const display = popup.querySelector<HTMLButtonElement>("#break-duration-display")!;
     const editWrap = popup.querySelector<HTMLElement>("#break-edit-wrap")!;
-    const editTip = popup.querySelector<HTMLElement>("#break-edit-tip")!;
     const input = popup.querySelector<HTMLInputElement>("#break-minutes")!;
     const stepDown = popup.querySelector<HTMLButtonElement>("#break-step-down")!;
     const stepUp = popup.querySelector<HTMLButtonElement>("#break-step-up")!;
@@ -196,7 +195,6 @@ export function createWorkspace({
       editing = active;
       display.hidden = active;
       editWrap.hidden = !active;
-      editTip.dataset.visible = String(active);
       if (active) {
         input.value = String(currentMinutes);
         input.focus();
@@ -247,13 +245,11 @@ export function createWorkspace({
         editing = false;
         display.hidden = false;
         editWrap.hidden = true;
-        editTip.dataset.visible = "false";
         return;
       }
       editing = false;
       display.hidden = false;
       editWrap.hidden = true;
-      editTip.dataset.visible = "false";
       setTotalMinutes(Math.min(5, Math.max(1, getMaxMinutes())));
       positionPopover();
     });

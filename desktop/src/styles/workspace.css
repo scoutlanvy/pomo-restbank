@@ -1056,6 +1056,7 @@
   min-width: 1.5ch;
   max-width: 7ch;
   height: 28px;
+  margin: 0;
   padding: 0 2px;
   border: 0;
   border-radius: 4px;
@@ -1085,22 +1086,6 @@
   font-weight: 600;
   line-height: 1;
   color: var(--muted);
-}
-
-.break-edit-tip {
-  margin: -4px 0 0;
-  height: 14px;
-  font-size: 10.5px;
-  line-height: 14px;
-  color: var(--muted);
-  text-align: center;
-  opacity: 0.85;
-  transition: opacity 120ms ease;
-}
-
-.break-edit-tip[data-visible="false"] {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .break-preset-chips {
