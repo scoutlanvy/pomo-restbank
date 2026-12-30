@@ -375,7 +375,8 @@ export function createWorkspace({
       setText(cycleStrip.querySelector(".cycle-label"), cycleText);
       setText(cycleStrip.querySelector(".cycle-bonus"), bonusText);
       const summary = `${cycleText} · ${bonusText}`;
-      cycleStrip.title = summary;
+      cycleStrip.dataset.tooltip = summary;
+      cycleStrip.removeAttribute("title");
       cycleStrip.setAttribute("aria-label", summary);
       cycleStrip.removeAttribute("aria-hidden");
       cycleStrip.querySelectorAll<HTMLElement>(".cycle-segments i").forEach((seg, index) => {
