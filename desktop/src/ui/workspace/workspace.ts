@@ -228,7 +228,6 @@ export function createWorkspace({
       hoursInput.disabled = !canUseHours;
       setTotalMinutes(Math.min(5, Math.max(1, getMaxMinutes())));
       positionPopover();
-      minutesInput.focus();
     });
 
     popup.addEventListener("keydown", (event) => {
