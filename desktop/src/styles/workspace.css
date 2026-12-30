@@ -1255,9 +1255,33 @@
   flex-direction: column;
   gap: 10px;
   max-height: 410px;
+  padding-bottom: 24px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%);
+}
+
+#history-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+#history-list::-webkit-scrollbar-button {
+  display: none;
+}
+
+#history-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#history-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 32%, transparent);
+}
+
+#history-list::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted) 52%, transparent);
 }
 
 #history-list .history-row {
