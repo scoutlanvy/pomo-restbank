@@ -1009,13 +1009,15 @@
   opacity: 0.35;
 }
 
-.break-duration-display {
+.break-custom-popup .break-form .break-duration-display {
+  appearance: none;
   flex: 1;
   min-width: 0;
   padding: 2px 6px;
   border: 0;
   border-radius: 8px;
   background: transparent;
+  box-shadow: none;
   color: var(--text);
   font-size: 18px;
   font-weight: 700;
@@ -1023,12 +1025,12 @@
   cursor: text;
 }
 
-.break-duration-display:hover {
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
-}
-
-.break-duration-display:focus-visible {
+.break-custom-popup .break-form .break-duration-display:hover,
+.break-custom-popup .break-form .break-duration-display:focus-visible {
   outline: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .break-custom-popup .break-form .break-duration-input {
