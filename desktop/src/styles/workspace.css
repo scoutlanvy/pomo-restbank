@@ -131,7 +131,7 @@
   margin: 0;
   box-sizing: border-box;
   width: 225px;
-  max-height: min(180px, calc(100dvh - 24px));
+  max-height: min(260px, calc(100dvh - 24px));
   padding: 5px;
   border: 1px solid var(--line);
   border-radius: 10px;
