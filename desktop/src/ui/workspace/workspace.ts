@@ -368,11 +368,16 @@ export function createWorkspace({
     const longBreak = formatDuration(state.long_break);
     cycleStrip.hidden = manual;
     if (!manual) {
-      setText(cycleStrip.querySelector(".cycle-label"), `Cycle ${cycleIndex + 1} of 4`);
-      setText(
-        cycleStrip.querySelector(".cycle-bonus"),
-        cycleIndex === 3 ? `+${longBreak} long break` : `+${longBreak} break at 4`,
-      );
+      const cycleText = `Cycle ${cycleIndex + 1} of 4`;
+      const bonusText = cycleIndex === 3
+        ? `+${longBreak} long break`
+        : `+${longBreak} break at 4`;
+      setText(cycleStrip.querySelector(".cycle-label"), cycleText);
+      setText(cycleStrip.querySelector(".cycle-bonus"), bonusText);
+      const summary = `${cycleText} · ${bonusText}`;
+      cycleStrip.title = summary;
+      cycleStrip.setAttribute("aria-label", summary);
+      cycleStrip.removeAttribute("aria-hidden");
       cycleStrip.querySelectorAll<HTMLElement>(".cycle-segments i").forEach((seg, index) => {
         seg.className = index < cycleIndex ? "done"
           : index === cycleIndex ? (status === "running" && !onBreak ? "active" : "current")
