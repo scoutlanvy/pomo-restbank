@@ -133,18 +133,20 @@ export function workspaceMarkup(
         <span id="break-custom-max" class="break-custom-max"></span>
       </div>
       <form id="break-form" class="break-form">
-        <div class="break-stepper">
-          <button type="button" id="break-step-down" class="break-step-btn" aria-label="Decrease break by 1 minute">−</button>
-          <button type="button" id="break-duration-display" class="break-duration-display"
-                  title="Click to type minutes (15) or hours (1h 5m)" aria-label="Edit break duration">5 min</button>
-          <div id="break-edit-wrap" class="break-edit-wrap" hidden>
-            <input id="break-minutes" class="break-duration-input" inputmode="text" type="text"
-                   value="5" title="Type minutes (15) or hours (1h 5m)"
-                   aria-label="Break duration in minutes" aria-describedby="break-duration-error">
-            <span class="break-edit-unit" aria-hidden="true">min</span>
-          </div>
-          <button type="button" id="break-step-up" class="break-step-btn" aria-label="Increase break by 1 minute">+</button>
+        <div class="break-tiles" aria-label="Custom break duration">
+          <label class="break-tile">
+            <input id="break-hours" inputmode="numeric" type="number" min="0" value="0"
+                   aria-label="Hours" aria-describedby="break-duration-error" required>
+            <span>HOURS</span>
+          </label>
+          <span class="break-colon" aria-hidden="true">:</span>
+          <label class="break-tile">
+            <input id="break-minutes" inputmode="numeric" type="number" min="0" max="59" value="5"
+                   aria-label="Minutes" aria-describedby="break-duration-error" required>
+            <span>MINUTES</span>
+          </label>
         </div>
+        <p class="break-tile-hint">Type or scroll each tile to adjust</p>
         <div id="break-preset-chips" class="break-preset-chips" role="group" aria-label="Quick break presets"></div>
         <p id="break-duration-error" class="error-text break-custom-error" aria-live="polite"></p>
         <button class="break-custom-submit" type="submit">Start break</button>

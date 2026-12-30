@@ -730,7 +730,7 @@ test("DEV balance control submits credit only for an idle local timer", async ({
   await expect(trigger).toBeFocused();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await page.locator("#break-choose").click();
-  await expect(page.locator("#break-duration-display")).toBeVisible();
+  await expect(page.locator("#break-hours")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#break-custom-popup")).toBeHidden();
   await page.getByRole("button", { name: "DEV tools", exact: true }).click();
@@ -768,7 +768,6 @@ test("local validation survives updates and clears when corrected", async ({
   await mock(page);
   await page.locator("#break-choose").click();
   await expect(page.getByRole("spinbutton", { name: "Seconds" })).toHaveCount(0);
-  await page.locator("#break-duration-display").click();
   await page.locator("#break-minutes").fill("6");
   await expect(page.locator(".break-custom-submit")).toBeDisabled();
   await page.evaluate(() => (window as any)._update({}));
@@ -1679,8 +1678,14 @@ for (const [seconds, label] of [
         3900: "max 1h 5m", 3942: "max 1h 5m",
       }[seconds];
       await expect(page.locator("#break-custom-max")).toHaveText(expectedMax!);
-      await page.locator("#break-duration-display").click();
-      await page.locator("#break-minutes").fill(seconds >= 3600 ? "1h" : "1");
+      await expect(page.locator("#break-hours")).toBeVisible();
+      await expect(page.locator("#break-hours")).toBeEnabled({ enabled: seconds >= 3600 });
+      if (seconds >= 3600) {
+        await page.locator("#break-hours").fill("1");
+        await page.locator("#break-minutes").fill("0");
+      } else {
+        await page.locator("#break-minutes").fill("1");
+      }
       await page.locator(".break-custom-submit").click();
       expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
         type: "start_break",

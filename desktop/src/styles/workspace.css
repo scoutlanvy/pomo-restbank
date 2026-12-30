@@ -971,121 +971,99 @@
   margin: 0;
 }
 
-.break-stepper {
+.break-tiles {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  height: 48px;
-  padding: 0 10px;
-  border-radius: 12px;
-  background: var(--field);
-  border: 1px solid var(--line);
-  transition: border-color 120ms ease;
 }
 
-.break-stepper:focus-within {
-  border-color: var(--break);
-}
-
-.break-step-btn {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border-radius: 8px;
-  border: 0;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 16px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.break-step-btn:hover:not(:disabled) {
-  background: var(--break-soft);
-  color: var(--break);
-}
-
-.break-step-btn:disabled {
-  opacity: 0.35;
-}
-
-.break-custom-popup .break-form .break-duration-display {
-  appearance: none;
+.break-tile {
   flex: 1;
   min-width: 0;
-  height: 30px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  cursor: text;
-}
-
-.break-custom-popup .break-form .break-duration-display:hover,
-.break-custom-popup .break-form .break-duration-display:focus-visible {
-  outline: none;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.break-edit-wrap {
-  flex: 1;
-  min-width: 0;
-  height: 30px;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-}
-
-.break-edit-wrap[hidden] {
-  display: none;
-}
-
-.break-custom-popup .break-form .break-duration-input {
-  field-sizing: content;
-  width: auto;
-  min-width: 1.5ch;
-  max-width: 7ch;
-  height: 28px;
+  gap: 3px;
   margin: 0;
-  padding: 0 2px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  cursor: text;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.break-tile:focus-within {
+  border-color: var(--break);
+  background: var(--break-soft);
+}
+
+.break-tile:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.break-custom-popup .break-form .break-tile input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 4px;
   background: transparent;
   box-shadow: none;
   color: var(--text);
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.1;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  appearance: textfield;
 }
 
-.break-custom-popup .break-form .break-duration-input::selection {
-  background: var(--break-soft);
+.break-custom-popup .break-form .break-tile input[type="number"]:disabled {
+  background: transparent;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.break-custom-popup .break-form .break-tile input[type="number"]::selection {
+  background: color-mix(in srgb, var(--break) 26%, transparent);
   color: var(--break);
 }
 
-.break-custom-popup .break-form .break-duration-input:focus-visible {
+.break-custom-popup .break-form .break-tile input[type="number"]:focus-visible {
   outline: none;
   border: 0;
   box-shadow: none;
 }
 
-.break-edit-unit {
-  font-size: 13px;
+.break-tile > span {
+  font-size: 9.5px;
   font-weight: 600;
-  line-height: 1;
+  letter-spacing: 0.8px;
   color: var(--muted);
+}
+
+.break-tile:focus-within > span {
+  color: var(--break);
+}
+
+.break-colon {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--muted);
+  opacity: 0.5;
+  padding-bottom: 12px;
+}
+
+.break-tile-hint {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--muted);
+  text-align: center;
+  opacity: 0.85;
 }
 
 .break-preset-chips {
