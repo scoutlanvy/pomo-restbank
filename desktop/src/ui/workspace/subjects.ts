@@ -21,6 +21,7 @@ export function createSubjects(
     const remove = menu.querySelector<HTMLButtonElement>("#context-delete")!;
     let contextName = "";
     let contextRow: HTMLButtonElement | null = null;
+    let menuScrollTop = 0;
 
     trigger.popoverTargetElement = popup;
     trigger.popoverTargetAction = "toggle";
@@ -53,7 +54,9 @@ export function createSubjects(
       void commands.send({ type: "select", mode: getState().mode, subject: row.dataset.name! });
     });
     popup.addEventListener("scroll", () => {
-      if (!menu.hidden) menu.hidden = true;
+      if (!menu.hidden && Math.abs(popup.scrollTop - menuScrollTop) > 2) {
+        menu.hidden = true;
+      }
     });
     popup.addEventListener("contextmenu", (event) => {
       const row = (event.target as Element).closest<HTMLButtonElement>(".subject-option");
@@ -68,6 +71,9 @@ export function createSubjects(
       }
       rename.disabled = false;
       remove.disabled = false;
+      menuScrollTop = popup.scrollTop;
+      menu.style.top = `${popup.scrollTop}px`;
+      menu.style.left = "0px";
       menu.hidden = false;
       const menuHeight = menu.offsetHeight || 72;
       const visibleTop = popup.scrollTop + 4;
@@ -75,7 +81,7 @@ export function createSubjects(
       const clampedTop = Math.min(Math.max(visibleTop, row.offsetTop), Math.max(visibleTop, visibleBottom));
       menu.style.top = `${clampedTop}px`;
       menu.style.left = `${Math.max(6, popup.clientWidth - menu.offsetWidth - 6)}px`;
-      rename.focus();
+      rename.focus({ preventScroll: true });
     });
     rename.addEventListener("click", () => {
       if (contextName === "Umum" || trigger.disabled) return;
