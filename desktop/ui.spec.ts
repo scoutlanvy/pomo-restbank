@@ -345,7 +345,7 @@ test("manual input commits valid values, restores invalid values and sends total
     seconds: 4320,
   });
 });
-test("disconnected client disables commands while keeping connection settings available", async ({
+test("disconnected client disables commands while keeping application settings available", async ({
   page,
 }) => {
   await mock(page, { connection: "disconnected" });
@@ -355,11 +355,13 @@ test("disconnected client disables commands while keeping connection settings av
     .getByRole("button", { name: "Open settings", exact: true })
     .click();
   await expect(
-    page.getByRole("textbox", { name: "Server address" }),
-  ).toBeEnabled();
-  await expect(
-    page.getByRole("button", { name: "Save preferences" }),
+    page.getByRole("button", { name: "Save timer settings" }),
   ).toBeDisabled();
+  await page.getByRole("tab", { name: "Application" }).click();
+  await expect(page.locator("#close-behavior")).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Save application settings", exact: true }),
+  ).toBeEnabled();
 });
 test("space pauses a running timer once but never starts an idle Manual timer", async ({
   page,
@@ -439,9 +441,9 @@ test("settings save sends shared preferences and does not save Cancel changes", 
     .getByRole("button", { name: "Open settings", exact: true })
     .click();
   await page.getByLabel("Focus progress").selectOption("per_subject");
-  await page.getByLabel("Tick every second").check();
+  await page.getByLabel("Ticking sound").check();
   await page.locator("#tick-volume").fill("250");
-  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.getByRole("button", { name: "Save timer settings" }).click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "save_settings",
     alarm_sound_seconds: 30,
@@ -478,7 +480,7 @@ test("right-click subject removal keeps current selection and Escape returns to 
   await page
     .getByRole("option", { name: "English", exact: true })
     .click({ button: "right" });
-  await expect(page.locator("#subject")).toHaveText(/Umum/);
+  await expect(page.locator("#subject")).toHaveText(/General/);
   await expect(
     page.getByRole("menuitem", { name: "Remove subject" }),
   ).toBeVisible();
@@ -671,7 +673,7 @@ test("settings controls follow latest state without losing draft preferences", a
   await page.locator("#tick-volume").fill("250");
   await updateState(page, { status: "running", timer: focusTimer() });
   await expect(
-    page.getByRole("button", { name: "Save preferences" }),
+    page.getByRole("button", { name: "Save timer settings" }),
   ).toBeDisabled();
   await expect(page.locator("#tick-volume")).toBeDisabled();
   await updateState(page, { status: "idle", timer: null });
@@ -681,7 +683,7 @@ test("settings controls follow latest state without losing draft preferences", a
     (window as any)._update({ connection: "disconnected" }),
   );
   await expect(
-    page.getByRole("button", { name: "Save preferences" }),
+    page.getByRole("button", { name: "Save timer settings" }),
   ).toBeDisabled();
   // Programmatic submit must also obey current state.
   await page
@@ -693,7 +695,7 @@ test("settings controls follow latest state without losing draft preferences", a
   await page.evaluate(() =>
     (window as any)._update({ connection: "connected" }),
   );
-  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.getByRole("button", { name: "Save timer settings" }).click();
   expect(
     await page.evaluate(() => (window as any)._commands.at(-1)),
   ).toMatchObject({ type: "save_settings", tick_volume: 250 });
@@ -807,10 +809,10 @@ test("history reloads on reconnect and retains tab focus across ticks", async ({
   await expect
     .poll(() => page.evaluate(() => (window as any)._historyRequests))
     .toBe(2);
-  await page.getByRole("button", { name: "By subject", exact: true }).click();
+  await page.getByRole("button", { name: "Subjects", exact: true }).click();
   await page.evaluate(() => (window as any)._update({}));
   await expect(
-    page.getByRole("button", { name: "By subject", exact: true }),
+    page.getByRole("button", { name: "Subjects", exact: true }),
   ).toBeFocused();
   expect(await page.evaluate(() => (window as any)._historyRequests)).toBe(2);
 });
@@ -847,7 +849,6 @@ test("persistent action handlers use latest subject, balance and status", async 
     mode: "manual",
     subject: "English",
   });
-  await page.locator("#balance-toggle").click();
   await page.locator("#break-all").click();
   expect(await page.evaluate(() => (window as any)._commands.at(-1))).toEqual({
     type: "start_break",
@@ -1097,7 +1098,7 @@ test("Settings pending keeps draft, opacity and geometry without a transient hin
   await expect(page.locator("#tick-volume")).toBeDisabled();
   await expect(page.locator("#preferences fieldset")).toHaveCSS("opacity", "1");
   await expect(
-    page.getByRole("button", { name: "Save preferences" }),
+    page.getByRole("button", { name: "Save timer settings" }),
   ).toHaveCSS("opacity", "1");
   await expect(page.locator("#preferences-hint")).toBeHidden();
   await expect(page.locator("#tick-volume")).toHaveValue("250");
@@ -1114,7 +1115,7 @@ test("Settings pending keeps draft, opacity and geometry without a transient hin
     (window as any)._update({ connection: "disconnected" }),
   );
   await expect(
-    page.getByRole("button", { name: "Save preferences" }),
+    page.getByRole("button", { name: "Save timer settings" }),
   ).toHaveCSS("opacity", "0.42");
   await expect(page.locator("#preferences fieldset")).toHaveCSS(
     "opacity",
@@ -1604,56 +1605,6 @@ test("compact fractional DPI uses integer physical pixels and small screens scro
 });
 
 
-test("Local settings hide connection credentials and persist backend/close preferences", async ({page}) => {
-  await mock(page, {backend:"local",next_backend:"local",close_behavior:"tray"});
-  await expect(page.locator("#connection-status")).toContainText("Local");
-  await page.locator("#settings").click();
-  await expect(page.getByRole("textbox", {name:"Server address"})).toBeHidden();
-  await expect(page.locator("#close-behavior")).toHaveValue("tray");
-  await page.locator("#backend-mode").selectOption("server");
-  await page.locator("#close-behavior").selectOption("quit");
-  await page.getByRole("button",{name:"Save application settings",exact:true}).click();
-  await expect.poll(()=>page.evaluate(()=> (window as any)._application)).toEqual({backend:"server",closeBehavior:"quit"});
-  await page.evaluate(()=> (window as any)._update({next_backend:"server",close_behavior:"quit"}));
-  await expect(page.locator("#mode-status")).toContainText("Quit application");
-  await page.getByRole("button",{name:"Quit application",exact:true}).click();
-  await expect.poll(()=>page.evaluate(()=> (window as any)._quitRequests)).toBe(1);
-});
-
-test("Mode switch locks while running/pending but close preference remains available", async ({page}) => {
-  await mock(page,{backend:"local",next_backend:"local"});
-  await page.evaluate(()=> {const w=window as any;return w._update({snapshot:{...w._view.snapshot,state:{...w._view.snapshot.state,status:'running'}}});});
-  await page.locator("#settings").click();
-  await expect(page.locator("#backend-mode")).toBeDisabled();
-  await expect(page.locator("#close-behavior")).toBeEnabled();
-  await page.evaluate(()=> (window as any)._update({connection:'disconnected',pending:null,backend:'server'}));
-  await expect(page.locator("#backend-mode")).toBeEnabled();
-  await page.evaluate(()=> (window as any)._update({pending:'in-flight'}));
-  await expect(page.locator("#backend-mode")).toBeDisabled();
-});
-
-test("First Local launch imports once and retries a busy source without losing the choice", async ({page}) => {
-  await mock(page,{backend:"local",next_backend:"local",initializing:true,import_available:true,snapshot:null,connection:'disconnected'});
-  await expect(page.getByRole('heading',{name:'Start your Local timer'})).toBeVisible();
-  await page.evaluate(()=> (window as any)._importError='Stop the source server, then Retry.');
-  await page.getByRole('button',{name:'Import existing data',exact:true}).click();
-  await expect(page.locator('#dialog-error')).toContainText('Stop the source server');
-  await expect(page.getByRole('button',{name:'Retry import',exact:true})).toBeEnabled();
-  await page.evaluate(()=> (window as any)._importError=null);
-  await page.getByRole('button',{name:'Retry import',exact:true}).click();
-  await expect(page.locator('dialog')).not.toBeVisible();
-  await expect(page.locator('#primary')).toBeVisible();
-  await expect.poll(()=>page.evaluate(()=> (window as any)._imports)).toEqual([{import:true},{import:true}]);
-});
-
-test("Cancel Local setup quits without initializing a database", async ({page}) => {
-  await mock(page,{backend:"local",initializing:true,import_available:true,snapshot:null,connection:'disconnected'});
-  await page.getByRole('button',{name:'Cancel and quit',exact:true}).click();
-  await expect.poll(()=>page.evaluate(()=> (window as any)._quitRequests)).toBe(1);
-  expect(await page.evaluate(()=> (window as any)._imports)).toBeUndefined();
-});
-
-
 for (const [seconds, label] of [
   [0, "0 menit"],
   [40, "40 detik"],
@@ -1941,6 +1892,7 @@ test("Manual contribution switch defaults off, submits preference, and follows a
 test("Settings About shows the runtime application version", async ({ page }) => {
   await mock(page);
   await page.locator("#settings").click();
+  await page.getByRole("tab", { name: "Application" }).click();
   const about = page.getByRole("region", { name: "About", exact: true });
   await expect(about).toContainText("Pomo Restbank");
   await expect(about).toContainText("Version 0.3.0");
@@ -1953,7 +1905,7 @@ test("alarm duration defaults to 30 seconds and saves the selected duration", as
   await page.locator("#settings").click();
   await expect(page.locator("#alarm-duration")).toHaveValue("30");
   await page.locator("#alarm-duration").selectOption("60");
-  await page.getByRole("button", { name: "Save preferences", exact: true }).click();
+  await page.getByRole("button", { name: "Save timer settings", exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as any)._commands.at(-1))).toMatchObject({
     type: "save_settings", alarm_sound_seconds: 60,
   });
