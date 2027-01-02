@@ -23,7 +23,6 @@ type WorkspaceOptions = {
   dialog: Dialog;
   layout: CompactLayout;
   openSetup: () => void;
-  openConnectionSettings: () => void;
   toggleHistory: () => void;
   openFullHistory: () => void;
   showError: (error: string) => void;
@@ -36,7 +35,6 @@ export function createWorkspace({
   dialog,
   layout,
   openSetup,
-  openConnectionSettings,
   toggleHistory,
   openFullHistory,
   showError,
@@ -271,10 +269,10 @@ export function createWorkspace({
 
   function renderWelcome(view: View) {
     if (!workspace.querySelector("#setup")) {
-      const local = view.backend === "local";
-      const copy = local
-        ? "Choose how to start your Local timer. Your server data stays separate."
-        : "Connect to your Restbank server to start a shared timer and keep your progress together.";
+      const server = view.backend === "server";
+      const copy = server
+        ? "Connect to your Restbank server to start a shared timer and keep your progress together."
+        : "Waiting for the local timer to become ready.";
       workspace.innerHTML = `
         <section class="welcome panel">
           <span class="eyebrow">YOUR SPACE TO FOCUS</span>
@@ -282,7 +280,7 @@ export function createWorkspace({
           <h1>A little focus.<br>A well-earned break.</h1>
           <p>${copy}</p>
           <button id="setup" class="primary">
-            ${icon("link")}${local ? "Set up Local mode" : "Connect your timer"}
+            ${icon("link")}${server ? "Connect your timer" : "Open settings"}
           </button>
           <span class="connection"></span>
         </section>

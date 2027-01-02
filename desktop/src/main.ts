@@ -63,7 +63,6 @@ const workspaceView = createWorkspace({
   dialog,
   layout,
   openSetup: () => settings.open(),
-  openConnectionSettings: () => settings.open(),
   toggleHistory,
   openFullHistory,
   showError,

@@ -426,7 +426,7 @@ fn run() -> anyhow::Result<()> {
                 inner.view.tray_available = tray_result.is_ok();
                 if let Err(error) = tray_result {
                     inner.view.error = Some(format!(
-                        "Tray unavailable: {error}. The window will stay open when closed; use Quit application to exit."
+                        "Tray unavailable: {error}. The window will stay open when closed; use Exit now in Settings to exit."
                     ));
                 }
             });
