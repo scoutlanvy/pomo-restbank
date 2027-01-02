@@ -303,6 +303,8 @@
 }
 
 :root[data-layout="compact"] .compact-subject {
+  width: 100%;
+  min-width: 0;
   margin: 0 0 6px;
 }
 
