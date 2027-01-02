@@ -65,7 +65,17 @@ export function installBrowserPreview() {
       case "pause": state.status = "paused"; break;
       case "resume": state.status = "running"; break;
       case "reset": state.status = "idle"; state.timer = null; break;
-      case "stop_alarm": state.status = "choice"; state.alarm_id = null; break;
+      case "skip_break":
+        if (state.status === "running" && state.timer?.phase === "break") {
+          state.timer = null;
+          state.status = "choice";
+        }
+        break;
+      case "stop_alarm":
+        state.status = state.timer?.phase === "focus" ? "choice" : "idle";
+        state.timer = null;
+        state.alarm_id = null;
+        break;
       case "save_settings": {
         const { type, ...settings } = command;
         Object.assign(state.settings, settings);
@@ -75,9 +85,19 @@ export function installBrowserPreview() {
         if (!state.subjects.includes(String(command.name))) state.subjects.push(String(command.name));
         state.subject = String(command.name);
         break;
+      case "rename_subject": {
+        const oldName = String(command.old_name);
+        const newName = String(command.new_name);
+        const index = state.subjects.indexOf(oldName);
+        if (index >= 0) {
+          state.subjects[index] = newName;
+          if (state.subject === oldName) state.subject = newName;
+        }
+        break;
+      }
       case "delete_subject":
         state.subjects = state.subjects.filter((subject) => subject !== command.name);
-        state.subject = state.subjects[0] ?? "Umum";
+        if (state.subject === command.name) state.subject = "Umum";
         break;
       default: throw new Error("This action requires the desktop app.");
     }
@@ -132,6 +152,10 @@ export function installBrowserPreview() {
     state.timer.remaining_seconds = Math.max(0, state.timer.remaining_seconds - 1);
     state.tick_sequence++;
     if (state.timer.remaining_seconds === 0) {
+      if (state.timer.phase === "focus") {
+        state.balance_seconds += state.cycle_position === 3 ? state.long_break : state.short_break;
+        state.cycle_position = (state.cycle_position + 1) % 4;
+      }
       state.status = "alarm";
       state.alarm_id = crypto.randomUUID();
     }
