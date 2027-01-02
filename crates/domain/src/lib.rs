@@ -505,7 +505,9 @@ impl State {
                 if name.is_empty() || name.chars().count() > 100 {
                     return Err("Enter a subject name of 1–100 characters.".into());
                 }
-                if let Some(existing) = self
+                if name.eq_ignore_ascii_case("General") {
+                    self.subject = "Umum".into();
+                } else if let Some(existing) = self
                     .subjects
                     .iter()
                     .find(|s| s.to_lowercase() == name.to_lowercase())
@@ -529,6 +531,7 @@ impl State {
                     return Err("Unknown subject.".into());
                 };
                 if new_name.eq_ignore_ascii_case("Umum")
+                    || new_name.eq_ignore_ascii_case("General")
                     || self
                         .subjects
                         .iter()
@@ -558,7 +561,9 @@ impl State {
                 }
                 self.subjects.retain(|s| s != name);
                 self.pending_focus.remove(name);
-                self.subject = "Umum".into();
+                if self.subject == *name {
+                    self.subject = "Umum".into();
+                }
             }
             #[cfg(debug_assertions)]
             Command::DevAddBreakBalance => {

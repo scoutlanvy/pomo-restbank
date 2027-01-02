@@ -308,12 +308,44 @@ fn subject_operations_keep_progress_and_protect_umum() {
     s.per_subject_progress.insert("Algebra".into(), 100);
     apply(
         &mut s,
+        Command::AddSubject {
+            name: "Calculus".into(),
+        },
+    );
+    assert_eq!(s.subject, "Calculus");
+    apply(
+        &mut s,
         Command::DeleteSubject {
             name: "Algebra".into(),
         },
     );
-    assert_eq!(s.subject, "Umum");
+    assert_eq!(s.subject, "Calculus");
     assert_eq!(s.per_subject_progress["Algebra"], 100);
+    apply(
+        &mut s,
+        Command::DeleteSubject {
+            name: "Calculus".into(),
+        },
+    );
+    assert_eq!(s.subject, "Umum");
+    apply(
+        &mut s,
+        Command::AddSubject {
+            name: "General".into(),
+        },
+    );
+    assert_eq!(s.subject, "Umum");
+    assert!(!s.subjects.iter().any(|n| n.eq_ignore_ascii_case("General")));
+    assert!(
+        s.apply(
+            &Command::RenameSubject {
+                old_name: "English".into(),
+                new_name: "General".into(),
+            },
+            NOW
+        )
+        .is_err()
+    );
     assert!(
         s.apply(
             &Command::DeleteSubject {
