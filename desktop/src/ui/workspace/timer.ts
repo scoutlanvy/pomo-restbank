@@ -285,6 +285,7 @@ export function createTimer({
     if (
       event.code !== "Space" ||
       dialogOpen() ||
+      document.querySelector(":popover-open") ||
       (interactive &&
         (interactive.matches("input,textarea,select,[contenteditable]") ||
           interactive.matches(":focus-visible")))
