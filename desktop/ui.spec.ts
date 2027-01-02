@@ -1605,6 +1605,37 @@ test("compact fractional DPI uses integer physical pixels and small screens scro
 });
 
 
+test("Application settings persist close behavior and Exit now quits", async ({ page }) => {
+  await mock(page, { backend: "local", close_behavior: "tray" });
+  await page.locator("#settings").click();
+  await page.getByRole("tab", { name: "Application" }).click();
+  await expect(page.locator("#close-behavior")).toHaveValue("tray");
+  await page.locator("#close-behavior").selectOption("quit");
+  await page.getByRole("button", { name: "Save application settings", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as any)._application)).toEqual({
+    closeBehavior: "quit",
+  });
+  await expect(page.locator("#application-saved")).toHaveText("Settings saved.");
+  await page.getByRole("button", { name: "Exit now", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as any)._quitRequests)).toBe(1);
+});
+
+test("Application settings remain available while timer is running or pending", async ({ page }) => {
+  await mock(page, { backend: "local" });
+  await updateState(page, { status: "running", timer: focusTimer() });
+  await page.locator("#settings").click();
+  await page.getByRole("tab", { name: "Application" }).click();
+  await expect(page.locator("#close-behavior")).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Save application settings", exact: true }),
+  ).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Exit now", exact: true })).toBeEnabled();
+  await page.evaluate(() => (window as any)._update({ pending: "in-flight" }));
+  await expect(page.locator("#close-behavior")).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Exit now", exact: true })).toBeEnabled();
+});
+
+
 for (const [seconds, label] of [
   [0, "0 menit"],
   [40, "40 detik"],

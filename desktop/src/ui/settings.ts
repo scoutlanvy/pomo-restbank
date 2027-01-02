@@ -134,15 +134,21 @@ export function createSettings({ dialog, commands, getView, showError, theme }: 
     themeSelect.addEventListener("change", () => {
       theme.select(themeSelect.value === "dark" ? "dark" : "light");
     });
+    content.querySelector("#quit-application")!.addEventListener("click", quit);
     const form = content.querySelector<HTMLFormElement>("#application-preferences")!;
-    form.querySelector("#quit-application")!.addEventListener("click", quit);
+    const closeBehavior = form.querySelector<HTMLSelectElement>("#close-behavior")!;
+    const savedNotice = form.querySelector("#application-saved")!;
+    closeBehavior.addEventListener("change", () => {
+      savedNotice.textContent = "";
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      dialog.setError("");
       try {
         await invoke("save_application_preferences", {
-          closeBehavior: form.querySelector<HTMLSelectElement>("#close-behavior")!.value,
+          closeBehavior: closeBehavior.value,
         });
-        form.querySelector("#application-saved")!.textContent = "Settings saved.";
+        savedNotice.textContent = "Settings saved.";
       } catch (error) {
         showError(String(error));
       }
